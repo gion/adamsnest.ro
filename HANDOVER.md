@@ -1,0 +1,119 @@
+# Handover: adamsnest.ro
+
+Punct de intrare pentru oameni și pentru alte LLM-uri. Citește tot fișierul înainte să schimbi ceva.
+Ultima actualizare: 6 decembrie 2026.
+
+## 1. Ce e proiectul
+
+Site-ul trupei **Adam's Nest**, rock alternativ din Iași, la domeniul `adamsnest.ro`. Domeniul **nu e cumpărat încă**; la 6 dec 2026 era liber.
+
+Ideea de bază: un site mobile-first, cu scroll, în care fiecare membru are momentul lui și instrumentul lui se aude când ajungi la el. Site-ul trebuie legat de social media (Spotify, Instagram, YouTube, TikTok) și să arate bine când e distribuit (tag-uri OG).
+
+Proiectul e coordonat de **gion** (Bogdan, clape), cel mai nou membru, de aproximativ un an. Site-ul lui personal, cu experimente muzicale în browser, e https://gion.here.
+
+## 2. Trupa: fapte și reguli de text
+
+Numele se scrie **Adam's Nest**, nu „Addams Nest”.
+
+| Membru | Instrument | Cum îl recunoști în poze | Note pentru texte |
+|---|---|---|---|
+| Andrei Hâncu | tobe | păr creț, tricou în dungi, la tobe | Muzician de profesie, are studio propriu, cel mai tehnic. |
+| Răzvan Moroșanu | bas | tricou în dungi, bas albastru | Se ocupă și de înregistrări și masterizare. (Gabriel Belcescu a fost basistul anterior.) |
+| Răzvan Rusu | chitară acustică, voce, trompetă | cămașă verde, chitară acustică | Prezintă-l întâi ca chitarist, vocalist și trompetist. Meseria de profesor la medicină vine **după**, sau deloc. |
+| Vlad Alui Gheorghe | chitară electrică, voce | ochelari, chitară electrică neagră | E vocea principală în „Viktoria”. Încă nu avem alte detalii despre el. |
+| Bogdan „gion” | clape | barbă, tricou alb, Nord roșu | „Geek-ul tehnic” al trupei. Pune link către gion.here. |
+
+Regulă de ton: nimeni nu trebuie să pară „mai puțin” decât ceilalți prin contrast. Nu inventa fapte despre membri (concerte, premii, centuri, citate). Ce nu știm rămâne gol sau neutru.
+
+Lansări: *Plecări* (LP, 2025), *Irezistibil* (LP, 2020), *Adam's Nest* (EP, 2018).
+
+Link-uri: Spotify `16Aaw2KKbNHol99mlEY5Fu`, Bandcamp `adamsnest`, Instagram `adams.nest`, Facebook `adamsnestt` (vezi `src/data/band.json`).
+
+## 3. Ce a plăcut și ce nu
+
+Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
+
+- ✅ **Plăcut:** direcția **matură, editorială, alb-negru** din `/v/viktoria`: poze reale ale trupei, clipuri live reale, piesa reală, tipografie serif mare, grain de film, un singur accent roșu.
+- ❌ **Nu a plăcut:** tot ce arată desenat sau „copilăresc”: siluete SVG, ilustrații de cameră, polaroide desenate, drumul de noapte desenat, jocul cu duba.
+- ❌ **Nu a plăcut:** primul schelet, pentru că doar clapele aveau sunet.
+- Concluzia: lucrăm cu **material real** (poze, video, audio) și cu direcție artistică sobră. Fără ilustrații decorative.
+
+## 4. Stack și decizii
+
+- **Astro 7**, site static. Node ≥ 22.23 (pe Mac, Node implicit e 22.16, deci folosește `nvm use 22.23.5`).
+- **GSAP ScrollTrigger + Lenis** pentru scroll, **Tone.js** pentru audio. Tone se încarcă abia după un tap: browserele blochează sunetul fără gest al utilizatorului.
+- **Fără bază de date și fără autentificare** deocamdată. Supabase intră în discuție doar dacă apar funcții pentru fani sau un admin pentru concerte.
+- **Hosting:** recomandat Cloudflare Pages (gratuit, permite uz comercial, preview pe fiecare PR). **Nedecis.** GitHub Pages ar merge și el. Planul gratuit Vercel e doar pentru uz necomercial.
+- **Limba:** română întâi; structura e pregătită pentru engleză.
+- **Domeniu .ro:** registrar acreditat ROTLD (de ex. Namebox, ~10–13 €/an). Contează prețul de reînnoire, nu cel din primul an.
+
+## 5. Media și drepturi
+
+- `public/media/band/*.jpg`: pozele trupei trimise de gion, convertite în alb-negru și decupate 4:5 pentru portrete. `street.jpg` e grupul noaptea pe stradă (hero), `wall.jpg` e grupul la zid (final).
+- `public/media/viktoria/*.mp4|jpg`: clipuri scurte din înregistrarea **„Viktoria”, live la TVR Iași**, alb-negru, decupate fără logo-urile TVR.
+  - ⚠️ **Acordul TVR Iași pentru folosirea publică e în așteptare.** Nu publica pe domeniul real până nu există acordul.
+- **Stem-uri audio** (`public/audio/viktoria/*.mp3`, **în .gitignore**, nu sunt în repo):
+  - Au fost scoase cu Demucs `htdemucs_6s` din audio-ul video-ului TVR. Separarea a rulat pe Mac-ul lui gion, pentru că în cloud descărcarea modelului e blocată.
+  - Fișierele: `drums`, `bass`, `guitar`, `vocals`, `piano`, `other`, `mix`.
+  - Pe Mac sunt în `/private/var/www/adamsnest.ro-cloud/public/audio/viktoria/`. Materialul de lucru e în `/private/var/www/adamsnest-media/`.
+  - Cum sunt atribuite membrilor (`src/scripts/band.ts`, constanta `STEMS`): tobe → Andrei, bas → Răzvan M., chitară → Răzvan R., voce → Vlad, piano+other → gion.
+  - **Limită:** Demucs nu poate despărți cele două chitare, așa că pista „chitară” le conține pe amândouă. Clapele ies cu ~9 dB mai încet, așa că sunt ridicate prin `STEM_GAIN_DB`.
+  - O izolare curată se poate face doar cu pistele multitrack de la înregistrare; Răzvan M. le are probabil.
+  - Fără stem-uri, `band.ts` cade automat pe o buclă sintetizată de test.
+
+## 6. Branch-uri și ce e pe fiecare
+
+| Branch | Ce conține | Stare |
+|---|---|---|
+| `main` | doar commit-ul inițial | |
+| `scaffold-astro` | primul schelet: hero „puls → notă” (ideea de pe gion.here), clape interactive | depășit |
+| **`prototypes`** | **branch-ul principal de lucru.** Toate prototipurile `/v/*` plus pagina `/v/viktoria` | **aici se lucrează** |
+| `claude/project-thread-sj0vfp` | jocul `/v/joc` („Duba din cuib”), pornit din `prototypes` mai vechi | experiment, judecat „copilăresc”, nemerge-uit |
+| `prototypes-mac` (local) | alte 4 variante (`/v/1`–`/v/4`) făcute direct pe Mac | **necomise**, există doar pe Mac |
+
+Niciun PR deschis. Nimic nu e merge-uit în `main`.
+
+## 7. Paginile de prototip
+
+Pe branch-ul `prototypes`, lista e la `/v/`:
+
+- **`/v/viktoria` ★ direcția aleasă.** Hero cu poza de noapte, apoi un capitol pentru fiecare membru: portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
+  - Cod: `src/pages/v/viktoria.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
+  - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
+- `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).
+- `/` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
+- Joc (`/v/joc`, alt branch): duba trupei zboară printre boxe, fiecare tap e o recompensă. Ideea i-a plăcut lui gion, grafica nu.
+
+## 8. Cum rulezi
+
+```sh
+npm install
+npm run dev -- --host   # http://localhost:4321
+```
+
+Pe Mac-ul lui gion rulează de obicei trei servere:
+
+| Port | Folder | Ce servește |
+|---|---|---|
+| 4321 | `/private/var/www/adamsnest.ro` | variantele Mac `/v/1`–`4` |
+| 4322 | `/private/var/www/adamsnest.ro-cloud` | worktree pe `prototypes`, cu stem-urile |
+| 4323 | `/private/var/www/adamsnest-joc` | jocul |
+
+Pe telefon se deschid prin IP-ul de LAN, de ex. `192.168.68.60:4322/v/viktoria/`.
+
+Verificare: `npx astro check` și `npx astro build`.
+
+## 9. Ce urmează
+
+1. Lustruirea `/v/viktoria` după feedback, apoi transformarea ei în home page (`/`).
+2. **V5, „personalități”:** gion vrea să fie intervievat pe parcurs despre fiecare membru. Lipsesc detalii despre Vlad, plus confirmări pentru ceilalți. Folosește doar ce confirmă el.
+3. Acordul TVR Iași, sau înlocuirea clipurilor cu material propriu.
+4. Stem-uri curate de la înregistrare (prin Răzvan M.).
+5. Decizia de hosting, cumpărarea domeniului și conectarea DNS-ului. Toate cer acordul lui gion.
+6. Embed-uri pentru Spotify, YouTube (`lite-youtube-embed`), Instagram și TikTok; secțiune de concerte cu date reale.
+
+## 10. Reguli pentru agenți
+
+- Nu cumpăra nimic, nu publica nimic și nu face merge în `main` fără acordul explicit al lui gion.
+- Nu urca stem-uri sau audio derivat în repo fără să întrebi (sunt în `.gitignore` intenționat).
+- Răspunsurile către gion sunt în română, scurte și fără umplutură.

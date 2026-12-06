@@ -1,5 +1,7 @@
 # adamsnest.ro
 
+> Context complet, decizii și stare: [HANDOVER.md](HANDOVER.md).
+
 Site-ul interactiv al trupei Adam's Nest (Iași). Mobile first, scroll-driven: fiecare membru are o secțiune în care instrumentul lui reacționează (și cântă) când dai scroll.
 
 ## Rulare

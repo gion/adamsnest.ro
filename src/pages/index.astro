@@ -10,7 +10,7 @@ import '../components/viktoria/viktoria.css';
     <header class="vk-hero" data-hero>
       <img class="vk-hero__img" src={u("/media/band/street.jpg")} alt="Adam's Nest, noaptea, pe o stradă din Iași" fetchpriority="high" />
       <div class="vk-hero__top">
-        <span class="vk-mono">Adam's Nest</span>
+        <a class="vk-mono" href={u("/")}>Adam's Nest</a>
         <a class="vk-mono" href="https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/" target="_blank" rel="noopener">13 dec · bilete ↗</a>
       </div>
       <div class="vk-hero__bottom">
@@ -91,9 +91,11 @@ import '../components/viktoria/viktoria.css';
           </ul>
         </section>
         <section>
-          <h3>Joacă și câștigă</h3>
-          <p class="vk-ch__line">Primii 5 care termină jocul și postează clipul cu @adams.nest vin gratis, cu un prieten, pe 13 decembrie.</p>
+          <h3>Cuibul de joacă</h3>
+          <p class="vk-ch__line"><strong>Viktoria, în zbor.</strong> Ține rola de film în aer. Primii 5 care termină jocul și postează clipul cu @adams.nest vin gratis, cu un prieten, pe 13 decembrie.</p>
           <div class="vk-links"><a class="vk-btn" href={u("/concurs-bilete-13-decembrie-acaju-iasi/")}><span class="dot"></span>Intră în joc</a><a class="vk-btn" href={u("/concurs-bilete-13-decembrie-acaju-iasi/cum-participi/")}>Cum participi</a></div>
+          <p class="vk-ch__line"><strong>Angry Viktoria.</strong> Aruncă fiecare membru cu praștia la instrumentul lui. Cu fiecare om pus bine, piesa se completează.</p>
+          <div><a class="vk-btn" href={u("/angry-viktoria/")}><span class="dot"></span>Joacă Angry Viktoria</a></div>
         </section>
         <section>
           <h3>Magazin</h3>
@@ -110,7 +112,7 @@ import '../components/viktoria/viktoria.css';
 
       <footer class="vk-foot">
         <span class="vk-mono">© {new Date().getFullYear()} Adam's Nest · Iași</span>
-        <span><a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
+        <span><a class="vk-mono" href={u("/concurs-bilete-13-decembrie-acaju-iasi/")}>concurs</a> · <a class="vk-mono" href={u("/angry-viktoria/")}>angry viktoria</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
       </footer>
     </section>
 

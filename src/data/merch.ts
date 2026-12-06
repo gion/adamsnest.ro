@@ -19,6 +19,7 @@ export interface Product {
   description: string;
   /** Site-relative photo path; null shows a typographic placeholder. */
   photo: string | null;
+  photoAlt?: string;
   confirmed: boolean;
 }
 
@@ -29,8 +30,19 @@ export const PRODUCTS: Product[] = [
     kind: 'Tricou',
     price: null,
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    description: 'Tricoul trupei. Bumbac, croială clasică.',
-    photo: null,
+    description: 'Tricou negru cu numele trupei imprimat pe piept.',
+    photo: '/merch/tricou-adams-nest.webp',
+    photoAlt: 'Tricou negru cu inscripția albă „adam’s nest” pe piept',
+    confirmed: false,
+  },
+  {
+    id: 'tote-bag',
+    name: 'Tote bag Adam’s Nest',
+    kind: 'Sacoșă textilă',
+    price: null,
+    description: 'Sacoșă textilă în culoare natur, cu sigla Adam’s Nest imprimată.',
+    photo: '/merch/tote-bag-adams-nest.webp',
+    photoAlt: 'Sacoșă textilă de culoare natur cu sigla circulară Adam’s Nest, ținută în fața unei cortine roșii',
     confirmed: false,
   },
   {

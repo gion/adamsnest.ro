@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Prototip: Duba din cuib · Adam's Nest" description="Ține duba trupei Adam's Nest în zbor printre boxe. Cu fiecare boxă trecută, mai urcă un membru și piesa se aude mai tare.">
+  <div class="joc" data-joc>
+    <canvas data-joc-canvas aria-label="Joc: duba trupei zboară printre boxe"></canvas>
+
+    <a class="back" href="/v/">← prototipuri</a>
+    <button class="mute" type="button" data-mute aria-label="Sunet" aria-pressed="false">🔊</button>
+    <div class="score" data-score aria-live="polite">0</div>
+    <ol class="seats" data-seats aria-label="Membri în dubă"></ol>
+    <p class="hint" data-hint hidden>Atinge ca să zbori</p>
+    <div class="toast" data-toast hidden role="status"></div>
+
+    <section class="panel" data-intro>
+      <p class="eyebrow">Adam's Nest · prototip joc</p>
+      <h1>Duba din <em>cuib</em></h1>
+      <p>Trupa a plecat la concert, dar duba a luat-o pe sus. Atinge ecranul ca s-o ții în zbor printre turnurile de boxe.</p>
+      <p class="small">Fiecare boxă trecută aduce încă un membru în dubă, iar „Viktoria” (live la TVR Iași) se aude tot mai clar și mai tare.</p>
+      <button type="button" data-start>Pornește 🔊</button>
+    </section>
+
+    <section class="panel over" data-over hidden>
+      <p class="eyebrow">Duba a aterizat forțat</p>
+      <div class="big" data-over-score>0</div>
+      <p class="best" data-over-best></p>
+      <p data-over-seats></p>
+      <div class="links" data-over-links></div>
+      <button type="button" data-again>Încă o dată</button>
+    </section>
+  </div>
+</Base>
+
+<style>
+  :global(html), :global(body) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .joc {
+    position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .back, .mute {
+    position: absolute; top: calc(0.8rem + env(safe-area-inset-top)); z-index: 3;
+    font-size: 0.8rem; color: var(--muted); text-decoration: none;
+    background: rgb(13 13 12 / 0.7); padding: 0.4rem 0.75rem; border-radius: 999px; border: 0;
+  }
+  .back { left: 0.8rem; }
+  .mute { right: 0.8rem; font-size: 1rem; cursor: pointer; }
+
+  .score {
+    position: absolute; top: calc(0.6rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    font: 700 clamp(2.4rem, 10vw, 3.4rem)/1 var(--serif); color: var(--fg); pointer-events: none;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+  }
+  .score:global(.bump) { animation: bump 0.25s ease-out; }
+  @keyframes bump { 40% { transform: translateX(-50%) scale(1.25); color: var(--accent); } }
+
+  .seats {
+    position: absolute; top: calc(4.4rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    display: flex; gap: 0.3rem; list-style: none; margin: 0; padding: 0; pointer-events: none;
+  }
+  .seats :global(li) {
+    font-size: 0.68rem; padding: 0.2rem 0.45rem; border-radius: 999px; white-space: nowrap;
+    border: 1px dashed #3a3833; color: #57534b; transition: all 0.3s;
+  }
+  .seats :global(li.on) { border: 1px solid var(--c); color: #0d0d0c; background: var(--c); }
+
+  .hint {
+    position: absolute; left: 0; right: 0; bottom: 22%; text-align: center; margin: 0;
+    color: var(--fg); font-weight: 600; pointer-events: none; animation: blink 1.2s infinite alternate;
+  }
+  @keyframes blink { to { opacity: 0.35; } }
+
+  .toast {
+    position: absolute; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: min(24rem, 90vw); display: grid; gap: 0.2rem; pointer-events: none;
+    background: rgb(13 13 12 / 0.85); border-left: 4px solid var(--c, var(--accent));
+    padding: 0.7rem 0.9rem; border-radius: 10px; backdrop-filter: blur(6px);
+  }
+  .toast[hidden] { display: none; }
+  .toast :global(strong) { color: var(--c, var(--accent)); }
+  .toast :global(span) { color: var(--fg); font-size: 0.88rem; }
+  .toast:global(.in) { animation: pop 0.35s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { transform: translate(-50%, 20px); opacity: 0; } }
+
+  .panel {
+    position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center;
+    gap: 0.9rem; text-align: center; padding: 2rem 1.5rem;
+    background: rgb(13 13 12 / 0.72); backdrop-filter: blur(4px);
+  }
+  .panel[hidden] { display: none; }
+  .panel p { max-width: 26rem; margin: 0; }
+  .panel .small { color: var(--muted); font-size: 0.9rem; }
+  .panel button {
+    margin-top: 0.6rem; font: 600 1.1rem var(--font); padding: 0.9rem 1.8rem; border-radius: 999px;
+    border: 1px solid var(--accent); color: var(--accent); background: transparent; cursor: pointer;
+  }
+  .panel button:disabled { opacity: 0.6; }
+  .over .big { font: 700 5rem/1 var(--serif); color: var(--accent); }
+  .over .best { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+  .links :global(a) {
+    padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid #3a3833; text-decoration: none; font-size: 0.9rem;
+  }
+  .links :global(.next) { width: 100%; color: var(--muted); font-size: 0.85rem; }
+</style>
+
+<script>
+  import { initGame } from '../../components/proto/joc/game';
+  initGame();
+</script>

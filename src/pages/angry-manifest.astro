@@ -2,8 +2,8 @@
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
-import { CONTEST } from '../components/proto/joc/contest';
 import { SONGS } from '../components/proto/scena/songs';
+import EndCta from '../components/end-cta/EndCta.astro';
 ---
 <Base title="Angry Manifest · Adam's Nest" description="Aruncă fiecare membru Adam's Nest la instrumentul lui, pe scenă. Cu fiecare om pus bine, „Manifest” se completează.">
   <div class="vk scena">
@@ -42,11 +42,10 @@ import { SONGS } from '../components/proto/scena/songs';
         <p class="lead" data-done-line></p>
         <p class="vk-mono" data-done-song></p>
         <div class="links">
-          <a class="vk-mono" href={CONTEST.tickets} target="_blank" rel="noopener">Bilete {CONTEST.event} ↗</a>
           <a class="vk-mono" href={u('/concurs-bilete-13-decembrie-acaju-iasi/')}>Joacă „Viktoria” pentru bilete ↗</a>
           <button class="vk-mono linkbtn" type="button" data-change hidden={SONGS.length < 2}>Altă piesă →</button>
         </div>
-        <div><button class="vk-btn" type="button" data-again><span class="dot"></span>Încă o dată</button></div>
+        <EndCta />
       </div>
     </section>
   </div>
@@ -88,7 +87,8 @@ import { SONGS } from '../components/proto/scena/songs';
   .panel h1 { font-size: clamp(3.4rem, 16vw, 9rem); }
   .panel h1 em { font-style: italic; }
   .lead { margin: 0; font-size: 1rem; line-height: 1.45; color: #cfcec8; max-width: 38ch; }
-  .done .big { font-size: clamp(6rem, 34vw, 14rem); }
+  .done .big { font-size: clamp(4.5rem, 26vw, 12rem); }
+  .done .panel__bottom { max-height: calc(100svh - 4rem); overflow-y: auto; }
   .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; }
   .links a, .linkbtn { color: var(--paper); text-underline-offset: 0.25em; }
   .linkbtn { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }

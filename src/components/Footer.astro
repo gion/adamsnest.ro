@@ -1,0 +1,19 @@
+---
+import band from '../data/band.json';
+const labels: Record<string, string> = {
+  spotify: 'Spotify', bandcamp: 'Bandcamp', instagram: 'Instagram', facebook: 'Facebook',
+};
+---
+<footer class="footer">
+  <nav aria-label="Social">
+    {Object.entries(band.links).map(([k, href]) => (
+      <a href={href} rel="me noopener" target="_blank">{labels[k] ?? k}</a>
+    ))}
+  </nav>
+  <p>© {new Date().getFullYear()} {band.name} · Iași</p>
+</footer>
+
+<style>
+  .footer { padding: 4rem 6vw 6rem; display: grid; gap: 1rem; color: var(--muted); }
+  nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+</style>

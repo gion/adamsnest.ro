@@ -1,0 +1,165 @@
+---
+// gion's section: a two-octave keyboard that plays a chord progression as you
+// scroll through it. The sound changes from piano to synth pad to organ.
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const keys = [3, 4].flatMap((oct) => NOTES.map((n) => ({ note: `${n}${oct}`, black: n.includes('#') })));
+---
+<section class="keys section" id="clape">
+  <div class="keys__pin">
+    <header>
+      <p class="eyebrow">Clape · Bogdan „gion”</p>
+      <h2>Fiecare scroll, <em data-patch-label>un acord.</em></h2>
+    </header>
+
+    <div class="keyboard" role="group" aria-label="Claviatură, atinge clapele ca să cânți">
+      {keys.map((k) => (
+        <button
+          type="button"
+          class:list={['key', { 'key--black': k.black }]}
+          data-note={k.note}
+          aria-label={k.note}
+        ></button>
+      ))}
+    </div>
+
+    <ol class="patches" aria-hidden="true">
+      <li data-patch="0">pian</li>
+      <li data-patch="1">synth</li>
+      <li data-patch="2">orgă</li>
+    </ol>
+    <p class="hint">Atinge clapele ca să cânți tu. <a href="https://gion.here" rel="me">Mai multe experimente pe gion.here →</a></p>
+  </div>
+</section>
+
+<style>
+  .keys { padding: 0; }
+  .keys__pin {
+    min-height: 100svh;
+    display: grid; align-content: center; gap: 2rem;
+    padding: 10vh 6vw;
+  }
+  .keyboard {
+    position: relative;
+    display: flex;
+    height: clamp(9rem, 32vw, 14rem);
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .key {
+    flex: 1 1 0;
+    border: 1px solid #222;
+    border-radius: 0 0 6px 6px;
+    padding: 0;
+    background: var(--fg);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .key--black {
+    flex: 0 0 auto;
+    width: calc(100% / 14 * 0.6);
+    height: 62%;
+    margin: 0 calc(100% / 14 * -0.3);
+    z-index: 1;
+    background: #1b1a18;
+    border-color: #000;
+  }
+  .key.is-on { background: var(--accent); box-shadow: 0 0 28px var(--accent); transition-duration: 0.02s; }
+  .key--black.is-on { background: var(--accent-2); box-shadow: 0 0 28px var(--accent-2); }
+
+  .patches { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0; color: var(--muted); }
+  .patches li.is-active { color: var(--accent); }
+  .hint { color: var(--muted); margin: 0; }
+</style>
+
+<script>
+  import { onSound, getTone } from '../scripts/audio';
+  import { ScrollTrigger, reducedMotion, scrollSpeed } from '../scripts/scroll';
+
+  const section = document.getElementById('clape')!;
+  const pin = section.querySelector<HTMLElement>('.keys__pin')!;
+  const keyEls = new Map(
+    [...section.querySelectorAll<HTMLButtonElement>('.key')].map((el) => [el.dataset.note!, el]),
+  );
+  const patchEls = [...section.querySelectorAll<HTMLElement>('[data-patch]')];
+  const patchLabel = section.querySelector<HTMLElement>('[data-patch-label]')!;
+
+  // Placeholder progression (Am F C G Am F C E). Swap for a real Adam's Nest song.
+  const CHORDS = [
+    ['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['C4', 'E4', 'G4'], ['G3', 'B3', 'D4'],
+    ['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['C4', 'E4', 'G4'], ['G#3', 'B3', 'E4'],
+  ];
+  const STEPS = CHORDS.length * 3; // the progression plays once per patch
+  const PATCH_NAMES = ['un acord.', 'alt sunet.', 'altă lume.'];
+
+  type Synth = import('tone').PolySynth;
+  let synths: Synth[] = [];
+  let filter: import('tone').Filter | null = null;
+
+  onSound((Tone) => {
+    filter = new Tone.Filter(1200, 'lowpass').toDestination();
+    const out = new Tone.Gain(0.5).connect(filter);
+    const reverb = new Tone.Reverb({ decay: 3, wet: 0.25 }).connect(out);
+    synths = [
+      // "piano": plucky triangle with fast decay
+      new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.005, decay: 0.8, sustain: 0.1, release: 1.2 },
+      }),
+      // pad: detuned saws, slow attack
+      new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'fatsawtooth', count: 3, spread: 25 },
+        envelope: { attack: 0.15, decay: 0.3, sustain: 0.6, release: 1.5 },
+      }),
+      // organ: drawbar-like partials, no decay
+      new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'custom', partials: [1, 0.6, 0.4, 0, 0.25, 0, 0, 0.15] },
+        envelope: { attack: 0.01, decay: 0, sustain: 1, release: 0.15 },
+      }),
+    ].map((s) => { s.volume.value = -10; return s.connect(reverb); });
+  });
+
+  function light(notes: string[], ms = 450) {
+    notes.forEach((n) => {
+      const el = keyEls.get(n);
+      if (!el) return;
+      el.classList.add('is-on');
+      window.setTimeout(() => el.classList.remove('is-on'), ms);
+    });
+  }
+
+  let patch = 0;
+  function setPatch(p: number) {
+    patch = p;
+    patchEls.forEach((el, i) => el.classList.toggle('is-active', i === p));
+    patchLabel.textContent = PATCH_NAMES[p];
+  }
+  setPatch(0);
+
+  function play(notes: string[], dur: string | number = '4n') {
+    light(notes);
+    const Tone = getTone();
+    if (!Tone || !synths.length) return;
+    // Faster scroll opens the filter: scroll speed works like a mod wheel.
+    filter?.frequency.rampTo(600 + scrollSpeed() * 5400, 0.1);
+    synths[patch].triggerAttackRelease(notes, dur, Tone.now());
+  }
+
+  let lastStep = -1;
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: () => `+=${window.innerHeight * 4}`,
+    pin: reducedMotion ? false : pin,
+    onUpdate: (self) => {
+      const step = Math.min(STEPS - 1, Math.floor(self.progress * STEPS));
+      if (step === lastStep) return;
+      lastStep = step;
+      const p = Math.floor(step / CHORDS.length);
+      if (p !== patch) setPatch(p);
+      play(CHORDS[step % CHORDS.length]);
+    },
+  });
+
+  keyEls.forEach((el, note) => {
+    el.addEventListener('pointerdown', () => play([note], '8n'));
+  });
+</script>

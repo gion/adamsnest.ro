@@ -1,0 +1,90 @@
+---
+import band from '../data/band.json';
+---
+<section class="hero" id="hero">
+  <div class="hero__pin">
+    <p class="eyebrow">{band.name} · Iași</p>
+    <div class="pulse" aria-hidden="true"><span class="pulse__ring"></span></div>
+    <p class="readout" aria-live="off"><span data-hz>0.0</span> Hz · <span data-state>în așteptare</span></p>
+    <h1>Un puls, destul de rapid, <em>devine o notă.</em></h1>
+    <p class="hint">Dă scroll ca să-l accelerezi.</p>
+    <button class="sound-btn" type="button" data-enable-sound>Intră în cuib 🔊</button>
+  </div>
+</section>
+
+<style>
+  .hero { height: 260svh; position: relative; }
+  .hero__pin {
+    position: sticky; top: 0; height: 100svh;
+    display: grid; place-content: center; justify-items: center; gap: 1.25rem;
+    padding: 0 6vw; text-align: center;
+  }
+  .pulse { width: 9rem; height: 9rem; display: grid; place-items: center; }
+  .pulse__ring {
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 2px solid var(--accent);
+    transform: scale(var(--pulse, 1));
+    box-shadow: 0 0 calc(var(--glow, 0) * 60px) var(--accent);
+  }
+  .readout { font: 500 0.9rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); margin: 0; }
+  .hint { color: var(--muted); margin: 0; }
+  :global(html[data-sound='on']) .sound-btn { display: none; }
+</style>
+
+<script>
+  import { enableSound, onSound } from '../scripts/audio';
+  import { ScrollTrigger } from '../scripts/scroll';
+
+  const hero = document.getElementById('hero')!;
+  const ring = hero.querySelector<HTMLElement>('.pulse__ring')!;
+  const hzEl = hero.querySelector<HTMLElement>('[data-hz]')!;
+  const stateEl = hero.querySelector<HTMLElement>('[data-state]')!;
+
+  // Scroll progress 0..1 maps exponentially from 0.5 Hz (clicks) to 110 Hz (an A).
+  const MIN = 0.5, MAX = 110;
+  let progress = 0;
+  let hz = 0;
+  let phase = 0;
+  let last = performance.now();
+
+  ScrollTrigger.create({
+    trigger: hero,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => { progress = self.progress; },
+  });
+
+  // Visual pulse runs with or without sound.
+  function frame(now: number) {
+    const dt = (now - last) / 1000; last = now;
+    const target = progress > 0.001 ? MIN * Math.pow(MAX / MIN, progress) : 0;
+    hz += (target - hz) * 0.12;
+    phase = (phase + hz * dt) % 1;
+    const audible = hz > 20;
+    ring.style.setProperty('--pulse', audible ? '1.06' : String(1 + 0.18 * (1 - phase) ** 3));
+    ring.style.setProperty('--glow', String(Math.min(hz / MAX, 1)));
+    hzEl.textContent = hz.toFixed(1);
+    stateEl.textContent = hz === 0 || hz < 0.05 ? 'în așteptare' : audible ? 'notă' : 'puls';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // A high-passed sawtooth clicks once per cycle at low rates and buzzes as a
+  // pitched tone above ~20 Hz: the "pulse becomes a note" effect.
+  onSound((Tone) => {
+    const gain = new Tone.Gain(0).toDestination();
+    const lp = new Tone.Filter(2400, 'lowpass').connect(gain);
+    const hp = new Tone.Filter(25, 'highpass').connect(lp);
+    const osc = new Tone.Oscillator(MIN, 'sawtooth').connect(hp).start();
+
+    const tick = () => {
+      osc.frequency.rampTo(Math.max(hz, MIN), 0.05);
+      const inHero = progress > 0.001 && progress < 0.999;
+      gain.gain.rampTo(inHero ? 0.18 : 0, 0.2);
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+
+  hero.querySelector('[data-enable-sound]')!.addEventListener('click', () => { void enableSound(); });
+</script>

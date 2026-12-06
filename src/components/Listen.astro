@@ -1,0 +1,21 @@
+---
+import band from '../data/band.json';
+const spotifyId = band.links.spotify.split('/artist/')[1];
+---
+<section class="listen section" id="asculta">
+  <p class="eyebrow">Ascultă</p>
+  <h2>Toată trupa, <em>împreună.</em></h2>
+  <iframe
+    title="Adam's Nest pe Spotify"
+    src={`https://open.spotify.com/embed/artist/${spotifyId}?utm_source=generator&theme=0`}
+    width="100%"
+    height="352"
+    loading="lazy"
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+  ></iframe>
+</section>
+
+<style>
+  .listen { display: grid; align-content: center; gap: 1.5rem; }
+  iframe { border: 0; border-radius: 12px; max-width: 42rem; }
+</style>

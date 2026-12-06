@@ -1,0 +1,25 @@
+<button class="sound-toggle" type="button" aria-pressed="false" data-sound-toggle>
+  <span class="off">🔇 sunet oprit</span><span class="on">🔊 sunet pornit</span>
+</button>
+
+<style>
+  .sound-toggle {
+    position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 10; padding: 0.55rem 1rem; font-size: 0.85rem;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .on { display: none; }
+  :global(html[data-sound='on']) .sound-toggle .on { display: inline; }
+  :global(html[data-sound='on']) .sound-toggle .off { display: none; }
+</style>
+
+<script>
+  import { enableSound, getTone, setMuted } from '../scripts/audio';
+  const btn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]')!;
+  btn.addEventListener('click', async () => {
+    if (!getTone()) await enableSound();
+    else setMuted(document.documentElement.dataset.sound === 'on');
+    btn.setAttribute('aria-pressed', String(document.documentElement.dataset.sound === 'on'));
+  });
+</script>

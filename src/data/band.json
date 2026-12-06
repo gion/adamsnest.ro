@@ -1,0 +1,17 @@
+{
+  "name": "Adam's Nest",
+  "tagline": "rock alternativ din Iași",
+  "links": {
+    "spotify": "https://open.spotify.com/artist/16Aaw2KKbNHol99mlEY5Fu",
+    "bandcamp": "https://adamsnest.bandcamp.com",
+    "instagram": "https://www.instagram.com/adams.nest/",
+    "facebook": "https://www.facebook.com/adamsnestt/"
+  },
+  "members": [
+    { "id": "razvan-r", "name": "Răzvan Rusu", "role": "voce, chitară", "instrument": "guitar" },
+    { "id": "vlad", "name": "Vlad Alui Gheorghe", "role": "chitară, voce", "instrument": "guitar" },
+    { "id": "razvan-m", "name": "Răzvan Moroșanu", "role": "bas", "instrument": "bass" },
+    { "id": "andrei", "name": "Andrei Hâncu", "role": "tobe", "instrument": "drums" },
+    { "id": "gion", "name": "Bogdan „gion”", "role": "clape", "instrument": "keys" }
+  ]
+}

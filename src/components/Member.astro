@@ -1,0 +1,42 @@
+---
+// Placeholder stage for a band member. Visuals react to scroll speed only;
+// sound per instrument comes once we have stems (see README).
+interface Props {
+  name: string;
+  role: string;
+  instrument: string;
+}
+const { name, role, instrument } = Astro.props;
+const strings = instrument === 'guitar' ? 6 : instrument === 'bass' ? 4 : 0;
+---
+<section class:list={['member section', `member--${instrument}`]}>
+  <p class="eyebrow">{role}</p>
+  <h2>{name}</h2>
+  {strings > 0 && (
+    <div class="strings" aria-hidden="true">
+      {Array.from({ length: strings }, (_, i) => <span style={`--i:${i}`} />)}
+    </div>
+  )}
+  {instrument === 'drums' && (
+    <div class="kit" aria-hidden="true"><span /><span /><span /></div>
+  )}
+</section>
+
+<style>
+  .member { display: grid; align-content: center; gap: 1rem; min-height: 80svh; }
+  .strings { display: grid; gap: 1.4rem; margin-top: 2rem; }
+  .strings span {
+    display: block; height: calc(1px + var(--i) * 0.5px);
+    background: var(--fg); opacity: 0.8;
+    transform: scaleY(calc(1 + var(--scroll-speed, 0) * 6));
+    filter: blur(calc(var(--scroll-speed, 0) * 1.5px));
+  }
+  .member--bass .strings span { height: calc(3px + var(--i) * 1px); }
+  .kit { display: flex; gap: 1rem; margin-top: 2rem; }
+  .kit span {
+    width: 5rem; aspect-ratio: 1; border-radius: 50%;
+    border: 2px solid var(--accent-2);
+    transform: scale(calc(1 + var(--scroll-speed, 0) * 0.25));
+  }
+  .kit span:nth-child(1) { width: 7rem; }
+</style>

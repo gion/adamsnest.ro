@@ -47,6 +47,7 @@ function setPlaying(p: boolean) {
 function startListening() {
   void enableSound();
   player.classList.add('is-on');
+  document.documentElement.dataset.player = 'on';
   nowEl.textContent = 'Se încarcă piesa…';
   withBand((b) => {
     applyMix(b);

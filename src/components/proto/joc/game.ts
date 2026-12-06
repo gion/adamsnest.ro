@@ -10,14 +10,13 @@ const GRAVITY = 2500;
 const FLAP = -700;
 const MAX_FALL = 1100;
 const STACK_W = 112;
-const VAN_W = 150;
-const VAN_H = 74;
+const VAN_W = 172;
+const VAN_H = 88;
 const STEP = 1 / 120;
 
 type State = 'intro' | 'ready' | 'play' | 'dead' | 'over' | 'paused';
 interface Stack { x: number; gapY: number; gap: number; passed: boolean }
-interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; glyph: string }
-interface Star { x: number; y: number; r: number; z: number; tw: number }
+interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -32,6 +31,7 @@ export function initGame(): void {
     overScore: $('[data-over-score]'),
     overBest: $('[data-over-best]'),
     overSeats: $('[data-over-seats]'),
+    overFaces: $('[data-over-faces]'),
     overLinks: $('[data-over-links]'),
     again: $<HTMLButtonElement>('[data-again]'),
     score: $('[data-score]'),
@@ -78,19 +78,9 @@ export function initGame(): void {
   let level = 0;
   let flash = 0;
 
-  const stars: Star[] = Array.from({ length: 90 }, () => ({
-    x: Math.random() * 2400, y: Math.random() * GROUND * 0.8,
-    r: Math.random() * 1.6 + 0.4, z: Math.random() * 0.25 + 0.05, tw: Math.random() * 6,
-  }));
-  // Skyline: random blocks plus a palace-like tower, repeated.
-  const SKY_W = 1600;
-  const skyline: { x: number; w: number; h: number; spire?: boolean }[] = [];
-  for (let x = 0; x < SKY_W;) {
-    const w = 40 + Math.random() * 90;
-    skyline.push({ x, w, h: 60 + Math.random() * 150 });
-    x += w + Math.random() * 12;
-  }
-  skyline.push({ x: 700, w: 70, h: 300, spire: true });
+  const img = (src: string) => Object.assign(new Image(), { src, decoding: 'async' as const });
+  const street = img('/img/joc/strada.webp');
+  const faces = Object.fromEntries(SEAT_ORDER.map((id) => [id, img(`/img/joc/${id}.webp`)])) as Record<MemberId, HTMLImageElement>;
 
   function reset() {
     van = { x: Math.min(W * 0.3, 320), y: H * 0.42, vy: 0, rot: 0 };
@@ -106,7 +96,7 @@ export function initGame(): void {
   }
 
   function spawnStack(x: number) {
-    const gap = Math.max(250, 330 - score * 3);
+    const gap = Math.max(270, 350 - score * 3);
     const margin = 150;
     const gapY = margin + gap / 2 + Math.random() * (GROUND - 2 * margin - gap);
     stacks.push({ x, gapY, gap, passed: false });
@@ -123,7 +113,6 @@ export function initGame(): void {
       particles.push({
         x: van.x - VAN_W / 2, y: van.y + 10, vx: -120 - Math.random() * 160, vy: (Math.random() - 0.3) * 160,
         life: 0, max: 0.9, color: boarded.length ? MEMBER_INFO[boarded[Math.floor(Math.random() * boarded.length)]].color : '#e8c26a',
-        glyph: Math.random() < 0.5 ? '♪' : '♫',
       });
     }
   }
@@ -178,13 +167,22 @@ export function initGame(): void {
 
   // Rewards
   let toastTimer = 0;
-  function toast(title: string, line: string, color = '#e8c26a') {
+  function toast(title: string, line: string, color = '#e8c26a', face?: string) {
     ui.toast.innerHTML = '';
+    if (face) {
+      const im = document.createElement('img');
+      im.src = face;
+      im.alt = '';
+      ui.toast.append(im);
+    }
+    const txt = document.createElement('div');
     const t = document.createElement('strong');
     t.textContent = title;
     const l = document.createElement('span');
     l.textContent = line;
-    ui.toast.append(t, l);
+    txt.append(t, l);
+    ui.toast.append(txt);
+    ui.toast.classList.toggle('has-face', !!face);
     ui.toast.style.setProperty('--c', color);
     ui.toast.hidden = false;
     ui.toast.classList.remove('in');
@@ -199,7 +197,10 @@ export function initGame(): void {
     for (const id of SEAT_ORDER) {
       const m = MEMBER_INFO[id];
       const li = document.createElement('li');
-      li.textContent = m.short;
+      const im = document.createElement('img');
+      im.src = `/img/joc/${id}.webp`;
+      im.alt = m.short;
+      li.append(im);
       li.title = `${m.name} · ${m.role}`;
       li.style.setProperty('--c', m.color);
       if (boarded.includes(id)) li.classList.add('on');
@@ -222,10 +223,10 @@ export function initGame(): void {
     if (r.kind === 'member') {
       boarded.push(r.id);
       renderSeats();
-      toast(memberTitle(r.id), r.line, MEMBER_INFO[r.id].color);
+      toast(memberTitle(r.id), r.line, MEMBER_INFO[r.id].color, `/img/joc/${r.id}.webp`);
       burst(van.x, van.y, MEMBER_INFO[r.id].color, 14);
     } else {
-      toast(r.title, r.cta ? `${r.line} (link la final)` : r.line);
+      toast(r.title, r.cta ? `${r.line} (link la final)` : r.line, '#e8c26a');
       burst(van.x, van.y, '#f1ede4', 18);
     }
   }
@@ -235,7 +236,6 @@ export function initGame(): void {
       const a = (i / n) * Math.PI * 2;
       particles.push({
         x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 0, max: 1.1, color,
-        glyph: ['♪', '♫', '★'][i % 3],
       });
     }
   }
@@ -263,6 +263,18 @@ export function initGame(): void {
     ui.overSeats.textContent = boarded.length === 5
       ? 'Toată trupa a fost în dubă.'
       : `${boarded.length} din 5 membri au urcat în dubă.`;
+    ui.overFaces.innerHTML = '';
+    for (const id of SEAT_ORDER) {
+      const fig = document.createElement('figure');
+      if (boarded.includes(id)) fig.classList.add('on');
+      const im = document.createElement('img');
+      im.src = `/img/joc/${id}.webp`;
+      im.alt = MEMBER_INFO[id].name;
+      const cap = document.createElement('figcaption');
+      cap.textContent = MEMBER_INFO[id].short;
+      fig.append(im, cap);
+      ui.overFaces.append(fig);
+    }
     ui.overLinks.innerHTML = '';
     const links: { href: string; cta: string; title: string }[] = [];
     for (const r of unlocked) {
@@ -354,25 +366,44 @@ export function initGame(): void {
 
   // Drawing
   function drawBackground(energy: number) {
-    const sky = g.createLinearGradient(0, 0, 0, GROUND);
-    sky.addColorStop(0, '#07070b');
-    sky.addColorStop(1, `hsl(${265 - energy * 40} ${25 + energy * 25}% ${10 + energy * 8}%)`);
-    g.fillStyle = sky;
+    g.fillStyle = '#0b0b0a';
     g.fillRect(0, 0, W, H);
 
+    // Real photo of the band's street at night, panning slowly, mirrored so it tiles.
+    if (street.complete && street.naturalWidth) {
+      const ih = GROUND + 40;
+      const iw = (street.naturalWidth / street.naturalHeight) * ih;
+      const off = (dist * 0.12) % (iw * 2);
+      g.globalAlpha = 0.55 + energy * 0.2;
+      for (let x = -off; x < W; x += iw * 2) {
+        g.drawImage(street, x, -20, iw, ih);
+        g.save();
+        g.translate(x + iw * 2, -20);
+        g.scale(-1, 1);
+        g.drawImage(street, 0, 0, iw, ih);
+        g.restore();
+      }
+      g.globalAlpha = 1;
+    }
+    // Night grade: darker at the top, warm towards the road as the band warms up.
+    const grade = g.createLinearGradient(0, 0, 0, GROUND);
+    grade.addColorStop(0, 'rgb(8 8 10 / 0.85)');
+    grade.addColorStop(0.55, 'rgb(8 8 10 / 0.35)');
+    grade.addColorStop(1, `rgb(${40 + energy * 60} ${24 + energy * 20} 14 / 0.55)`);
+    g.fillStyle = grade;
+    g.fillRect(0, 0, W, GROUND);
+
     // Stage lights sweeping once the band warms up.
-    if (energy > 0.35) {
-      const a = (energy - 0.35) * 0.35 * (0.6 + level);
+    if (energy > 0.3) {
+      const a = (energy - 0.3) * 0.3 * (0.6 + level);
       for (let i = 0; i < 3; i++) {
         const ang = Math.sin(time * (0.6 + i * 0.2) + i * 2) * 0.5;
-        const ox = W * (0.2 + i * 0.3);
         g.save();
-        g.translate(ox, GROUND);
+        g.translate(W * (0.2 + i * 0.3), GROUND);
         g.rotate(ang);
         const grad = g.createLinearGradient(0, 0, 0, -GROUND);
-        const col = ['232 194 106', '199 154 214', '122 166 194'][i];
-        grad.addColorStop(0, `rgb(${col} / ${a})`);
-        grad.addColorStop(1, `rgb(${col} / 0)`);
+        grad.addColorStop(0, `rgb(255 232 190 / ${a})`);
+        grad.addColorStop(1, 'rgb(255 232 190 / 0)');
         g.fillStyle = grad;
         g.beginPath();
         g.moveTo(-10, 0); g.lineTo(10, 0); g.lineTo(160, -GROUND); g.lineTo(-160, -GROUND);
@@ -381,63 +412,14 @@ export function initGame(): void {
       }
     }
 
-    for (const s of stars) {
-      const x = ((s.x - dist * s.z) % 2400 + 2400) % 2400;
-      if (x > W) continue;
-      const tw = 0.5 + 0.5 * Math.sin(time * 2 + s.tw);
-      g.globalAlpha = 0.3 + tw * 0.4 + level * 0.5;
-      g.fillStyle = '#f1ede4';
-      g.beginPath();
-      g.arc(x, s.y, s.r * (1 + level * 0.8), 0, Math.PI * 2);
-      g.fill();
-    }
-    g.globalAlpha = 1;
-
-    // Moon
-    g.fillStyle = '#f1ede4';
-    g.globalAlpha = 0.9;
-    g.beginPath(); g.arc(W * 0.78, 250, 46, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#07070b';
-    g.beginPath(); g.arc(W * 0.78 + 18, 240, 42, 0, Math.PI * 2); g.fill();
-    g.globalAlpha = 1;
-
-    // Skyline
-    const off = (dist * 0.25) % SKY_W;
-    g.fillStyle = '#121119';
-    for (let rep = 0; rep < Math.ceil(W / SKY_W) + 1; rep++) {
-      for (const b of skyline) {
-        const x = b.x - off + rep * SKY_W;
-        if (x + b.w < 0 || x > W) continue;
-        g.fillRect(x, GROUND - b.h, b.w, b.h);
-        if (b.spire) {
-          g.beginPath();
-          g.moveTo(x + 18, GROUND - b.h); g.lineTo(x + b.w / 2, GROUND - b.h - 90); g.lineTo(x + b.w - 18, GROUND - b.h);
-          g.fill();
-          g.fillRect(x - 60, GROUND - 170, b.w + 120, 170);
-        }
-      }
-      // Lit windows
-      g.fillStyle = `rgb(232 194 106 / ${0.25 + energy * 0.35})`;
-      for (const b of skyline) {
-        const x = b.x - off + rep * SKY_W;
-        if (x + b.w < 0 || x > W) continue;
-        for (let wy = GROUND - b.h + 14; wy < GROUND - 14; wy += 26) {
-          for (let wx = x + 8; wx < x + b.w - 10; wx += 18) {
-            if (((wx * 7 + wy * 13) | 0) % 5 === 0) g.fillRect(wx, wy, 6, 9);
-          }
-        }
-      }
-      g.fillStyle = '#121119';
-    }
-
     // Road
-    g.fillStyle = '#16151a';
+    g.fillStyle = '#121211';
     g.fillRect(0, GROUND, W, H - GROUND);
     g.fillStyle = '#2a2926';
-    g.fillRect(0, GROUND, W, 4);
-    g.fillStyle = '#8d887d';
+    g.fillRect(0, GROUND, W, 3);
+    g.fillStyle = '#5c5850';
     const dash = 80;
-    for (let x = -((dist) % (dash * 2)); x < W; x += dash * 2) g.fillRect(x, GROUND + 44, dash, 6);
+    for (let x = -((dist) % (dash * 2)); x < W; x += dash * 2) g.fillRect(x, GROUND + 44, dash, 5);
   }
 
   function drawStack(s: Stack) {
@@ -489,72 +471,75 @@ export function initGame(): void {
     const w = VAN_W;
     const h = VAN_H;
 
-    // Nest on the roof
-    g.strokeStyle = '#8a6a3b';
-    g.lineWidth = 3;
-    for (let i = 0; i < 7; i++) {
+    // Nest on the roof: a few loose twigs, no cartoon.
+    g.strokeStyle = '#6b5434';
+    g.lineWidth = 2.5;
+    for (let i = 0; i < 9; i++) {
       g.beginPath();
-      g.ellipse(-8 + Math.sin(i * 1.7) * 6, -h / 2 - 8, 34 - i * 2, 9, Math.sin(i) * 0.15, Math.PI, Math.PI * 2);
+      g.ellipse(-20 + Math.sin(i * 1.7) * 8, -h / 2 - 6, 42 - i * 2.5, 10, Math.sin(i * 2.3) * 0.18, Math.PI, Math.PI * 2);
       g.stroke();
     }
-    g.fillStyle = '#e8c26a';
-    g.beginPath(); g.ellipse(-14, -h / 2 - 12, 6, 8, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(-1, -h / 2 - 12, 6, 8, 0, 0, Math.PI * 2); g.fill();
 
     // Body
-    g.fillStyle = '#f1ede4';
-    roundRect(-w / 2, -h / 2, w, h, 18);
+    g.fillStyle = '#e9e4d8';
+    roundRect(-w / 2, -h / 2, w, h, 20);
     g.fill();
-    g.fillStyle = '#d2563a';
-    g.fillRect(-w / 2, 9, w, 8);
+    g.fillStyle = '#1b1a18';
+    g.fillRect(-w / 2, 16, w, 6);
     // Windshield
-    g.fillStyle = '#20303a';
+    g.fillStyle = '#1c2228';
     g.beginPath();
-    g.moveTo(w / 2 - 28, -h / 2 + 8); g.lineTo(w / 2 - 4, -h / 2 + 8); g.lineTo(w / 2 - 2, 0); g.lineTo(w / 2 - 28, 0);
+    g.moveTo(w / 2 - 30, -h / 2 + 9); g.lineTo(w / 2 - 6, -h / 2 + 9); g.lineTo(w / 2 - 3, 6); g.lineTo(w / 2 - 30, 6);
     g.closePath(); g.fill();
 
-    // Five side windows, a member in each once they board
-    const ww = 18;
+    // Five side windows; each member's real face appears once they board.
+    const ww = 26;
+    const wh = 34;
     for (let i = 0; i < 5; i++) {
-      const x = -w / 2 + 10 + i * (ww + 4);
-      g.fillStyle = '#20303a';
-      roundRect(x, -h / 2 + 8, ww, 26, 4);
+      const x = -w / 2 + 12 + i * (ww + 4);
+      const y = -h / 2 + 9;
+      g.fillStyle = '#1c2228';
+      roundRect(x, y, ww, wh, 5);
       g.fill();
       const id = SEAT_ORDER[i];
-      if (boarded.includes(id)) {
-        const bob = Math.sin(time * 10 + i) * (1 + level * 3);
-        g.fillStyle = MEMBER_INFO[id].color;
-        g.beginPath(); g.arc(x + ww / 2, -h / 2 + 22 + bob, 6.5, 0, Math.PI * 2); g.fill();
-        g.fillRect(x + 3, -h / 2 + 28 + bob, ww - 6, 8);
+      const img = faces[id];
+      if (boarded.includes(id) && img.complete && img.naturalWidth) {
+        const bob = Math.sin(time * 9 + i * 1.3) * (0.5 + level * 2.5);
+        g.save();
+        roundRect(x, y, ww, wh, 5);
+        g.clip();
+        g.drawImage(img, x - 3, y + 1 + bob, ww + 6, ww + 6);
+        g.restore();
       }
+      // Glass sheen
+      g.fillStyle = 'rgb(255 255 255 / 0.08)';
+      g.fillRect(x, y, ww, 6);
     }
-    g.fillStyle = '#0d0d0c';
+    g.fillStyle = '#1b1a18';
     g.font = '700 10px ui-sans-serif, system-ui, sans-serif';
-    g.fillText("ADAM'S NEST", -w / 2 + 34, 4);
+    g.fillText("ADAM'S NEST", -w / 2 + 14, 12);
 
     // Wheels
-    for (const wx of [-w / 2 + 30, w / 2 - 30]) {
+    for (const wx of [-w / 2 + 36, w / 2 - 36]) {
       g.fillStyle = '#0d0d0c';
-      g.beginPath(); g.arc(wx, h / 2, 15, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#8d887d';
-      g.lineWidth = 2;
-      const a = dist / 15;
-      g.beginPath(); g.moveTo(wx + Math.cos(a) * 9, h / 2 + Math.sin(a) * 9); g.lineTo(wx - Math.cos(a) * 9, h / 2 - Math.sin(a) * 9); g.stroke();
+      g.beginPath(); g.arc(wx, h / 2, 17, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#5c5850';
+      g.beginPath(); g.arc(wx, h / 2, 7, 0, Math.PI * 2); g.fill();
     }
     // Headlight
-    g.fillStyle = `rgb(255 236 180 / ${0.6 + level * 0.4})`;
-    g.beginPath(); g.arc(w / 2 - 6, 10, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = `rgb(255 236 180 / ${0.7 + level * 0.3})`;
+    g.beginPath(); g.arc(w / 2 - 6, 26, 5, 0, Math.PI * 2); g.fill();
     g.restore();
 
     // Headlight beam
     g.save();
     g.translate(van.x, van.y);
     g.rotate(van.rot);
-    const beam = g.createLinearGradient(VAN_W / 2, 0, VAN_W / 2 + 260, 0);
-    beam.addColorStop(0, 'rgb(255 236 180 / 0.25)');
+    const beam = g.createLinearGradient(VAN_W / 2, 0, VAN_W / 2 + 300, 0);
+    beam.addColorStop(0, 'rgb(255 236 180 / 0.22)');
     beam.addColorStop(1, 'rgb(255 236 180 / 0)');
     g.fillStyle = beam;
-    g.beginPath(); g.moveTo(VAN_W / 2 - 6, 6); g.lineTo(VAN_W / 2 + 260, -40); g.lineTo(VAN_W / 2 + 260, 70); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(VAN_W / 2 - 6, 24); g.lineTo(VAN_W / 2 + 300, -30); g.lineTo(VAN_W / 2 + 300, 90); g.closePath(); g.fill();
     g.restore();
   }
 
@@ -577,8 +562,9 @@ export function initGame(): void {
     for (const p of particles) {
       g.globalAlpha = 1 - p.life / p.max;
       g.fillStyle = p.color;
-      g.font = '700 28px ui-sans-serif, system-ui, sans-serif';
-      g.fillText(p.glyph, p.x, p.y);
+      g.beginPath();
+      g.arc(p.x, p.y, 4 * (1 - p.life / p.max) + 1.5, 0, Math.PI * 2);
+      g.fill();
     }
     g.globalAlpha = 1;
     drawVan();

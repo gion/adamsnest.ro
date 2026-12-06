@@ -13,7 +13,7 @@ export const REWARDS: Reward[] = [
   { at: 1, kind: 'member', id: 'andrei', line: 'Pornește ritmul. Muzician de meserie, cu studio propriu.' },
   { at: 3, kind: 'member', id: 'razvan-m', line: 'Basul care ține duba pe drum.' },
   { at: 5, kind: 'member', id: 'vlad', line: 'A doua chitară și a doua voce.' },
-  { at: 7, kind: 'member', id: 'razvan-r', line: 'Vocea trupei. Când nu e la chitară, scoate trompeta.' },
+  { at: 7, kind: 'member', id: 'razvan-r', line: 'Vocea trupei. Când lasă chitara, scoate trompeta.' },
   { at: 9, kind: 'member', id: 'gion', line: 'Cel mai nou în cuib și tocilarul de serviciu.', },
   { at: 12, kind: 'fact', title: 'Trupa e completă!', line: 'Adam’s Nest, rock alternativ din Iași.' },
   { at: 15, kind: 'fact', title: 'Plecări (2025)', line: 'Cel mai nou album. Ascultă-l pe Spotify.', href: 'https://open.spotify.com/artist/16Aaw2KKbNHol99mlEY5Fu', cta: 'Spotify' },

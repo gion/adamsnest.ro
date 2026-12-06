@@ -261,7 +261,7 @@ export function initScena(): void {
       phaseT = 0;
       flashSpot = id;
       flashT = 0;
-      audio.join(id);
+      audio.join(id, song.gain?.[id] ?? 1);
       say(byId[id].name, `${byId[id].role} · ${placed.size} din 5`, 'ok');
       return;
     }

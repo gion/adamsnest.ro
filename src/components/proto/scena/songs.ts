@@ -12,6 +12,8 @@ export interface Song {
   /** Photo height / width. */
   aspect: number;
   audio: string;
+  /** Linear gain per member loop when they join (default 1). */
+  gain?: Partial<Record<MemberId, number>>;
   /** Left to right as they stand on stage. */
   spots: Record<MemberId, Spot>;
 }
@@ -24,6 +26,7 @@ export const SONGS: Song[] = [
     photo: '/media/viktoria/wide.jpg',
     aspect: 464 / 1280,
     audio: 'scena',
+    gain: { gion: 1.25 },
     spots: {
       gion: { label: 'Clape', at: 0.17, from: 0.03, to: 0.245 },
       vlad: { label: 'Voce', at: 0.33, from: 0.2, to: 0.39 },
@@ -39,6 +42,8 @@ export const SONGS: Song[] = [
     photo: '/media/manifest/stage.jpg',
     aspect: 592 / 1280,
     audio: 'manifest',
+    // Vocals and keys take turns in this section; lift the quieter vocal loop.
+    gain: { vlad: 1.8 },
     spots: {
       gion: { label: 'Clape', at: 0.11, from: 0.02, to: 0.2 },
       vlad: { label: 'Voce', at: 0.35, from: 0.26, to: 0.43 },

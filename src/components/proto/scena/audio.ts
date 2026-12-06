@@ -16,7 +16,7 @@ export interface StageAudio {
   load(dir: string): Promise<void>;
   /** Starts a song from silence; call after load(). */
   start(dir: string): Promise<void>;
-  join(id: MemberId): void;
+  join(id: MemberId, gain?: number): void;
   thud(): void;
   setMuted(m: boolean): void;
   muted: boolean;
@@ -102,12 +102,12 @@ export function createStageAudio(prefetch: string): StageAudio {
         sources.push(s);
       }
     },
-    join(id) {
+    join(id, gain = 1) {
       if (!ctx) return;
       joined++;
       const t = ctx.currentTime;
       gains[id].gain.cancelScheduledValues(t);
-      gains[id].gain.setTargetAtTime(id === 'gion' ? 1.25 : 1, t, 0.25);
+      gains[id].gain.setTargetAtTime(gain, t, 0.25);
       room.gain.cancelScheduledValues(t);
       room.gain.setTargetAtTime(0.5 * (1 - joined / STAGE_IDS.length), t, 0.6);
     },

@@ -285,10 +285,10 @@ export function initGame(): void {
     ui.over.classList.toggle('won', won);
     ui.overKicker.textContent = won ? 'Ai câștigat' : 'Sfârșitul rolei';
     ui.contest.textContent = won
-      ? `Ai ajuns la ${CONTEST.winAt}. Postează clipul pe Instagram sau TikTok cu ${CONTEST.tag}. Primii ${CONTEST.prizes} primesc o invitație la ${CONTEST.event}.`
+      ? `Ai ajuns la ${CONTEST.winAt}. Descarcă clipul și postează-l pe Instagram cu ${CONTEST.tag} și ${CONTEST.hashtag}. Primii ${CONTEST.prizes} primesc câte ${CONTEST.invitesEach} invitații (tu + un prieten) la ${CONTEST.event}.`
       : autopilot
         ? 'Rundă demo, pe autopilot. Nu intră în concurs.'
-        : `Concurs: ajungi la ${CONTEST.winAt} de coloane, postezi clipul cu ${CONTEST.tag} și poți câștiga o invitație la ${CONTEST.event}.`;
+        : `Concurs: ajungi la ${CONTEST.winAt} de coloane, postezi clipul cu ${CONTEST.tag} și poți câștiga ${CONTEST.invitesEach} invitații la ${CONTEST.event}.`;
     void finishClip();
     ui.overScore.textContent = String(score).padStart(2, '0');
     ui.overBest.textContent = score >= best && score > 0 ? 'Coloane · record nou' : `Coloane · record ${String(best).padStart(2, '0')}`;
@@ -365,7 +365,7 @@ export function initGame(): void {
       await navigator.share({
         files: [clip.file],
         title: 'Viktoria, în zbor',
-        text: `Am ajuns la ${score} în jocul ${CONTEST.tag}. ${CONTEST.site}`,
+        text: `Am ajuns la ${score} în „Viktoria, în zbor” ${CONTEST.tag} ${CONTEST.hashtag} ${CONTEST.site}`,
       });
     } catch { /* cancelled */ }
   });

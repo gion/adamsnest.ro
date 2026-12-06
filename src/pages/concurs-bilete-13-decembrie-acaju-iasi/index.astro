@@ -1,10 +1,10 @@
 ---
-import { u } from '../scripts/url';
-import Base from '../layouts/Base.astro';
-import '../components/viktoria/viktoria.css';
-import { CONTEST } from '../components/proto/joc/contest';
+import { u } from '../../scripts/url';
+import Base from '../../layouts/Base.astro';
+import '../../components/viktoria/viktoria.css';
+import { CONTEST } from '../../components/proto/joc/contest';
 ---
-<Base title="Concurs bilete Adam's Nest · 13 decembrie, Acaju Cafe Iași" description="Joacă „Viktoria, în zbor” și câștigă o invitație la Adam's Nest Day Concert, duminică 13 decembrie, la Acaju Cafe, Iași. Primii 3 care ajung la scorul țintă intră la concert.">
+<Base title="Concurs bilete Adam's Nest · 13 decembrie, Acaju Cafe Iași" description="Joacă „Viktoria, în zbor” și câștigă 2 invitații la Adam's Nest Day Concert, duminică 13 decembrie, la Acaju Cafe, Iași. Primii 5 care ajung la scorul țintă vin la concert cu un prieten.">
   <div class="vk joc" data-joc>
     <canvas data-joc-canvas aria-label="Joc: o rolă de film cu trupa zboară printre coloane"></canvas>
 
@@ -22,12 +22,12 @@ import { CONTEST } from '../components/proto/joc/contest';
 
     <section class="panel intro" data-intro>
       <img class="panel__img" src={u("/media/band/street.jpg")} alt="" />
-      <div class="panel__top"><span class="vk-mono">Adam's Nest</span><span class="vk-mono">Prototip · joc</span></div>
+      <div class="panel__top"><span class="vk-mono">Adam's Nest</span><a class="vk-mono" href={u(CONTEST.rulesPath)}>Cum participi</a></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Viktoria, <em>în zbor</em></h1>
         <p class="lead">Atinge ecranul ca să ții rola în aer printre coloane. Fiecare coloană trecută developează încă un membru pe peliculă, iar piesa se aude tot mai clar.</p>
         <div><button class="vk-btn" type="button" data-start><span class="dot"></span><span data-start-label>Pornește, cu sunet</span></button></div>
-        <p class="vk-mono contest-teaser">Concurs: primii {CONTEST.prizes} care ajung la {CONTEST.winAt} de coloane și postează clipul cu {CONTEST.tag} primesc o invitație la <a href={CONTEST.tickets} target="_blank" rel="noopener">{CONTEST.event}</a>.</p>
+        <p class="vk-mono contest-teaser">Concurs: primii {CONTEST.prizes} care ajung la {CONTEST.winAt} de coloane și postează clipul cu {CONTEST.tag} primesc câte {CONTEST.invitesEach} invitații la <a href={CONTEST.tickets} target="_blank" rel="noopener">{CONTEST.event}</a>. <a href={u(CONTEST.rulesPath)}>Cum participi →</a></p>
       </div>
     </section>
 
@@ -38,6 +38,7 @@ import { CONTEST } from '../components/proto/joc/contest';
         <p class="vk-serif big" data-over-score>00</p>
         <div class="faces" data-over-faces></div>
         <p class="contest" data-contest></p>
+        <p class="vk-mono"><a href={u(CONTEST.rulesPath)}>Cum participi la concurs →</a></p>
         <div class="clip" data-clip hidden>
           <video data-clip-video muted loop playsinline></video>
           <div class="clip__actions">
@@ -129,6 +130,6 @@ import { CONTEST } from '../components/proto/joc/contest';
 </style>
 
 <script>
-  import { initGame } from '../components/proto/joc/game';
+  import { initGame } from '../../components/proto/joc/game';
   initGame();
 </script>

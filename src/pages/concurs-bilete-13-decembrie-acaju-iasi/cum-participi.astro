@@ -1,0 +1,106 @@
+---
+import { u } from '../../scripts/url';
+import Base from '../../layouts/Base.astro';
+import '../../components/viktoria/viktoria.css';
+import { CONTEST } from '../../components/proto/joc/contest';
+
+const game = u('/concurs-bilete-13-decembrie-acaju-iasi/');
+const steps = [
+  {
+    title: 'Joci jocul',
+    body: `Intră în „Viktoria, în zbor” și atinge ecranul ca să ții rola de film în aer printre coloane. Fiecare coloană trecută aduce un membru Adam's Nest pe peliculă, iar piesa se aude tot mai clar.`,
+  },
+  {
+    title: `Ajungi la ${CONTEST.winAt} de coloane`,
+    body: `Când treci de coloana ${CONTEST.winAt}, jocul îți arată „Ai câștigat.” Ai oricâte încercări vrei.`,
+  },
+  {
+    title: 'Descarci clipul',
+    body: 'Jocul filmează singur ultimele secunde ale rundei, în format vertical. La final apasă „Descarcă clipul” sau „Distribuie clipul”. Pe iPhone, salvează clipul în Poze.',
+  },
+  {
+    title: 'Îl pui pe Instagram',
+    body: `Postează clipul ca Reel sau Story pe un cont public. Dă tag ${CONTEST.tag} (în descriere sau cu „Tag people”) și adaugă ${CONTEST.hashtag}. La Story, folosește sticker-ul „Mention” cu ${CONTEST.tag}, ca să vedem postarea.`,
+  },
+  {
+    title: `Dacă ești printre primii ${CONTEST.prizes}, vii cu un prieten`,
+    body: `Primii ${CONTEST.prizes} care postează primesc câte ${CONTEST.invitesEach} invitații la ${CONTEST.event}, ${CONTEST.when}, la ${CONTEST.venue}. Te contactăm prin mesaj pe Instagram.`,
+  },
+];
+---
+<Base
+  title="Cum câștigi 2 invitații la Adam's Nest · 13 decembrie, Acaju Cafe Iași"
+  description={`Joacă „Viktoria, în zbor”, ajungi la ${CONTEST.winAt} de coloane, pui clipul pe Instagram cu ${CONTEST.tag} și primii ${CONTEST.prizes} vin gratis, cu un prieten, la Adam's Nest Day Concert pe 13 decembrie la Acaju Cafe, Iași.`}
+  image={u('/og.png')}
+>
+  <div class="vk rules">
+    <header class="rules__head">
+      <div class="rules__top">
+        <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+        <a class="vk-mono" href={CONTEST.tickets} target="_blank" rel="noopener">Bilete ↗</a>
+      </div>
+      <p class="vk-mono">Concurs · {CONTEST.when} · {CONTEST.venue}</p>
+      <h1 class="vk-serif">Câștigă <em>2 invitații</em> la concert.</h1>
+      <p class="rules__lead">Primii {CONTEST.prizes} care termină jocul și postează clipul vin gratis, împreună cu un prieten, la {CONTEST.event}.</p>
+      <div class="rules__cta">
+        <a class="vk-btn" href={game}><span class="dot"></span>Joacă acum</a>
+      </div>
+    </header>
+
+    <figure class="rules__demo">
+      <video src={u('/media/joc-demo.mp4')} poster={u('/media/joc-demo.jpg')} muted loop playsinline autoplay preload="metadata"></video>
+      <figcaption class="vk-mono">Așa arată o rundă (demo, pe autopilot)</figcaption>
+    </figure>
+
+    <ol class="rules__steps">
+      {steps.map((s, i) => (
+        <li>
+          <span class="vk-serif rules__n">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h2 class="vk-serif">{s.title}</h2>
+            <p>{s.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <section class="rules__fine">
+      <h3 class="vk-mono">De știut</h3>
+      <ul>
+        <li>Contează ordinea postărilor pe Instagram, după ora publicării.</li>
+        <li>Rundele demo (pe autopilot) sunt marcate pe ecran și nu intră în concurs.</li>
+        <li>Contul trebuie să fie public cel puțin până anunțăm câștigătorii.</li>
+        <li>Invitațiile sunt pentru {CONTEST.event}, {CONTEST.when}, la {CONTEST.venue}.</li>
+      </ul>
+      <div class="rules__cta">
+        <a class="vk-btn" href={game}><span class="dot"></span>Joacă acum</a>
+        <a class="vk-btn" href={CONTEST.tickets} target="_blank" rel="noopener">Sau ia bilet ↗</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .rules { min-height: 100svh; padding: calc(1.1rem + env(safe-area-inset-top)) 5vw 6rem; display: grid; gap: 3rem; max-width: 46rem; margin: 0 auto; }
+  .rules__top { display: flex; justify-content: space-between; margin-bottom: 8vh; }
+  .rules__top a { text-decoration: none; color: var(--paper); opacity: 0.85; }
+  .rules__head { display: grid; gap: 1.2rem; }
+  .rules__head h1 { font-size: clamp(3rem, 14vw, 6.5rem); }
+  .rules__head h1 em { font-style: italic; color: var(--red); }
+  .rules__lead { font-size: 1.1rem; line-height: 1.5; color: #cfcec8; margin: 0; max-width: 34ch; }
+  .rules__cta { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .rules__demo { margin: 0; display: grid; gap: 0.6rem; justify-items: center; }
+  .rules__demo video { width: min(100%, 320px); aspect-ratio: 9 / 16; object-fit: cover; border: 1px solid var(--line); background: #000; }
+  .rules__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .rules__steps li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 1rem; padding: 1.6rem 0; border-top: 1px solid var(--line); }
+  .rules__n { font-size: 2.6rem; color: var(--red); line-height: 1; }
+  .rules__steps h2 { font-size: 1.9rem; line-height: 1.05; margin-bottom: 0.6rem; }
+  .rules__steps p { margin: 0; line-height: 1.55; color: #cfcec8; }
+  .rules__fine { display: grid; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1.6rem; }
+  .rules__fine ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; color: #cfcec8; line-height: 1.5; }
+  @media (min-width: 900px) {
+    .rules { grid-template-columns: 1fr 320px; column-gap: 4rem; max-width: 64rem; }
+    .rules__head, .rules__steps, .rules__fine { grid-column: 1; }
+    .rules__demo { grid-column: 2; grid-row: 1 / span 3; align-self: start; position: sticky; top: 2rem; }
+  }
+</style>

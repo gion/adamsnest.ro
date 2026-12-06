@@ -4,18 +4,35 @@ import type { MemberId } from '../../scripts/band';
 // member. Plain Web Audio: all stems start on the same clock and loop, and the
 // game only opens and closes member channels.
 
-const BASE = u('/audio/viktoria/');
-const STEMS: Record<MemberId, string[]> = {
-  'razvan-r': ['guitar'],
-  'razvan-m': ['bass'],
-  andrei: ['drums'],
-  vlad: ['vocals'],
-  gion: ['piano', 'other'],
+export interface Song { base: string; stems: Record<MemberId, string[]>; gainDb?: Record<string, number> }
+
+export const VIKTORIA: Song = {
+  base: u('/audio/viktoria/'),
+  stems: { 'razvan-r': ['guitar'], 'razvan-m': ['bass'], andrei: ['drums'], vlad: ['vocals'], gion: ['piano', 'other'] },
+  // Keys come out of Demucs ~9 dB quieter than the rest (same as band.ts).
+  gainDb: { piano: 9, other: 6 },
 };
-// Keys come out of Demucs ~9 dB quieter than the rest (same as band.ts).
-const STEM_GAIN_DB: Record<string, number> = { piano: 9, other: 6 };
-const FILES = Object.values(STEMS).flat();
+// Q-Fest live loops, 40 s, in sync with /media/manifest/stage.mp4.
+export const MANIFEST: Song = {
+  base: u('/audio/manifest/'),
+  stems: { 'razvan-r': ['razvan-r'], 'razvan-m': ['razvan-m'], andrei: ['andrei'], vlad: ['vlad'], gion: ['gion'] },
+  gainDb: { vlad: 5 },
+};
 const OFF = 0.0001;
+
+// One AudioContext for every song on the page (iOS unlocks one per tap).
+let shared: AudioContext | null = null;
+function audioCtx(): [AudioContext, boolean] {
+  if (shared) return [shared, false];
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
+  shared = new AudioContext({ latencyHint: 'interactive' });
+  const s = shared.createBufferSource();
+  s.buffer = shared.createBuffer(1, 1, shared.sampleRate);
+  s.connect(shared.destination);
+  s.start();
+  return [shared, true];
+}
 
 export interface Stems {
   /** 0..1, how many stems are decoded. */
@@ -25,6 +42,8 @@ export interface Stems {
   unlock(): void;
   start(): void;
   set(id: MemberId, on: boolean, ramp?: number): void;
+  /** Seconds into the loop. */
+  time(): number;
   /** Short tape wobble when you trip. */
   wobble(): void;
   /** Tape-stop. */
@@ -36,7 +55,11 @@ export interface Stems {
   resume(): void;
 }
 
-export function createStems(): Stems {
+export function createStems(song: Song, { eager = true } = {}): Stems {
+  const STEMS = song.stems;
+  const STEM_GAIN_DB = song.gainDb ?? {};
+  const FILES = Object.values(STEMS).flat();
+  const BASE = song.base;
   let ctx: AudioContext | null = null;
   let master: GainNode;
   let analyser: AnalyserNode;
@@ -49,8 +72,10 @@ export function createStems(): Stems {
   let startedAt = 0;
   let resolveReady!: () => void;
   const ready = new Promise<void>((r) => (resolveReady = r));
-  // Start downloading right away; decoding waits for the AudioContext.
-  const fetched = FILES.map((f) => fetch(`${BASE}${f}.mp3`).then((r) => r.arrayBuffer()));
+  // Downloading can start before the tap; decoding waits for the AudioContext.
+  let fetched: Promise<ArrayBuffer>[] | null = null;
+  const fetchAll = () => (fetched ??= FILES.map((f) => fetch(`${BASE}${f}.mp3`).then((r) => r.arrayBuffer())));
+  if (eager) fetchAll();
 
   function graph(c: AudioContext) {
     master = c.createGain();
@@ -74,18 +99,12 @@ export function createStems(): Stems {
     progress: () => done / FILES.length,
     unlock() {
       if (ctx) { void ctx.resume(); return; }
-      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-      if (session) session.type = 'playback';
-      ctx = new AudioContext({ latencyHint: 'interactive' });
-      const s = ctx.createBufferSource();
-      s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
-      s.connect(ctx.destination);
-      s.start();
+      [ctx] = audioCtx();
       void ctx.resume();
       graph(ctx);
       const c = ctx;
       Promise.all(
-        fetched.map((p, i) =>
+        fetchAll().map((p, i) =>
           p.then((ab) => c.decodeAudioData(ab))
             .then((b) => { buffers[FILES[i]] = b; })
             .catch(() => { /* missing stem: that member stays silent */ })
@@ -124,6 +143,10 @@ export function createStems(): Stems {
       g.cancelScheduledValues(t);
       g.setValueAtTime(Math.max(OFF, g.value), t);
       g.exponentialRampToValueAtTime(on ? 1 : OFF, t + ramp);
+    },
+    time() {
+      if (!ctx || !sources.length) return 0;
+      return (ctx.currentTime - startedAt) % sources[0].buffer!.duration;
     },
     wobble() {
       if (!ctx) return;

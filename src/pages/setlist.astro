@@ -14,7 +14,7 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
       <a class="vk-mono" href={u("/")}>← Adam's Nest</a>
       <div class="score" data-hud hidden>
         <span class="vk-serif" data-score aria-live="polite">00</span>
-        <span class="vk-mono">pene</span>
+        <span class="vk-mono" data-unit>pene</span>
       </div>
       <button class="vk-mono" type="button" data-mute aria-pressed="false">Sunet on</button>
     </div>
@@ -30,9 +30,9 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
       <div class="panel__bottom">
         <p class="vk-mono kicker">Setlist runner · Adam's Nest</p>
         <h1 class="vk-serif">Spre <em>scenă</em></h1>
-        <p class="lead">{TRACK.toLocaleString('ro-RO')} de metri de hol până la scenă. Strângi pene, sari peste cabluri, ocolești case-urile. La fiecare {PICKS_PER} pene mai intră cineva în setlist și piesa se umple. Te împiedici, pierzi un om.</p>
+        <p class="lead">{TRACK} de metri de hol până la scenă. Sari peste cabluri, te apleci sub rampele de lumini, ocolești case-urile și nu rata cotiturile. La fiecare {PICKS_PER} obiecte strânse mai intră cineva în setlist și piesa se umple. Te împiedici, pierzi un om.</p>
         <div class="choose">
-          <p class="vk-mono">Cu cine alergi</p>
+          <p class="vk-mono">Cu cine alergi · <span data-items>Răzvan strânge pene, microfoane și pedale.</span></p>
           <div class="choose__row">
             {CHAPTERS.map((c, i) => (
               <button type="button" data-choose={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -47,10 +47,11 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
     </section>
 
     <section class="panel over" data-over hidden>
-      <img class="panel__img" src={u("/media/band/wall.jpg")} alt="" />
+      <video class="panel__vid" data-over-video src={u("/media/manifest/stage.mp4")} poster={u("/media/manifest/stage.jpg")} muted loop playsinline preload="auto" aria-label="Adam's Nest, „Manifest” live la Q-Fest"></video>
       <div class="panel__bottom">
         <p class="vk-mono kicker"><span data-over-kicker></span><span data-over-best></span></p>
-        <div class="tally"><p class="vk-serif big" data-over-score>00</p><span class="vk-mono">pene</span></div>
+        <p class="vk-mono live-cap"><span class="dot"></span>„Manifest”, live la Q-Fest · cântă cine a ajuns pe scenă</p>
+        <div class="tally"><p class="vk-serif big" data-over-score>00</p></div>
         <div class="faces" data-over-faces></div>
         <p class="verdict" data-over-verdict></p>
         <div><button class="vk-btn ghost" type="button" data-full aria-pressed="false" hidden><span class="dot"></span>Ascultă toată trupa</button></div>
@@ -106,6 +107,7 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
     color: var(--paper); pointer-events: none; animation: blink 1.1s infinite alternate;
   }
   .hint[hidden] { display: none; }
+  .hint:global(.turn) { font-family: var(--serif); font-size: clamp(2.4rem, 11vw, 4rem); letter-spacing: 0; text-transform: none; color: var(--paper); animation: blink 0.35s infinite alternate; }
   @keyframes blink { to { opacity: 0.35; } }
 
   .card {
@@ -146,6 +148,12 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
   .choose__row button[aria-pressed='true'] img { border-color: var(--red); }
   .choose__row span { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; }
 
+  .over { overflow-y: auto; touch-action: pan-y; }
+  .panel__vid { position: relative; display: block; width: 100%; height: 44svh; object-fit: cover; object-position: 50% 40%; filter: grayscale(1); }
+  .over::before { bottom: auto; height: 44svh; background: linear-gradient(180deg, rgba(11,11,10,.7) 0%, rgba(11,11,10,0) 22%, rgba(11,11,10,0) 70%, var(--ink) 100%); }
+  .over .panel__bottom { position: relative; left: auto; right: auto; bottom: auto; max-height: none; overflow: visible; margin: -2.5rem 5vw 0; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+  .live-cap { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--paper); }
+  .live-cap .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--red); animation: blink 0.8s infinite alternate; }
   .tally { display: flex; align-items: baseline; gap: 0.8rem; }
   .over .big { font-size: clamp(5.5rem, 30vw, 12rem); }
   .over:global(.won) [data-over-kicker] { color: var(--red); opacity: 1; }

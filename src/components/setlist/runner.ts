@@ -1,14 +1,18 @@
 // "Spre scenă" (setlist runner): first-person run down a backstage corridor to
-// the stage. Picks fill the setlist: every PICKS_PER picks another band member
-// joins and their "Viktoria" stem comes in. Trip on a cable or walk into a
-// flight case and the last one to join drops out. Same art direction as the
+// the stage. What you collect depends on who runs (drumsticks, picks, mics,
+// keys); every PICKS_PER items another band member joins and their "Viktoria"
+// stem comes in. Trip on a cable, walk into a flight case, hit a lighting truss
+// or miss a turn and the last one to join drops out. The end screen plays the
+// Q-Fest "Manifest" footage with the members who made it to the stage. Same art direction as the
 // home page: B&W, real band photos on the walls, serif + mono type, one red.
 import { CHAPTERS, type Chapter } from '../viktoria/data';
 import type { MemberId } from '../../scripts/band';
 import { u } from '../../scripts/url';
-import { createStems } from './stems';
+import { createStems, VIKTORIA, MANIFEST } from './stems';
 
-type Kind = 'pick' | 'red' | 'cable' | 'case';
+type Kind = 'pick' | 'red' | 'cable' | 'case' | 'truss';
+type Item = 'pick' | 'mic' | 'stick' | 'synth' | 'pedal';
+interface Turn { s: number; dir: -1 | 1; done?: boolean }
 interface Obj { kind: Kind; s: number; lane: number; y: number; done?: boolean }
 interface Poster { s: number; side: -1 | 1; img: HTMLImageElement }
 
@@ -19,8 +23,10 @@ const CAM_H = 1.5;
 const Z_NEAR = 0.5;
 const Z_FAR = 70;
 const PZ = 1.2; // where the runner's feet are, in front of the camera
-export const TRACK = 1400; // metres to the stage
-export const PICKS_PER = 12;
+export const TRACK = 900; // metres to the stage
+export const PICKS_PER = 10;
+const TURN_WINDOW = 11; // metres before a turn when a swipe counts as turning
+const DUCK_TIME = 0.75;
 const JUMP_V = 4.4;
 const GRAV = 13;
 const BEST_KEY = 'an-setlist-best';
@@ -31,6 +37,17 @@ const RED = '#c8452c';
 
 const CABLE_LINES = ['Jack-ul a ieșit din priză.', 'Gaffer tape-ul n-a ținut.', 'Cablu de 10 metri, toți pe jos.'];
 const CASE_LINES = ['Case-ul n-a avut nicio vină.', 'Cine a lăsat case-ul pe hol?', 'Scria „fragil” pe el.'];
+const TRUSS_LINES = ['Rampa de lumini era la nivelul capului.', 'Capul tău, contra unui PAR de 1000 W.', 'Aplecarea, cea mai grea figură de scenă.'];
+const WALL_LINES = ['Holul cotea. Tu nu.', 'Scena e în cealaltă parte.', 'Perete, fără ieșire de urgență.'];
+
+/** What each member picks up on the way. */
+export const ITEMS: Record<MemberId, { items: Item[]; unit: string; label: string }> = {
+  andrei: { items: ['stick'], unit: 'bețe', label: 'bețe de tobă' },
+  'razvan-r': { items: ['pick', 'mic', 'pedal'], unit: 'puncte', label: 'pene, microfoane și pedale' },
+  vlad: { items: ['pick', 'mic', 'pedal'], unit: 'puncte', label: 'pene, microfoane și pedale' },
+  'razvan-m': { items: ['pick', 'pedal'], unit: 'puncte', label: 'pene și pedale' },
+  gion: { items: ['synth'], unit: 'clape', label: 'clape și synth-uri' },
+};
 
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -49,12 +66,15 @@ export function initRunner() {
   const canvas = $<HTMLCanvasElement>('[data-run-canvas]', root);
   const ctx = canvas.getContext('2d')!;
   const autopilot = new URLSearchParams(location.search).has('autopilot');
-  const stems = createStems();
+  const stems = createStems(VIKTORIA);
+  const live = createStems(MANIFEST, { eager: false });
 
   const byId = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<MemberId, Chapter>;
   const photos = Object.fromEntries(CHAPTERS.map((c) => [c.id, loadImg(c.photo)])) as Record<MemberId, HTMLImageElement>;
   const posterImgs = [...Object.values(photos), loadImg(u('/media/band/street.jpg')), loadImg(u('/media/band/wall.jpg'))];
   const stageImg = posterImgs[posterImgs.length - 1];
+  const overVideo = $<HTMLVideoElement>('[data-over-video]', root);
+  const stageVideo = overVideo;
 
   // ---------- DOM ----------
   const scoreEl = $<HTMLElement>('[data-score]', root);
@@ -76,10 +96,12 @@ export function initRunner() {
     b.addEventListener('click', () => {
       chosen = b.dataset.choose as MemberId;
       root.querySelectorAll('[data-choose]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      startLabel.textContent = `Pornește cu ${byId[chosen].name.split(' ')[0].replace('Bogdan', 'gion')}`;
+      startLabel.textContent = `Pornește cu ${short(chosen)}`;
+      $('[data-items]', root).textContent = `${short(chosen)} strânge ${ITEMS[chosen].label}.`;
     });
   });
 
+  function short(id: MemberId) { return byId[id].name.split(' ')[0].replace('Bogdan', 'gion'); }
   // Setlist HUD: five small portraits.
   setlistEl.innerHTML = CHAPTERS.map((c) => `<i data-m="${c.id}"><img src="${c.photo}" alt="${c.name}"></i>`).join('');
 
@@ -109,13 +131,18 @@ export function initRunner() {
   let order: MemberId[] = [];
   let picks = 0, sinceJoin = 0, score = 0;
   let invuln = 0, hitT = 0, shake = 0, arriveT = 0, t = 0;
+  let duckT = 0, duck = 0, whip = 0, whipDir = 1;
+  let turns: Turn[] = [];
   let cardTimer = 0;
 
   const best = () => Number(localStorage.getItem(BEST_KEY) || 0);
 
   function reset() {
-    pos = 0; speed = 9; laneIdx = 1; camX = 0; jumpY = 0; vy = 0;
-    objs = []; posters = []; nextS = 34; nextPoster = 14;
+    pos = 0; speed = 10; laneIdx = 1; camX = 0; jumpY = 0; vy = 0;
+    duckT = 0; duck = 0; whip = 0;
+    objs = []; posters = []; nextS = 30; nextPoster = 14;
+    turns = [0.27, 0.52, 0.76].map((f) => ({ s: Math.round(TRACK * f + rnd(-25, 25)), dir: Math.random() < 0.5 ? -1 : 1 }) as Turn);
+    $('[data-unit]', root).textContent = ITEMS[chosen].unit;
     picks = 0; sinceJoin = 0; score = 0; invuln = 0; hitT = 0; shake = 0; arriveT = 0;
     order = [chosen, ...CHAPTERS.map((c) => c.id).filter((id) => id !== chosen)];
     band = [chosen];
@@ -130,12 +157,19 @@ export function initRunner() {
       objs.push({ kind: red ? 'red' : 'pick', s: s + i * gap, lane, y: 0.45 });
     }
   }
+  const nearTurn = (S: number) => turns.some((tn) => S > tn.s - 16 && S < tn.s + 10);
   function spawn(S: number) {
     const p = S / TRACK;
     const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
     const r = Math.random();
     if (S > TRACK - 40) { line(S, 1, 6); return; }
-    if (r < 0.28 - p * 0.12) {
+    if (nearTurn(S)) return;
+    if (p > 0.08 && Math.random() < 0.2) {
+      objs.push({ kind: 'truss', s: S, lane: 1, y: 0 });
+      line(S - 2.2, lanes[0], 3);
+      return;
+    }
+    if (r < 0.24 - p * 0.12) {
       line(S, lanes[0]);
     } else if (r < 0.5) {
       objs.push({ kind: 'cable', s: S, lane: 1, y: 0 });
@@ -157,9 +191,10 @@ export function initRunner() {
     while (nextS < pos + Z_FAR + 10 && nextS < TRACK - 12) {
       spawn(nextS);
       const p = nextS / TRACK;
-      nextS += rnd(18, 24) - p * 8;
+      nextS += rnd(15, 20) - p * 7;
     }
     while (nextPoster < pos + Z_FAR + 10 && nextPoster < TRACK - 20) {
+      if (turns.some((tn) => nextPoster > tn.s - 6 && nextPoster < tn.s + 4)) { nextPoster += 8; continue; }
       posters.push({ s: nextPoster, side: posters.length % 2 ? 1 : -1, img: posterImgs[posters.length % posterImgs.length] });
       nextPoster += 26;
     }
@@ -168,8 +203,19 @@ export function initRunner() {
   }
 
   // ---------- input ----------
-  const move = (d: -1 | 1) => { if (state === 'run' && !paused) laneIdx = clamp(laneIdx + d, 0, 2); };
-  const jump = () => { if (state === 'run' && !paused && jumpY <= 0.001) vy = JUMP_V; };
+  const activeTurn = () => turns.find((tn) => !tn.done);
+  const move = (d: -1 | 1) => {
+    if (state !== 'run' || paused) return;
+    const tn = activeTurn();
+    if (tn && tn.dir === d && tn.s - pos < TURN_WINDOW) { doTurn(tn); return; }
+    laneIdx = clamp(laneIdx + d, 0, 2);
+  };
+  const jump = () => { if (state === 'run' && !paused && jumpY <= 0.001 && duckT <= 0) vy = JUMP_V; };
+  const crouch = () => {
+    if (state !== 'run' || paused) return;
+    duckT = DUCK_TIME;
+    if (jumpY > 0) vy = -7; // drop out of a jump
+  };
 
   let sx = 0, sy = 0, swiped = false, tracking = false;
   canvas.addEventListener('pointerdown', (e) => {
@@ -182,6 +228,7 @@ export function initRunner() {
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) { move(dx > 0 ? 1 : -1); swiped = true; }
     else if (dy < -28 && Math.abs(dy) > Math.abs(dx)) { jump(); swiped = true; }
+    else if (dy > 28 && Math.abs(dy) > Math.abs(dx)) { crouch(); swiped = true; }
   });
   canvas.addEventListener('pointerup', () => { if (tracking && !swiped) jump(); tracking = false; });
   canvas.addEventListener('pointercancel', () => { tracking = false; });
@@ -191,12 +238,14 @@ export function initRunner() {
     if (['ArrowLeft', 'a', 'A'].includes(e.key)) move(-1);
     else if (['ArrowRight', 'd', 'D'].includes(e.key)) move(1);
     else if (['ArrowUp', ' ', 'w', 'W'].includes(e.key)) { e.preventDefault(); jump(); }
+    else if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); crouch(); }
   });
 
   function pauseGame() {
     if (state !== 'run' || paused) return;
     paused = true;
     stems.suspend();
+    hintEl.classList.remove('turn');
     hintEl.textContent = 'Pauză · atinge ca să continui';
     hintEl.hidden = false;
   }
@@ -209,6 +258,7 @@ export function initRunner() {
 
   muteBtn.addEventListener('click', () => {
     stems.setMuted(!stems.muted);
+    live.setMuted(stems.muted);
     muteBtn.setAttribute('aria-pressed', String(stems.muted));
     muteBtn.textContent = stems.muted ? 'Sunet off' : 'Sunet on';
   });
@@ -216,6 +266,7 @@ export function initRunner() {
   // ---------- flow ----------
   startBtn.addEventListener('click', async () => {
     stems.unlock();
+    live.unlock();
     startBtn.disabled = true;
     const tick = setInterval(() => {
       startLabel.textContent = `Se acordează trupa… ${Math.round(stems.progress() * 100)}%`;
@@ -225,12 +276,17 @@ export function initRunner() {
     startBtn.disabled = false;
     begin();
   });
-  root.querySelector('[data-again]')!.addEventListener('click', () => { stems.unlock(); begin(); });
+  root.querySelector('[data-again]')!.addEventListener('click', () => {
+    stems.unlock();
+    live.stop();
+    overVideo.pause();
+    begin();
+  });
   root.querySelector('[data-full]')!.addEventListener('click', (e) => {
     const b = e.currentTarget as HTMLButtonElement;
     const on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', String(on));
-    for (const id of order) stems.set(id, on || band.includes(id), 0.6);
+    for (const id of order) live.set(id, on || band.includes(id), 0.6);
   });
 
   function begin() {
@@ -241,12 +297,13 @@ export function initRunner() {
     huds.forEach((h) => (h.hidden = false));
     state = 'run';
     paused = false;
+    hintEl.classList.remove('turn');
     hintEl.textContent = matchMedia('(pointer: coarse)').matches
-      ? 'Glisează stânga / dreapta · atinge ca să sari'
-      : '← → schimbi culoarul · spațiu sari';
+      ? 'Glisează ← → · sus sari · jos te apleci'
+      : '← → culoar · ↑ sari · ↓ te apleci';
     hintEl.hidden = false;
     setTimeout(() => { if (state === 'run' && !paused) hintEl.hidden = true; }, 3800);
-    showCard(`<div><p class="mono">Primul din setlist</p><p class="serif">${byId[chosen].name}</p><p class="line">Mai strânge ${PICKS_PER} pene și mai intră cineva.</p></div>`, photos[chosen].src, 2600);
+    showCard(`<div><p class="mono">Primul din setlist</p><p class="serif">${byId[chosen].name}</p><p class="line">Strânge ${PICKS_PER} ${ITEMS[chosen].unit === 'puncte' ? 'obiecte' : ITEMS[chosen].unit} și mai intră cineva.</p></div>`, photos[chosen].src, 2600);
   }
 
   function showCard(html: string, img?: string, ms = 2400) {
@@ -287,28 +344,45 @@ export function initRunner() {
     renderHud();
   }
 
-  function hit(kind: 'cable' | 'case') {
+  function hit(kind: 'cable' | 'case' | 'truss' | 'wall') {
     if (invuln > 0) return;
     hitT = 1; shake = 1; stems.wobble();
-    const joke = pick(kind === 'cable' ? CABLE_LINES : CASE_LINES);
+    const joke = pick({ cable: CABLE_LINES, case: CASE_LINES, truss: TRUSS_LINES, wall: WALL_LINES }[kind]);
     if (band.length > 1) {
       const id = band.pop()!;
       stems.set(id, false, 0.25);
       sinceJoin = 0;
       invuln = 1.6;
       const c = byId[id];
-      showCard(`<div><p class="mono red">${joke}</p><p class="serif">${c.name.split(' ')[0]} a rămas în urmă.</p></div>`, c.photo, 2200);
+      showCard(`<div><p class="mono red">${joke}</p><p class="serif">${short(id)} a rămas în urmă.</p></div>`, c.photo, 2200);
       renderHud();
     } else {
       end(false, joke);
     }
   }
 
+  function doTurn(tn: Turn) {
+    tn.done = true;
+    whip = 1; whipDir = tn.dir;
+    pos = Math.max(pos, tn.s - 2);
+    hintEl.hidden = true;
+    hintEl.classList.remove('turn');
+  }
+
   function end(arrived: boolean, joke = '') {
     state = 'over';
     cardEl.hidden = true;
     hintEl.hidden = true;
-    if (!arrived) stems.stop();
+    stems.stop();
+    // The reward: Manifest live at Q-Fest, with whoever made it to the stage.
+    overVideo.currentTime = 0;
+    void overVideo.play().catch(() => {});
+    void live.ready.then(() => {
+      if (state !== 'over') return;
+      live.start();
+      for (const id of order) live.set(id, band.includes(id), 0.05);
+      overVideo.currentTime = live.time();
+    });
     const prev = best();
     if (score > prev) localStorage.setItem(BEST_KEY, String(score));
     const full = band.length === order.length;
@@ -325,7 +399,7 @@ export function initRunner() {
       .map((id) => `<figure class="${band.includes(id) ? 'on' : ''}"><img src="${byId[id].photo}" alt=""><figcaption>${byId[id].role.split(',')[0]}</figcaption></figure>`)
       .join('');
     const full$ = $<HTMLButtonElement>('[data-full]', over);
-    full$.hidden = !arrived || full;
+    full$.hidden = full;
     full$.setAttribute('aria-pressed', 'false');
     huds.forEach((h) => (h.hidden = true));
     over.hidden = false;
@@ -340,6 +414,7 @@ export function initRunner() {
       if (o.kind === 'case' && z < 9) danger[o.lane] += 10 / z;
       if ((o.kind === 'pick' || o.kind === 'red') && o.y < 1) reward[o.lane] += 1 / z;
       if (o.kind === 'cable' && (z - PZ) / speed < 0.2 && jumpY <= 0.001) vy = JUMP_V;
+      if (o.kind === 'truss' && (z - PZ) / speed < 0.3 && duckT <= 0) duckT = DUCK_TIME;
       if ((o.kind === 'pick' || o.kind === 'red') && o.y > 1 && o.lane === laneIdx && (z - PZ) / speed < 0.25 && jumpY <= 0.001) vy = JUMP_V;
     }
     let bestLane = laneIdx, bestV = -Infinity;
@@ -349,11 +424,14 @@ export function initRunner() {
       if (v > bestV) { bestV = v; bestLane = l; }
     }
     if (bestLane !== laneIdx) laneIdx += Math.sign(bestLane - laneIdx);
+    const tn = activeTurn();
+    if (tn && tn.s - pos < 6) doTurn(tn);
   }
 
   // ---------- update ----------
   function update(dt: number) {
     t += dt;
+    whip = Math.max(0, whip - dt * 3.2);
     hitT = Math.max(0, hitT - dt * 2.2);
     shake = Math.max(0, shake - dt * 3);
     if (state === 'arrive') {
@@ -365,11 +443,13 @@ export function initRunner() {
     if (state !== 'run' || paused) return;
     if (autopilot) pilot();
     const p = pos / TRACK;
-    speed = 9 + 7 * p;
+    speed = 10 + 9 * p;
     const prev = pos;
     pos += speed * dt;
     invuln = Math.max(0, invuln - dt);
     camX += (LANES[laneIdx] - camX) * (1 - Math.exp(-dt * 16));
+    duckT = Math.max(0, duckT - dt);
+    duck += ((duckT > 0 ? 1 : 0) - duck) * (1 - Math.exp(-dt * 18));
     if (vy !== 0 || jumpY > 0) {
       vy -= GRAV * dt;
       jumpY += vy * dt;
@@ -382,16 +462,31 @@ export function initRunner() {
       if (!(z0 > PZ && z1 <= PZ)) continue;
       const near = Math.abs(camX - LANES[o.lane]);
       if (o.kind === 'cable') { o.done = true; if (jumpY < 0.3) hit('cable'); }
+      else if (o.kind === 'truss') { o.done = true; if (duck < 0.5) hit('truss'); }
       else if (o.kind === 'case') { o.done = true; if (near < 0.85) hit('case'); }
       else if (near < 0.6 && (o.y > 1 ? jumpY > 0.3 : jumpY < 0.9)) collect(o);
       if (state !== 'run') return;
     }
-    if (pos >= TRACK - PZ - 1) { state = 'arrive'; cardEl.hidden = true; }
+    const tn = activeTurn();
+    if (tn) {
+      const z = tn.s - pos;
+      if (z < TURN_WINDOW && z > PZ && hintEl.hidden) {
+        hintEl.textContent = tn.dir < 0 ? '← La stânga' : 'La dreapta →';
+        hintEl.classList.add('turn');
+        hintEl.hidden = false;
+      }
+      if (z <= PZ + 0.4) { hit('wall'); if (state !== 'run') return; doTurn(tn); }
+    }
+    if (pos >= TRACK - PZ - 1) {
+      state = 'arrive'; cardEl.hidden = true; hintEl.hidden = true;
+      stageVideo.currentTime = 0;
+      void stageVideo.play().catch(() => {});
+    }
     renderHud();
   }
 
   // ---------- drawing ----------
-  const camY = () => CAM_H + jumpY;
+  const camY = () => CAM_H + jumpY - 0.8 * duck;
   const px = (x: number, z: number) => cx + ((x - camX) * f) / z;
   const py = (y: number, z: number) => hy - ((y - camY()) * f) / z;
 
@@ -404,7 +499,7 @@ export function initRunner() {
   }
   const fog = (z: number) => clamp((Z_FAR - z) / 22);
 
-  function drawCorridor(far: number, lvl: number) {
+  function drawCorridor(far: number, lvl: number, turn: { z: number; dir: -1 | 1 } | null) {
     // far light
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, W, H);
@@ -417,12 +512,38 @@ export function initRunner() {
       const wall = ctx.createLinearGradient(px(side * HALF_W, Z_NEAR), 0, px(side * HALF_W, Math.min(fz, 40)), 0);
       wall.addColorStop(0, '#090908');
       wall.addColorStop(1, '#2a2927');
-      quad([[side * HALF_W, 0, Z_NEAR], [side * HALF_W, WALL_H, Z_NEAR], [side * HALF_W, WALL_H, fz], [side * HALF_W, 0, fz]], wall);
+      const wz = turn && turn.dir === side ? turn.z - HALF_W : fz;
+      if (wz > Z_NEAR) quad([[side * HALF_W, 0, Z_NEAR], [side * HALF_W, WALL_H, Z_NEAR], [side * HALF_W, WALL_H, wz], [side * HALF_W, 0, wz]], wall);
     }
     quad([[-HALF_W, WALL_H, Z_NEAR], [HALF_W, WALL_H, Z_NEAR], [HALF_W, WALL_H, fz], [-HALF_W, WALL_H, fz]], '#080807');
+    if (turn) {
+      // the corridor bends: side opening, cross corridor, end wall with a sign
+      const d = turn.dir, za = Math.max(Z_NEAR, turn.z - HALF_W), zb = turn.z + HALF_W, X = HALF_W + 40;
+      const fl = ctx.createLinearGradient(px(d * HALF_W, zb), 0, px(d * X, zb), 0);
+      fl.addColorStop(0, '#3b3a37');
+      fl.addColorStop(1, '#c9c8c2');
+      quad([[d * HALF_W, 0, za], [d * X, 0, za], [d * X, 0, zb], [d * HALF_W, 0, zb]], fl);
+      quad([[d * HALF_W, WALL_H, za], [d * X, WALL_H, za], [d * X, WALL_H, zb], [d * HALF_W, WALL_H, zb]], '#0b0b0a');
+      quad([[-d * HALF_W, 0, zb], [d * X, 0, zb], [d * X, WALL_H, zb], [-d * HALF_W, WALL_H, zb]], '#1d1c1a');
+      const k = f / zb;
+      ctx.fillStyle = PAPER;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `${0.42 * k}px "JetBrains Mono", monospace`;
+      ctx.fillText(d < 0 ? '← SCENA' : 'SCENA →', px(0, zb), py(1.9, zb));
+      ctx.fillStyle = RED;
+      ctx.beginPath(); ctx.arc(px(0, zb), py(2.55, zb), 0.1 * k, 0, Math.PI * 2); ctx.fill();
+      // light spilling in from the stage side
+      const gx = px(d * (HALF_W + 1), turn.z);
+      const g = ctx.createRadialGradient(gx, py(1, turn.z), 0, gx, py(1, turn.z), (4 * f) / turn.z);
+      g.addColorStop(0, 'rgba(236,235,230,0.35)');
+      g.addColorStop(1, 'rgba(236,235,230,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     // far end: haze, or the stage door when it is in view
-    if (fz >= Z_FAR) {
+    if (fz >= Z_FAR && !turn) {
       quad([[-HALF_W, 0, fz], [HALF_W, 0, fz], [HALF_W, WALL_H, fz], [-HALF_W, WALL_H, fz]], '#5c5b56');
     }
 
@@ -483,13 +604,15 @@ export function initRunner() {
     // end wall with an open stage door, the band photo blown out by the lights
     quad([[-HALF_W, 0, z], [HALF_W, 0, z], [HALF_W, WALL_H, z], [-HALF_W, WALL_H, z]], '#141413');
     const x0 = px(-1.6, z), x1 = px(1.6, z), y0 = py(2.5, z), y1 = py(0, z);
-    if (stageImg.complete && stageImg.naturalWidth) {
+    const vid = stageVideo.readyState >= 2;
+    const src: CanvasImageSource = vid ? stageVideo : stageImg;
+    const iw = vid ? stageVideo.videoWidth : stageImg.naturalWidth, ih = vid ? stageVideo.videoHeight : stageImg.naturalHeight;
+    if (iw && ih) {
       const r = (x1 - x0) / (y1 - y0);
-      const iw = stageImg.naturalWidth, ih = stageImg.naturalHeight;
       const sw = Math.min(iw, ih * r), sh = sw / r;
-      ctx.drawImage(stageImg, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x0, y0, x1 - x0, y1 - y0);
+      ctx.drawImage(src, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x0, y0, x1 - x0, y1 - y0);
     }
-    ctx.fillStyle = `rgba(236,235,230,${0.35 + lvl * 0.3})`;
+    ctx.fillStyle = `rgba(236,235,230,${vid ? 0.08 + lvl * 0.1 : 0.35 + lvl * 0.3})`;
     ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
     const s = (0.16 * f) / z;
     ctx.font = `${s}px "JetBrains Mono", monospace`;
@@ -501,9 +624,14 @@ export function initRunner() {
     ctx.beginPath(); ctx.arc((x0 + x1) / 2 - s * 2.4, py(2.7, z) - s * 0.35, s * 0.22, 0, Math.PI * 2); ctx.fill();
   }
 
+  function itemOf(o: Obj): Item {
+    const list = ITEMS[chosen].items;
+    return list[Math.floor(o.s * 3.7) % list.length];
+  }
   function drawPick(o: Obj, z: number) {
     const x = px(LANES[o.lane], z), y = py(o.y, z);
     const s = (0.2 * f) / z;
+    const item = itemOf(o);
     const a = fog(z);
     // shadow on the floor
     ctx.globalAlpha = 0.35 * a;
@@ -512,14 +640,57 @@ export function initRunner() {
     ctx.globalAlpha = a;
     ctx.save();
     ctx.translate(x, y + Math.sin(t * 3 + o.s) * s * 0.12);
-    ctx.scale(Math.max(0.15, Math.abs(Math.cos(t * 3.2 + o.s))), 1);
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.55, -s * 0.45);
-    ctx.quadraticCurveTo(0, -s * 0.75, s * 0.55, -s * 0.45);
-    ctx.quadraticCurveTo(s * 0.62, -s * 0.05, 0, s * 0.62);
-    ctx.quadraticCurveTo(-s * 0.62, -s * 0.05, -s * 0.55, -s * 0.45);
-    ctx.fillStyle = o.kind === 'red' ? RED : PAPER;
-    ctx.fill();
+    const col = o.kind === 'red' ? RED : PAPER;
+    ctx.fillStyle = col;
+    ctx.strokeStyle = col;
+    if (item === 'stick') {
+      // drumstick, spinning in the plane
+      ctx.rotate(t * 4 + o.s);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = s * 0.13;
+      ctx.beginPath(); ctx.moveTo(-s * 0.95, 0); ctx.lineTo(s * 0.75, 0); ctx.stroke();
+      ctx.lineWidth = s * 0.08;
+      ctx.beginPath(); ctx.moveTo(s * 0.75, 0); ctx.lineTo(s * 0.95, 0); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(s * 1.0, 0, s * 0.09, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.scale(Math.max(0.15, Math.abs(Math.cos(t * 3.2 + o.s))), 1);
+      ctx.beginPath();
+      if (item === 'pick') {
+        ctx.moveTo(-s * 0.55, -s * 0.45);
+        ctx.quadraticCurveTo(0, -s * 0.75, s * 0.55, -s * 0.45);
+        ctx.quadraticCurveTo(s * 0.62, -s * 0.05, 0, s * 0.62);
+        ctx.quadraticCurveTo(-s * 0.62, -s * 0.05, -s * 0.55, -s * 0.45);
+        ctx.fill();
+      } else if (item === 'mic') {
+        ctx.arc(0, -s * 0.5, s * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.2, -s * 0.22); ctx.lineTo(s * 0.2, -s * 0.22); ctx.lineTo(s * 0.1, s * 0.85); ctx.lineTo(-s * 0.1, s * 0.85);
+        ctx.closePath(); ctx.fill();
+        // grille lines
+        ctx.strokeStyle = 'rgba(11,11,10,0.55)';
+        ctx.lineWidth = Math.max(0.5, s * 0.05);
+        ctx.beginPath(); ctx.moveTo(-s * 0.3, -s * 0.5); ctx.lineTo(s * 0.3, -s * 0.5); ctx.stroke();
+      } else if (item === 'pedal') {
+        // stompbox: body, two knobs, footswitch
+        ctx.beginPath(); ctx.roundRect(-s * 0.42, -s * 0.6, s * 0.84, s * 1.2, s * 0.1); ctx.fill();
+        ctx.fillStyle = '#111';
+        for (const kx of [-0.2, 0.2]) { ctx.beginPath(); ctx.arc(kx * s, -s * 0.33, s * 0.1, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(0, s * 0.3, s * 0.15, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // a stage keyboard: body with a row of keys (the red ones are Nords)
+        const w = s * 1.5, h = s * 0.62;
+        ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, s * 0.06); ctx.fill();
+        ctx.fillStyle = '#f4f3ee';
+        ctx.fillRect(-w / 2 + s * 0.08, -h / 2 + h * 0.42, w - s * 0.16, h * 0.48);
+        ctx.fillStyle = '#111';
+        for (let i = 0; i < 9; i++) {
+          if (i % 7 === 2 || i % 7 === 6) continue;
+          const kx = -w / 2 + s * 0.08 + ((w - s * 0.16) * (i + 0.7)) / 10;
+          ctx.fillRect(kx, -h / 2 + h * 0.42, s * 0.07, h * 0.28);
+        }
+      }
+    }
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -546,6 +717,43 @@ export function initRunner() {
     const [jx, jy] = pts[o.s % 2 > 1 ? 3 : 21];
     ctx.fillStyle = PAPER;
     ctx.fillRect(jx - lw * 1.4, jy - lw * 0.8, lw * 2.8, lw * 1.2);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTruss(z: number) {
+    const a = fog(z);
+    const k = f / z;
+    const y0 = 1.05, y1 = 1.4;
+    ctx.globalAlpha = a;
+    // light cones from the cans
+    for (const x of [-1.3, 0, 1.3]) {
+      ctx.fillStyle = 'rgba(236,235,230,0.07)';
+      ctx.beginPath();
+      ctx.moveTo(px(x - 0.08, z), py(y0 - 0.2, z));
+      ctx.lineTo(px(x + 0.08, z), py(y0 - 0.2, z));
+      ctx.lineTo(px(x + 0.5, z), py(0, z));
+      ctx.lineTo(px(x - 0.5, z), py(0, z));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(236,235,230,0.8)';
+    ctx.lineWidth = Math.max(1, 0.045 * k);
+    ctx.beginPath();
+    ctx.moveTo(px(-HALF_W, z), py(y0, z)); ctx.lineTo(px(HALF_W, z), py(y0, z));
+    ctx.moveTo(px(-HALF_W, z), py(y1, z)); ctx.lineTo(px(HALF_W, z), py(y1, z));
+    ctx.stroke();
+    ctx.lineWidth = Math.max(0.7, 0.018 * k);
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const xa = -HALF_W + (2 * HALF_W * i) / 16, xb = -HALF_W + (2 * HALF_W * (i + 1)) / 16;
+      ctx.moveTo(px(xa, z), py(i % 2 ? y1 : y0, z)); ctx.lineTo(px(xb, z), py(i % 2 ? y0 : y1, z));
+    }
+    ctx.stroke();
+    for (const x of [-1.3, 0, 1.3]) {
+      ctx.fillStyle = '#111';
+      ctx.fillRect(px(x - 0.11, z), py(y0, z), 0.22 * k, 0.24 * k);
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(px(x - 0.11, z), py(y0 - 0.2, z), 0.22 * k, Math.max(1, 0.03 * k));
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -584,9 +792,12 @@ export function initRunner() {
     const lvl = stems.level();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (shake > 0) ctx.translate(rnd(-1, 1) * shake * 10, rnd(-1, 1) * shake * 6);
+    if (whip > 0) ctx.translate(whipDir * W * 0.6 * whip * whip, 0);
     const rem = TRACK - pos;
-    const far = Math.min(Z_FAR, Math.max(Z_NEAR + 0.3, rem));
-    drawCorridor(far, lvl);
+    const tn = activeTurn();
+    const turn = tn && tn.s - pos + HALF_W < Z_FAR ? { z: tn.s - pos, dir: tn.dir } : null;
+    const far = Math.min(Z_FAR, Math.max(Z_NEAR + 0.3, rem), turn ? turn.z + HALF_W : Infinity);
+    drawCorridor(far, lvl, turn);
     // light at the end of the corridor
     const vx = px(0, Z_FAR);
     const g = ctx.createRadialGradient(vx, hy, 0, vx, hy, W * 0.6);
@@ -596,7 +807,7 @@ export function initRunner() {
     ctx.fillRect(0, 0, W, H);
     if (rem < Z_FAR) drawStage(Math.max(Z_NEAR + 0.3, rem), lvl);
 
-    for (const p of posters) drawPoster(p);
+    for (const p of posters) if (p.s - pos < far) drawPoster(p);
     const vis = objs
       .filter((o) => !o.done && o.s - pos > Z_NEAR + 0.15 && o.s - pos < far)
       .sort((a, b) => b.s - a.s);
@@ -604,6 +815,7 @@ export function initRunner() {
       const z = o.s - pos;
       if (o.kind === 'cable') drawCable(o, z);
       else if (o.kind === 'case') drawCase(o, z);
+      else if (o.kind === 'truss') drawTruss(z);
       else drawPick(o, z);
     }
 
@@ -614,6 +826,7 @@ export function initRunner() {
     v.addColorStop(1, hitT > 0 ? `rgba(200,69,44,${0.55 * hitT})` : 'rgba(0,0,0,0.55)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
+    if (whip > 0) { ctx.fillStyle = `rgba(11,11,10,${0.7 * whip})`; ctx.fillRect(0, 0, W, H); }
     if (invuln > 0 && Math.floor(t * 10) % 2) { ctx.fillStyle = 'rgba(11,11,10,0.12)'; ctx.fillRect(0, 0, W, H); }
     if (state === 'arrive' || (state === 'over' && arriveT > 0)) {
       ctx.fillStyle = `rgba(236,235,230,${clamp(arriveT)})`;

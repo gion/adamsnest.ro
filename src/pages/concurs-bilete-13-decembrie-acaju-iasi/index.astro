@@ -3,6 +3,7 @@ import { u } from '../../scripts/url';
 import Base from '../../layouts/Base.astro';
 import '../../components/viktoria/viktoria.css';
 import { CONTEST } from '../../components/proto/joc/contest';
+import EndCta from '../../components/end-cta/EndCta.astro';
 ---
 <Base title="Concurs bilete Adam's Nest · 13 decembrie, Acaju Cafe Iași" description="Joacă „Viktoria, în zbor” și câștigă 2 invitații la Adam's Nest Day Concert, duminică 13 decembrie, la Acaju Cafe, Iași. Primii 5 care ajung la scorul țintă vin la concert cu un prieten.">
   <div class="vk joc" data-joc>
@@ -48,7 +49,7 @@ import { CONTEST } from '../../components/proto/joc/contest';
           </div>
         </div>
         <div class="links" data-over-links></div>
-        <div><button class="vk-btn" type="button" data-again><span class="dot"></span>Încă o dată</button></div>
+        <EndCta />
       </div>
     </section>
   </div>

@@ -9,7 +9,9 @@ Site-ul trupei **Adam's Nest**, rock alternativ din Iași, la domeniul `adamsnes
 
 Ideea de bază: un site mobile-first, cu scroll, în care fiecare membru are momentul lui și instrumentul lui se aude când ajungi la el. Site-ul trebuie legat de social media (Spotify, Instagram, YouTube, TikTok) și să arate bine când e distribuit (tag-uri OG).
 
-Proiectul e coordonat de **gion** (Bogdan, clape), cel mai nou membru, de aproximativ un an. Site-ul lui personal, cu experimente muzicale în browser, e https://gion.here.
+Proiectul e coordonat de **gion** (clape), cel mai nou membru, de aproximativ un an. Site-ul lui personal, cu experimente muzicale în browser, e https://gion.here.
+
+Pe site apare ca **Gion**, nu Bogdan (cerut de el, 6 dec). Vlad apare ca „Chitară, voce”.
 
 ## 2. Trupa: fapte și reguli de text
 
@@ -21,7 +23,7 @@ Numele se scrie **Adam's Nest**, nu „Addams Nest”.
 | Răzvan Moroșanu | bas | tricou în dungi, bas albastru | Se ocupă și de înregistrări și masterizare. (Gabriel Belcescu a fost basistul anterior.) |
 | Răzvan Rusu | chitară acustică, voce, trompetă | cămașă verde, chitară acustică | Prezintă-l întâi ca chitarist, vocalist și trompetist. Meseria de profesor la medicină vine **după**, sau deloc. |
 | Vlad Alui Gheorghe | chitară electrică, voce | ochelari, chitară electrică neagră | E vocea principală în „Viktoria”. Încă nu avem alte detalii despre el. |
-| Bogdan „gion” | clape | barbă, tricou alb, Nord roșu | „Geek-ul tehnic” al trupei. Pune link către gion.here. |
+| Gion | clape | barbă, tricou alb, Nord roșu | „Geek-ul tehnic” al trupei. Pune link către gion.here. |
 
 Regulă de ton: nimeni nu trebuie să pară „mai puțin” decât ceilalți prin contrast. Nu inventa fapte despre membri (concerte, premii, centuri, citate). Ce nu știm rămâne gol sau neutru.
 
@@ -94,6 +96,15 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - **Concurs (propunere, regulile nu sunt încă aprobate de trupă):** primii 3 care ajung la `winAt` coloane (implicit 30, în `contest.ts`) și postează clipul pe Instagram sau TikTok cu @adams.nest primesc o invitație la Adam's Nest Day (link iabilet în `contest.ts`). La 30 jocul se oprește cu ecranul „Ai câștigat”.
   - **Clip:** `recorder.ts` înregistrează un video vertical 720×1280 cu piesa (canvas `captureStream` + `MediaRecorder` + stream audio din `music.ts`). Pe imagine sunt arse scorul, cardurile membrilor, adamsnest.ro și data. Segmentele se rotesc la 45 s, deci clipul conține toată runda dacă e mai scurtă de 45 s, altfel ultimele 45–90 s. Ordinea formatelor: MP4 H.264 (Chrome, Safari), apoi WebM (Firefox). La final apar butoanele „Distribuie” (Web Share cu fișier, pe telefon) și „Descarcă”.
   - **Limite anti-trișat:** totul rulează în browser, deci cine modifică JS-ul poate falsifica scorul. Dovada reală e clipul: jocul arată continuu de la 00 (dacă runda e sub 45 s), cu data arsă în imagine. Câștigătorii se verifică manual. Un server cu validarea rundei ar fi pasul următor, dacă premiul o cere.
+
+### Final de joc comun (`EndCta`)
+
+Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru concert, „Joacă din nou” și „← Înapoi acasă”.
+
+- Componenta: `src/components/end-cta/EndCta.astro`. O pui în panoul de final al jocului: `<EndCta />`.
+- „Joacă din nou” e un `<button data-again>`, deci handler-ul de restart al jocului îl prinde singur. Dacă jocul repornește prin reîncărcare, folosește `<EndCta againHref={u('/pagina/')} />`.
+- Fraza mare se schimbă de fiecare dată când apare finalul, prin rotație în `localStorage`, comună tuturor jocurilor. Frazele și datele concertului sunt în `src/components/end-cta/lines.ts` (`CTA_LINES`, `CONCERT`).
+- E folosită în `/concurs-bilete-13-decembrie-acaju-iasi` și `/angry-manifest`.
 
 ## 8. Publicare (GitHub Pages)
 

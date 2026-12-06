@@ -25,7 +25,7 @@ export const PHOTO: { width: number; height: number; src?: string; alt: string }
   width: 1600,
   height: 1000,
   src: undefined,
-  alt: "Adam's Nest pe scenă: Andrei la tobe, Răzvan M. la bas, Răzvan R. și Vlad la chitare, gion la clape",
+  alt: "Adam's Nest pe scenă: Andrei la tobe, Răzvan M. la bas, Răzvan R. și Vlad la chitare, Gion la clape",
 };
 
 /** Order in which the camera visits members (and the song builds up). */

@@ -1,33 +1,42 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../components/viktoria/viktoria.css';
 ---
-<Base title="Prototip: Duba din cuib · Adam's Nest" description="Ține duba trupei Adam's Nest în zbor printre boxe. Cu fiecare boxă trecută, mai urcă un membru și piesa se aude mai tare.">
-  <div class="joc" data-joc>
-    <canvas data-joc-canvas aria-label="Joc: duba trupei zboară printre boxe"></canvas>
+<Base title="Prototip: Viktoria, în zbor · Adam's Nest" description="Ține rola de film în aer printre coloane. Cu fiecare coloană trecută apare încă un membru Adam's Nest, iar „Viktoria” se aude tot mai clar.">
+  <div class="vk joc" data-joc>
+    <canvas data-joc-canvas aria-label="Joc: o rolă de film cu trupa zboară printre coloane"></canvas>
 
-    <a class="back" href="/v/">← prototipuri</a>
-    <button class="mute" type="button" data-mute aria-label="Sunet" aria-pressed="false">🔊</button>
-    <div class="score" data-score aria-live="polite">0</div>
-    <ol class="seats" data-seats aria-label="Membri în dubă"></ol>
-    <p class="hint" data-hint hidden>Atinge ca să zbori</p>
-    <div class="toast" data-toast hidden role="status"></div>
+    <div class="top">
+      <a class="vk-mono" href="/v/">← Prototipuri</a>
+      <div class="score">
+        <span class="vk-serif" data-score aria-live="polite">00</span>
+        <span class="vk-mono">coloane</span>
+      </div>
+      <button class="vk-mono" type="button" data-mute aria-pressed="false">Sunet on</button>
+    </div>
+    <p class="vk-mono hint" data-hint hidden>Atinge ca să zbori</p>
+    <div class="card" data-card hidden role="status"></div>
 
     <section class="panel intro" data-intro>
-      <p class="eyebrow">Adam's Nest · prototip joc</p>
-      <h1>Duba din <em>cuib</em></h1>
-      <p>Trupa a plecat la concert, dar duba a luat-o pe sus. Atinge ecranul ca s-o ții în zbor printre turnurile de boxe.</p>
-      <p class="small">Fiecare boxă trecută aduce încă un membru în dubă, iar „Viktoria” (live la TVR Iași) se aude tot mai clar și mai tare.</p>
-      <button type="button" data-start>Pornește 🔊</button>
+      <img class="panel__img" src="/media/band/street.jpg" alt="" />
+      <div class="panel__top"><span class="vk-mono">Adam's Nest</span><span class="vk-mono">Prototip · joc</span></div>
+      <div class="panel__bottom">
+        <h1 class="vk-serif">Viktoria, <em>în zbor</em></h1>
+        <p class="lead">Atinge ecranul ca să ții rola în aer printre coloane. Fiecare coloană trecută developează încă un membru pe peliculă, iar piesa se aude tot mai clar.</p>
+        <div><button class="vk-btn" type="button" data-start><span class="dot"></span><span data-start-label>Pornește, cu sunet</span></button></div>
+        <p class="vk-mono">„Viktoria”, live la TVR Iași</p>
+      </div>
     </section>
 
     <section class="panel over" data-over hidden>
-      <p class="eyebrow">Duba a aterizat forțat</p>
-      <div class="big" data-over-score>0</div>
-      <p class="best" data-over-best></p>
-      <div class="faces" data-over-faces></div>
-      <p data-over-seats></p>
-      <div class="links" data-over-links></div>
-      <button type="button" data-again>Încă o dată</button>
+      <img class="panel__img" src="/media/band/wall.jpg" alt="" />
+      <div class="panel__top"><span class="vk-mono">Sfârșitul rolei</span><span class="vk-mono" data-over-best></span></div>
+      <div class="panel__bottom">
+        <p class="vk-serif big" data-over-score>00</p>
+        <div class="faces" data-over-faces></div>
+        <div class="links" data-over-links></div>
+        <div><button class="vk-btn" type="button" data-again><span class="dot"></span>Încă o dată</button></div>
+      </div>
     </section>
   </div>
 </Base>
@@ -40,85 +49,57 @@ import Base from '../../layouts/Base.astro';
   }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-  .back, .mute {
-    position: absolute; top: calc(0.8rem + env(safe-area-inset-top)); z-index: 3;
-    font-size: 0.8rem; color: var(--muted); text-decoration: none;
-    background: rgb(13 13 12 / 0.7); padding: 0.4rem 0.75rem; border-radius: 999px; border: 0;
+  .top {
+    position: absolute; z-index: 3; left: 5vw; right: 5vw; top: calc(1.1rem + env(safe-area-inset-top));
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
   }
-  .back { left: 0.8rem; }
-  .mute { right: 0.8rem; font-size: 1rem; cursor: pointer; }
-
-  .score {
-    position: absolute; top: calc(0.6rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-    font: 700 clamp(2.4rem, 10vw, 3.4rem)/1 var(--serif); color: var(--fg); pointer-events: none;
-    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
-  }
-  .score:global(.bump) { animation: bump 0.25s ease-out; }
-  @keyframes bump { 40% { transform: translateX(-50%) scale(1.25); color: var(--accent); } }
-
-  .seats {
-    position: absolute; top: calc(4.4rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-    display: flex; gap: 0.3rem; list-style: none; margin: 0; padding: 0; pointer-events: none;
-  }
-  .seats :global(li) {
-    width: 34px; height: 34px; border-radius: 50%; overflow: hidden; border: 2px solid #2a2926;
-    transition: all 0.4s; opacity: 0.35;
-  }
-  .seats :global(li img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); display: block; }
-  .seats :global(li.on) { opacity: 1; border-color: var(--c); transform: scale(1.08); }
-  .seats :global(li.on img) { filter: none; }
+  .top a { text-decoration: none; color: var(--paper); opacity: 0.85; }
+  .top button { justify-self: end; background: none; border: 0; padding: 0; cursor: pointer; color: var(--paper); opacity: 0.85; }
+  .score { display: grid; justify-items: center; gap: 0.3rem; pointer-events: none; }
+  .score .vk-serif { font-size: 3.4rem; line-height: 0.85; }
 
   .hint {
-    position: absolute; left: 0; right: 0; bottom: 22%; text-align: center; margin: 0;
-    color: var(--fg); font-weight: 600; pointer-events: none; animation: blink 1.2s infinite alternate;
+    position: absolute; left: 0; right: 0; bottom: 18%; text-align: center; margin: 0;
+    color: var(--paper); pointer-events: none; animation: blink 1.1s infinite alternate;
   }
-  @keyframes blink { to { opacity: 0.35; } }
+  @keyframes blink { to { opacity: 0.3; } }
 
-  .toast {
-    position: absolute; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    width: min(24rem, 90vw); display: grid; gap: 0.2rem; pointer-events: none;
-    background: rgb(13 13 12 / 0.85); border-left: 4px solid var(--c, var(--accent));
-    padding: 0.7rem 0.9rem; border-radius: 10px; backdrop-filter: blur(6px);
+  .card {
+    position: absolute; z-index: 3; left: 5vw; right: 5vw; bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    display: grid; gap: 1rem; pointer-events: none; max-width: 30rem;
   }
-  .toast[hidden] { display: none; }
-  .toast:global(.has-face) { grid-template-columns: 56px 1fr; align-items: center; gap: 0.8rem; }
-  .toast :global(img) { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
-  .toast :global(div) { display: grid; gap: 0.2rem; }
-  .toast :global(strong) { color: var(--c, var(--accent)); }
-  .toast :global(span) { color: var(--fg); font-size: 0.88rem; }
-  .toast:global(.in) { animation: pop 0.35s cubic-bezier(.2,1.4,.4,1); }
-  @keyframes pop { from { transform: translate(-50%, 20px); opacity: 0; } }
+  .card[hidden] { display: none; }
+  .card:global(.has-face) { grid-template-columns: 4.6rem 1fr; align-items: end; }
+  .card :global(img) { width: 4.6rem; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--line); }
+  .card :global(div) { display: grid; gap: 0.45rem; }
+  .card :global(p) { margin: 0; }
+  .card :global(.mono) { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .card :global(.serif) { font-family: var(--serif); font-size: clamp(2.2rem, 10vw, 3.6rem); line-height: 0.9; letter-spacing: -0.01em; text-shadow: 0 2px 24px rgb(0 0 0 / 0.8); }
+  .card :global(.line) { font-size: 0.92rem; line-height: 1.4; color: #cfcec8; max-width: 34ch; text-shadow: 0 1px 12px rgb(0 0 0 / 0.9); }
+  .card:global(.in) { animation: rise 0.6s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { transform: translateY(1.2rem); opacity: 0; } }
 
-  .panel {
-    position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center;
-    gap: 0.9rem; text-align: center; padding: 2rem 1.5rem;
-    background: rgb(13 13 12 / 0.72); backdrop-filter: blur(4px);
-  }
+  .panel { position: absolute; inset: 0; z-index: 4; background: var(--ink); overflow: hidden; }
   .panel[hidden] { display: none; }
-  .panel p { max-width: 26rem; margin: 0; }
-  .panel .small { color: var(--muted); font-size: 0.9rem; }
-  .panel button {
-    margin-top: 0.6rem; font: 600 1.1rem var(--font); padding: 0.9rem 1.8rem; border-radius: 999px;
-    border: 1px solid var(--accent); color: var(--accent); background: transparent; cursor: pointer;
-  }
-  .panel button:disabled { opacity: 0.6; }
-  .intro { background: linear-gradient(rgb(11 11 10 / 0.55), rgb(11 11 10 / 0.9) 70%), url('/img/joc/strada.webp') center / cover; }
-  .over {
-    background: linear-gradient(rgb(11 11 10 / 0.6), rgb(11 11 10 / 0.92) 55%), url('/img/joc/trupa.webp') center top / cover;
-  }
-  .faces { display: flex; gap: 0.5rem; justify-content: center; }
-  .faces :global(figure) { margin: 0; display: grid; gap: 0.25rem; justify-items: center; opacity: 0.35; }
-  .faces :global(figure img) { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; filter: grayscale(1); }
+  .panel__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: grayscale(1); }
+  .panel::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(11,11,10,.6) 0%, rgba(11,11,10,.1) 30%, rgba(11,11,10,.35) 50%, rgba(11,11,10,.97) 85%); }
+  .panel__top { position: absolute; z-index: 2; top: calc(1.1rem + env(safe-area-inset-top)); left: 5vw; right: 5vw; display: flex; justify-content: space-between; }
+  .panel__top .vk-mono { color: var(--paper); opacity: 0.85; }
+  .panel__bottom { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(2.2rem + env(safe-area-inset-bottom)); display: grid; gap: 1.3rem; }
+  .panel h1 { font-size: clamp(3.6rem, 17vw, 10rem); }
+  .panel h1 em { font-style: italic; }
+  .lead { margin: 0; font-size: 1rem; line-height: 1.45; color: #cfcec8; max-width: 36ch; }
+  .over .big { font-size: clamp(6rem, 34vw, 14rem); }
+
+  .faces { display: flex; gap: 0.5rem; }
+  .faces :global(figure) { margin: 0; display: grid; gap: 0.35rem; opacity: 0.3; flex: 1; max-width: 4.6rem; }
+  .faces :global(figure img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--line); }
   .faces :global(figure.on) { opacity: 1; }
-  .faces :global(figure.on img) { filter: none; box-shadow: 0 0 0 2px var(--accent); }
-  .faces :global(figcaption) { font-size: 0.68rem; color: var(--muted); }
-  .over .big { font: 700 5rem/1 var(--serif); color: var(--accent); }
-  .over .best { color: var(--muted); }
-  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
-  .links :global(a) {
-    padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid #3a3833; text-decoration: none; font-size: 0.9rem;
-  }
-  .links :global(.next) { width: 100%; color: var(--muted); font-size: 0.85rem; }
+  .faces :global(figure.on img) { border-color: var(--paper); }
+  .faces :global(figcaption) { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+  .links :global(a) { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; text-underline-offset: 0.25em; }
+  .links :global(.next) { width: 100%; margin: 0; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
 </style>
 
 <script>

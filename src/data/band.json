@@ -12,6 +12,6 @@
     { "id": "vlad", "name": "Vlad Alui Gheorghe", "role": "chitară, voce", "instrument": "guitar" },
     { "id": "razvan-m", "name": "Răzvan Moroșanu", "role": "bas", "instrument": "bass" },
     { "id": "andrei", "name": "Andrei Hâncu", "role": "tobe", "instrument": "drums" },
-    { "id": "gion", "name": "Bogdan „gion”", "role": "clape", "instrument": "keys" }
+    { "id": "gion", "name": "Gion", "role": "clape", "instrument": "keys" }
   ]
 }

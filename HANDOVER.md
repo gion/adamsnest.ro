@@ -9,7 +9,9 @@ Site-ul trupei **Adam's Nest**, rock alternativ din Iași, la domeniul `adamsnes
 
 Ideea de bază: un site mobile-first, cu scroll, în care fiecare membru are momentul lui și instrumentul lui se aude când ajungi la el. Site-ul trebuie legat de social media (Spotify, Instagram, YouTube, TikTok) și să arate bine când e distribuit (tag-uri OG).
 
-Proiectul e coordonat de **gion** (Bogdan, clape), cel mai nou membru, de aproximativ un an. Site-ul lui personal, cu experimente muzicale în browser, e https://gion.here.
+Proiectul e coordonat de **gion** (clape), cel mai nou membru, de aproximativ un an. Site-ul lui personal, cu experimente muzicale în browser, e https://gion.here.
+
+Pe site apare ca **Gion**, nu Bogdan (cerut de el, 6 dec). Vlad apare ca „Chitară, voce”.
 
 ## 2. Trupa: fapte și reguli de text
 
@@ -21,7 +23,7 @@ Numele se scrie **Adam's Nest**, nu „Addams Nest”.
 | Răzvan Moroșanu | bas | tricou în dungi, bas albastru | Se ocupă și de înregistrări și masterizare. (Gabriel Belcescu a fost basistul anterior.) |
 | Răzvan Rusu | chitară acustică, voce, trompetă | cămașă verde, chitară acustică | Prezintă-l întâi ca chitarist, vocalist și trompetist. Meseria de profesor la medicină vine **după**, sau deloc. |
 | Vlad Alui Gheorghe | chitară electrică, voce | ochelari, chitară electrică neagră | E vocea principală în „Viktoria”. Încă nu avem alte detalii despre el. |
-| Bogdan „gion” | clape | barbă, tricou alb, Nord roșu | „Geek-ul tehnic” al trupei. Pune link către gion.here. |
+| Gion | clape | barbă, tricou alb, Nord roșu | „Geek-ul tehnic” al trupei. Pune link către gion.here. |
 
 Regulă de ton: nimeni nu trebuie să pară „mai puțin” decât ceilalți prin contrast. Nu inventa fapte despre membri (concerte, premii, centuri, citate). Ce nu știm rămâne gol sau neutru.
 

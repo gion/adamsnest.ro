@@ -65,13 +65,13 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 
 | Branch | Ce conține | Stare |
 |---|---|---|
-| `main` | doar commit-ul inițial | |
+| `main` | site-ul curent: Viktoria ca home page + jocul cu concurs (`/v/joc`) | **publicat aici** |
 | `scaffold-astro` | primul schelet: hero „puls → notă” (ideea de pe gion.here), clape interactive | depășit |
 | **`prototypes`** | **branch-ul principal de lucru.** Toate prototipurile `/v/*` plus pagina `/v/viktoria` | **aici se lucrează** |
 | `claude/project-thread-sj0vfp` | jocul `/v/joc` în stilul Viktoria, cu concurs și clip video; include ultimele prototipuri merge-uite | experiment, de testat, nemerge-uit în `prototypes` |
 | `prototypes-mac` (local) | alte 4 variante (`/v/1`–`/v/4`) făcute direct pe Mac | **necomise**, există doar pe Mac |
 
-Niciun PR deschis. Nimic nu e merge-uit în `main`.
+`prototypes` (site + joc) a fost merge-uit în `main` pe 6 dec 2026, cu acordul lui gion. Varianta `/v/5` („Viktoria în cinci piste”) există doar necomisă pe Mac, în `adamsnest.ro-cloud`; nu se știe cine a făcut-o.
 
 ## 7. Paginile de prototip
 

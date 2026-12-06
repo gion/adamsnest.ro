@@ -1,9 +1,10 @@
 ---
+import { u } from '../scripts/url';
 import band from '../data/band.json';
 ---
 <section class="hero" id="hero">
   <div class="hero__pin">
-    <p class="eyebrow">{band.name} · Iași</p>
+    <p class="eyebrow"><a href={u("/")} style="color:inherit;text-decoration:none">{band.name}</a> · Iași</p>
     <div class="pulse" aria-hidden="true"><span class="pulse__ring"></span></div>
     <p class="readout" aria-live="off"><span data-hz>0.0</span> Hz · <span data-state>în așteptare</span></p>
     <h1>Un puls, destul de rapid, <em>devine o notă.</em></h1>

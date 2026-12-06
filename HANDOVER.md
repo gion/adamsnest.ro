@@ -97,6 +97,15 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - **Clip:** `recorder.ts` înregistrează un video vertical 720×1280 cu piesa (canvas `captureStream` + `MediaRecorder` + stream audio din `music.ts`). Pe imagine sunt arse scorul, cardurile membrilor, adamsnest.ro și data. Segmentele se rotesc la 45 s, deci clipul conține toată runda dacă e mai scurtă de 45 s, altfel ultimele 45–90 s. Ordinea formatelor: MP4 H.264 (Chrome, Safari), apoi WebM (Firefox). La final apar butoanele „Distribuie” (Web Share cu fișier, pe telefon) și „Descarcă”.
   - **Limite anti-trișat:** totul rulează în browser, deci cine modifică JS-ul poate falsifica scorul. Dovada reală e clipul: jocul arată continuu de la 00 (dacă runda e sub 45 s), cu data arsă în imagine. Câștigătorii se verifică manual. Un server cu validarea rundei ar fi pasul următor, dacă premiul o cere.
 
+### Final de joc comun (`EndCta`)
+
+Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru concert, „Joacă din nou” și „← Înapoi acasă”.
+
+- Componenta: `src/components/end-cta/EndCta.astro`. O pui în panoul de final al jocului: `<EndCta />`.
+- „Joacă din nou” e un `<button data-again>`, deci handler-ul de restart al jocului îl prinde singur. Dacă jocul repornește prin reîncărcare, folosește `<EndCta againHref={u('/pagina/')} />`.
+- Fraza mare se schimbă de fiecare dată când apare finalul, prin rotație în `localStorage`, comună tuturor jocurilor. Frazele și datele concertului sunt în `src/components/end-cta/lines.ts` (`CTA_LINES`, `CONCERT`).
+- E folosită în `/concurs-bilete-13-decembrie-acaju-iasi` și `/angry-manifest`.
+
 ## 8. Publicare (GitHub Pages)
 
 - Workflow-ul `.github/workflows/deploy.yml` construiește și publică la fiecare push pe `main`.

@@ -1,0 +1,58 @@
+---
+// Shared end-of-game block: big rotating concert CTA, "Joacă din nou", "Înapoi acasă".
+// Put it inside the game's end panel. The "Joacă din nou" button carries
+// data-again, so the game's own restart handler picks it up (or pass againHref
+// to reload a page instead). The line rotates every time the block becomes visible.
+import { u } from '../../scripts/url';
+import { CONCERT, CTA_LINES } from './lines';
+interface Props { againHref?: string; againLabel?: string }
+const { againHref, againLabel = 'Joacă din nou' } = Astro.props;
+---
+<div class="end-cta" data-end-cta>
+  <a class="end-cta__concert" href={CONCERT.tickets} target="_blank" rel="noopener">
+    <span class="end-cta__kicker">{CONCERT.event} · {CONCERT.when} · {CONCERT.venue}</span>
+    <span class="end-cta__line" data-end-cta-line>{CTA_LINES[0]}</span>
+    <span class="end-cta__go">Ia bilet ↗</span>
+  </a>
+  <div class="end-cta__actions">
+    {againHref
+      ? <a class="vk-btn" href={againHref}><span class="dot"></span>{againLabel}</a>
+      : <button class="vk-btn" type="button" data-again><span class="dot"></span>{againLabel}</button>}
+    <a class="end-cta__home" href={u('/')}>← Înapoi acasă</a>
+  </div>
+</div>
+
+<style>
+  .end-cta { display: grid; gap: 1.1rem; }
+  .end-cta__concert {
+    display: grid; gap: 0.55rem; padding: 1rem 1.1rem 1.1rem; text-decoration: none; color: var(--paper);
+    border: 1px solid var(--red); background: rgb(200 69 44 / 0.12); max-width: 30rem;
+  }
+  .end-cta__kicker, .end-cta__go, .end-cta__home {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .end-cta__kicker { color: var(--red); }
+  .end-cta__line { font-family: var(--serif); font-size: clamp(2rem, 9vw, 3.4rem); line-height: 0.95; letter-spacing: -0.01em; }
+  .end-cta__go { justify-self: start; padding: 0.55rem 0.9rem; background: var(--red); color: var(--paper); }
+  .end-cta__concert:hover .end-cta__go { background: var(--paper); color: var(--ink); }
+  .end-cta__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; }
+  .end-cta__home { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .end-cta__home:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.25em; }
+  .end-cta__line { animation: end-cta-in 0.6s cubic-bezier(.2,.7,.2,1); }
+  @keyframes end-cta-in { from { transform: translateY(0.6rem); opacity: 0; } }
+</style>
+
+<script>
+  import { nextCtaLine } from './lines';
+  // New line each time the block becomes visible (end panels toggle `hidden`).
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const el = e.target.querySelector<HTMLElement>('[data-end-cta-line]');
+      if (!el) continue;
+      el.textContent = nextCtaLine();
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    }
+  });
+  document.querySelectorAll('[data-end-cta]').forEach((el) => io.observe(el));
+</script>

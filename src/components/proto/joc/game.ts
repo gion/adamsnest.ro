@@ -318,12 +318,6 @@ export function initGame(): void {
       a.textContent = `${l.cta} ↗`;
       ui.overLinks.append(a);
     }
-    const tickets = document.createElement('a');
-    tickets.href = CONTEST.tickets;
-    tickets.target = '_blank';
-    tickets.rel = 'noopener';
-    tickets.textContent = `Bilete ${CONTEST.event} ↗`;
-    ui.overLinks.prepend(tickets);
     const next = REWARDS.find((x) => x.at > score);
     if (next && !won) {
       const p = document.createElement('p');

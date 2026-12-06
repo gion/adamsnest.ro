@@ -31,6 +31,10 @@ export interface Band {
   /** Fires on every note an instrument plays, synced to what you hear. */
   onHit(cb: (id: MemberId, velocity: number) => void): () => void;
   bpm: number;
+  /** 'stems' = real song (Viktoria, live), 'synth' = generated test loop. */
+  kind: 'stems' | 'synth';
+  /** Song length in seconds (stems) or loop length (synth). */
+  duration: number;
 }
 
 const BPM = 96;
@@ -41,7 +45,7 @@ const CHORDS = [
 ];
 const POWER = [['A2', 'E3', 'A3'], ['F2', 'C3', 'F3'], ['C3', 'G3', 'C4'], ['G2', 'D3', 'G3']];
 
-function build(Tone: ToneNS): Band {
+function buildSynth(Tone: ToneNS): Band {
   const hitListeners = new Set<(id: MemberId, v: number) => void>();
   const draw = Tone.getDraw();
   const hit = (id: MemberId, time: number, v = 1) =>
@@ -140,13 +144,100 @@ function build(Tone: ToneNS): Band {
     start() { if (transport.state !== 'started') transport.start('+0.05'); },
     stop() { transport.pause(); },
     onHit(cb) { hitListeners.add(cb); return () => hitListeners.delete(cb); },
+    kind: 'synth',
+    duration: (4 * 4 * 60) / BPM,
   };
+}
+
+// Real song: Demucs stems of "Viktoria" (live at TVR Iași). Two guitars can't
+// be separated from each other, so: vocals -> Răzvan R. (lead singer),
+// guitar stem -> Vlad, piano + "other" -> gion.
+const STEM_BASE = '/audio/viktoria/';
+const STEMS: Record<MemberId, string[]> = {
+  andrei: ['drums'],
+  'razvan-m': ['bass'],
+  'razvan-r': ['vocals'],
+  vlad: ['guitar'],
+  gion: ['piano', 'other'],
+};
+const VIKTORIA_BPM = 72; // rough estimate, only used for idle visuals
+
+async function buildStems(Tone: ToneNS): Promise<Band | null> {
+  const ok = await fetch(`${STEM_BASE}drums.mp3`, { method: 'HEAD' })
+    .then((r) => r.ok && (r.headers.get('content-type') ?? '').includes('audio'))
+    .catch(() => false);
+  if (!ok) return null;
+
+  const channels = {} as Record<MemberId, Channel>;
+  const meters = {} as Record<MemberId, Meter>;
+  const players: import('tone').Player[] = [];
+  for (const id of MEMBER_IDS) {
+    channels[id] = new Tone.Channel({ volume: -60 }).toDestination();
+    meters[id] = new Tone.Meter({ normalRange: true, smoothing: 0.6 });
+    channels[id].connect(meters[id]);
+    for (const stem of STEMS[id]) {
+      const p = new Tone.Player(`${STEM_BASE}${stem}.mp3`).connect(channels[id]);
+      p.sync().start(0);
+      players.push(p);
+    }
+  }
+  await Tone.loaded();
+  const duration = Math.max(...players.map((p) => p.buffer.duration));
+  const transport = Tone.getTransport();
+  transport.loop = true;
+  transport.loopStart = 0;
+  transport.loopEnd = duration;
+
+  // Onset detection on the meters stands in for note events.
+  const hitListeners = new Set<(id: MemberId, v: number) => void>();
+  const prev = {} as Record<MemberId, number>;
+  const lastHit = {} as Record<MemberId, number>;
+  const tick = (now: number) => {
+    if (transport.state === 'started' && hitListeners.size) {
+      for (const id of MEMBER_IDS) {
+        const v = meters[id].getValue() as number;
+        const p = prev[id] ?? 0;
+        if (v > 0.04 && v > p * 1.35 && now - (lastHit[id] ?? 0) > 110) {
+          lastHit[id] = now;
+          hitListeners.forEach((cb) => cb(id, Math.min(1, v * 3)));
+        }
+        prev[id] = v;
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  const toDb = (v: number) => (v <= 0.001 ? -60 : Tone.gainToDb(v));
+  const setLevel = (id: MemberId, level: number, ramp = 0.25) =>
+    channels[id].volume.rampTo(toDb(Math.max(0, Math.min(1, level))), ramp);
+  const stems: Band = {
+    Tone,
+    channels,
+    meters,
+    bpm: VIKTORIA_BPM,
+    kind: 'stems',
+    duration,
+    setLevel,
+    setAll(level, ramp = 0.25) {
+      MEMBER_IDS.forEach((id) => setLevel(id, level, ramp));
+    },
+    solo(id) {
+      MEMBER_IDS.forEach((m) => { channels[m].solo = m === id; });
+    },
+    start() { if (transport.state !== 'started') transport.start('+0.1'); },
+    stop() { transport.pause(); },
+    onHit(cb) { hitListeners.add(cb); return () => hitListeners.delete(cb); },
+  };
+  return stems;
 }
 
 let band: Band | null = null;
 const waiting = new Set<(b: Band) => void>();
-onSound((Tone) => {
-  band = build(Tone);
+onSound(async (Tone) => {
+  document.documentElement.dataset.band = 'loading';
+  band = (await buildStems(Tone).catch(() => null)) ?? buildSynth(Tone);
+  document.documentElement.dataset.band = band.kind;
   waiting.forEach((cb) => cb(band!));
   waiting.clear();
 });

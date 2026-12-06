@@ -18,7 +18,7 @@ let focus: MemberId | null = null;
 let solo: MemberId | null = null;
 const userLevels = Object.fromEntries(MEMBER_IDS.map((id) => [id, 1])) as Record<MemberId, number>;
 const muted = new Set<MemberId>();
-const DUCK = 0.22;
+const DUCK = 0.12;
 
 function applyMix(b: Band | null = getBand()) {
   if (!b) return;
@@ -125,6 +125,12 @@ soloBtns.forEach((btn) => btn.addEventListener('click', () => {
   const id = btn.dataset.solo as MemberId;
   if (!getBand()) startListening();
   solo = solo === id ? null : id;
+  // Jump to where this instrument is most audible, unless we're already near it.
+  const hl = CHAPTERS.find((c) => c.id === id)?.highlight;
+  if (solo && hl !== undefined) withBand((b) => {
+    const t = b.Tone.getTransport().seconds % b.duration;
+    if (t < hl - 1 || t > hl + 10) b.seek(hl);
+  });
   soloBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.solo === solo)));
   applyMix();
 }));

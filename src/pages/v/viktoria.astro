@@ -36,10 +36,6 @@ import '../../components/viktoria/viktoria.css';
           <div class="vk-ch__media">
             <img class="vk-ch__photo" src={c.photo} alt={`${c.name}, ${c.role.toLowerCase()}`} loading="lazy" />
             <span class="vk-mono vk-ch__idx">{String(i + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}</span>
-            <div class="vk-ch__clip">
-              <video data-src={c.clip} muted loop playsinline preload="none"></video>
-              <span class="vk-mono">în piesă · {c.clipLabel}</span>
-            </div>
           </div>
           <div class="vk-ch__text">
             <p class="vk-mono">{c.role}</p>
@@ -47,7 +43,13 @@ import '../../components/viktoria/viktoria.css';
             <p class="vk-ch__line">{c.line}{c.link && <> <a href={c.link.href} rel="me">{c.link.label} ↗</a></>}</p>
             <div class="vk-meter" aria-hidden="true"><i data-meter={c.id}></i></div>
             <div class="vk-ch__row">
-              <button class="vk-btn" type="button" data-solo={c.id} aria-pressed="false">Doar {c.clipLabel}</button>
+              <div class="vk-ch__clip">
+                <video data-src={c.clip} muted loop playsinline preload="none"></video>
+              </div>
+              <div class="vk-ch__actions">
+                <span class="vk-mono">live · {c.clipLabel}</span>
+                <button class="vk-btn" type="button" data-solo={c.id} aria-pressed="false">Doar {c.clipLabel}</button>
+              </div>
             </div>
           </div>
         </div>

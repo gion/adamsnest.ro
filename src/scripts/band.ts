@@ -35,6 +35,8 @@ export interface Band {
   kind: 'stems' | 'synth';
   /** Song length in seconds (stems) or loop length (synth). */
   duration: number;
+  /** Jump to a position in the song (seconds). */
+  seek(seconds: number): void;
 }
 
 const BPM = 96;
@@ -146,6 +148,7 @@ function buildSynth(Tone: ToneNS): Band {
     onHit(cb) { hitListeners.add(cb); return () => hitListeners.delete(cb); },
     kind: 'synth',
     duration: (4 * 4 * 60) / BPM,
+    seek(seconds) { transport.seconds = seconds % ((4 * 4 * 60) / BPM); },
   };
 }
 
@@ -160,6 +163,8 @@ const STEMS: Record<MemberId, string[]> = {
   vlad: ['vocals'],
   gion: ['piano', 'other'],
 };
+// The keys stems come out of Demucs ~9 dB quieter than the rest; even them out.
+const STEM_GAIN_DB: Record<string, number> = { piano: 9, other: 6 };
 const VIKTORIA_BPM = 72; // rough estimate, only used for idle visuals
 
 async function buildStems(Tone: ToneNS): Promise<Band | null> {
@@ -171,12 +176,13 @@ async function buildStems(Tone: ToneNS): Promise<Band | null> {
   const channels = {} as Record<MemberId, Channel>;
   const meters = {} as Record<MemberId, Meter>;
   const players: import('tone').Player[] = [];
+  const limiter = new Tone.Limiter(-1).toDestination();
   for (const id of MEMBER_IDS) {
-    channels[id] = new Tone.Channel({ volume: -60 }).toDestination();
+    channels[id] = new Tone.Channel({ volume: -60 }).connect(limiter);
     meters[id] = new Tone.Meter({ normalRange: true, smoothing: 0.6 });
     channels[id].connect(meters[id]);
     for (const stem of STEMS[id]) {
-      const p = new Tone.Player(`${STEM_BASE}${stem}.mp3`).connect(channels[id]);
+      const p = new Tone.Player({ url: `${STEM_BASE}${stem}.mp3`, volume: STEM_GAIN_DB[stem] ?? 0 }).connect(channels[id]);
       p.sync().start(0);
       players.push(p);
     }
@@ -228,6 +234,7 @@ async function buildStems(Tone: ToneNS): Promise<Band | null> {
     start() { if (transport.state !== 'started') transport.start('+0.1'); },
     stop() { transport.pause(); },
     onHit(cb) { hitListeners.add(cb); return () => hitListeners.delete(cb); },
+    seek(seconds) { transport.seconds = Math.max(0, seconds % duration); },
   };
   return stems;
 }

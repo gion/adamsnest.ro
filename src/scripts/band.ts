@@ -16,7 +16,7 @@ export const MEMBER_INFO: Record<MemberId, { name: string; short: string; role: 
   'razvan-m': { name: 'Răzvan Moroșanu', short: 'Răzvan M.', role: 'bas', color: '#7aa6c2' },
   'razvan-r': { name: 'Răzvan Rusu', short: 'Răzvan R.', role: 'voce, chitară', color: '#e8c26a' },
   vlad: { name: 'Vlad Alui Gheorghe', short: 'Vlad', role: 'chitară, voce', color: '#9fc27a' },
-  gion: { name: 'Bogdan „gion”', short: 'gion', role: 'clape', color: '#c79ad6' },
+  gion: { name: 'Gion', short: 'Gion', role: 'clape', color: '#c79ad6' },
 };
 
 export interface Band {

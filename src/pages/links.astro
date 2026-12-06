@@ -9,7 +9,7 @@ const labels: Record<string, string> = {
 ---
 <Base title={`${band.name} · link-uri`}>
   <main class="links">
-    <h1>{band.name}</h1>
+    <h1><a class="home" href={u("/")}>{band.name}</a></h1>
     <a class="btn" href={u("/")}>Site-ul interactiv</a>
     {Object.entries(band.links).map(([k, href]) => (
       <a class="btn" href={href} rel="me noopener" target="_blank">{labels[k] ?? k}</a>
@@ -20,6 +20,7 @@ const labels: Record<string, string> = {
 <style>
   .links { min-height: 100svh; display: grid; align-content: center; gap: 0.9rem; padding: 6vw; max-width: 28rem; margin: 0 auto; text-align: center; }
   h1 { font-size: 2.6rem; margin-bottom: 1rem; }
+  h1 .home { color: inherit; text-decoration: none; }
   .btn { display: block; padding: 1rem; border: 1px solid var(--fg); border-radius: 999px; color: var(--fg); text-decoration: none; }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
 </style>

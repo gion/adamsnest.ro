@@ -33,12 +33,12 @@ export const CHAPTERS: Chapter[] = [
     photo: u('/media/band/andrei.jpg'), clip: u('/media/viktoria/drums.mp4'), highlight: 20, clipLabel: 'tobe',
   },
   {
-    id: 'vlad', name: 'Vlad Alui Gheorghe', role: 'Voce, chitară',
-    line: 'Vocea din „Viktoria” și chitara electrică.',
+    id: 'vlad', name: 'Vlad Alui Gheorghe', role: 'Chitară, voce',
+    line: 'Chitara electrică și vocea din „Viktoria”.',
     photo: u('/media/band/vlad.jpg'), clip: u('/media/viktoria/vocals.mp4'), highlight: 46, clipLabel: 'voce',
   },
   {
-    id: 'gion', name: 'Bogdan „gion”', role: 'Clape',
+    id: 'gion', name: 'Gion', role: 'Clape',
     line: 'Cel mai nou în cuib și geek-ul tehnic al trupei.',
     photo: u('/media/band/gion.jpg'), clip: u('/media/viktoria/keys.mp4'), highlight: 0, clipLabel: 'clape',
     link: { href: 'https://gion.here', label: 'experimente pe gion.here' },

@@ -36,8 +36,9 @@ import { CONTEST } from '../components/proto/joc/contest';
               {p.variants ? p.variants.options.map((option, i) => (
                 <img src={u(option.photo)} alt={option.alt} data-preview={i} hidden={i !== 0} loading="lazy" />
               )) : p.photo
-                ? <img src={u(p.photo)} alt={p.photoAlt ?? p.name} loading="lazy" />
+                ? <img src={u(p.photo)} alt={p.photoAlt ?? p.name} data-shirt-photo={p.id === 'tricou' || undefined} loading="lazy" />
                 : <div class="shop__ph" aria-hidden="true"><span class="vk-serif">Adam's <em>Nest</em></span><span class="vk-mono">foto în curând</span></div>}
+              {p.id === 'tricou' && <canvas class="shop__shirt-preview" data-shirt-preview aria-hidden="true" hidden></canvas>}
             </div>
             {p.variants && (
               <figcaption class="vk-mono">{p.variants.kind === 'model' ? 'Randare · față și verso' : 'Randare de produs'}</figcaption>
@@ -47,12 +48,11 @@ import { CONTEST } from '../components/proto/joc/contest';
             <p class="vk-mono">{p.kind}</p>
             <h2 class="vk-serif">{p.name}</h2>
             <p class="shop__desc">{p.description}</p>
-            <p class="shop__price">{p.price !== null ? `${p.price} lei` : 'Preț în curând'}{!p.confirmed && <span class="vk-mono shop__draft">schiță</span>}</p>
             {p.sizes && (
-              <fieldset class="shop__opts">
+              <fieldset class="shop__opts" data-sizes>
                 <legend class="vk-mono">Mărime</legend>
-                {p.sizes.map((s, i) => (
-                  <label><input type="radio" name={`size-${p.id}`} value={s} checked={i === 1} /><span>{s}</span></label>
+                {p.sizes.map((s) => (
+                  <label><input type="radio" name={`size-${p.id}`} value={s} checked={s === 'M'} /><span>{s}</span></label>
                 ))}
               </fieldset>
             )}
@@ -93,7 +93,7 @@ import { CONTEST } from '../components/proto/joc/contest';
       <ol>
         <li>Alegi mărimea, culoarea sau modelul și apeși „Comandă pe Instagram”.</li>
         <li>Mesajul comenzii se copiază, iar Instagram se deschide în conversația cu @{ORDER.instagram}.</li>
-        <li>Lipești mesajul și îl trimiți. Îți răspundem cu prețul final și cum plătești.</li>
+        <li>Lipești mesajul și îl trimiți. Îți răspundem cu prețul și cum plătești.</li>
         <li>Ridici comanda {ORDER.pickup.charAt(0).toLowerCase() + ORDER.pickup.slice(1)}, sau stabilim livrarea.</li>
       </ol>
     </section>
@@ -107,9 +107,12 @@ import { CONTEST } from '../components/proto/joc/contest';
 
 <script>
   import { ORDER } from '../data/merch';
+  import { setupShirtPreview } from '../scripts/shirt-preview';
   document.querySelectorAll<HTMLElement>('[data-product]').forEach((card) => {
     const btn = card.querySelector<HTMLButtonElement>('[data-order]');
     if (!btn) return;
+
+    if (card.dataset.product === 'tricou') setupShirtPreview(card);
 
     const variants = card.querySelector('[data-variants]');
     const previews = card.querySelectorAll<HTMLImageElement>('[data-preview]');
@@ -122,8 +125,7 @@ import { CONTEST } from '../components/proto/joc/contest';
     updatePreview();
 
     btn.addEventListener('click', async () => {
-      const id = btn.dataset.order!;
-      const size = card.querySelector<HTMLInputElement>(`input[name="size-${id}"]:checked`)?.value;
+      const size = card.querySelector<HTMLInputElement>('[data-sizes] input:checked')?.value;
       const parts = [btn.dataset.name, size && `mărimea ${size}`, selectedVariant()?.dataset.orderOption].filter(Boolean);
       const text = `Salut! Aș vrea să comand: ${parts.join(', ')}. (de pe adamsnest.ro)`;
       try { await navigator.clipboard.writeText(text); } catch { /* clipboard blocked; DM still opens */ }
@@ -150,18 +152,17 @@ import { CONTEST } from '../components/proto/joc/contest';
   .shop__item { display: grid; gap: 1.4rem; }
   .shop__media { min-width: 0; margin: 0; }
   .shop__media figcaption { margin-top: 0.6rem; }
-  .shop__photo { aspect-ratio: 4 / 5; background: #151514; border: 1px solid var(--line); overflow: hidden; }
+  .shop__photo { position: relative; aspect-ratio: 4 / 5; background: #151514; border: 1px solid var(--line); overflow: hidden; }
   .shop__photo--render { aspect-ratio: 4 / 3; }
   .shop__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .shop__photo img[hidden] { display: none; }
+  .shop__shirt-preview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .shop__ph { height: 100%; display: grid; place-content: center; justify-items: center; gap: 1rem; }
   .shop__ph .vk-serif { font-size: clamp(2.6rem, 12vw, 4rem); }
   .shop__ph em { font-style: italic; }
   .shop__info { display: grid; gap: 0.8rem; align-content: start; justify-items: start; }
   .shop__info h2 { font-size: clamp(2.2rem, 9vw, 3.2rem); }
   .shop__desc { margin: 0; color: #cfcec8; line-height: 1.5; }
-  .shop__price { margin: 0; font-family: var(--serif); font-size: 1.6rem; display: flex; align-items: center; gap: 0.8rem; }
-  .shop__draft { color: var(--red); border: 1px solid var(--red); padding: 0.15rem 0.4rem; }
   .shop__opts { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .shop__opts legend { margin-bottom: 0.5rem; }
   .shop__opts input { position: absolute; opacity: 0; pointer-events: none; }

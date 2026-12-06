@@ -9,6 +9,10 @@ export interface Song {
   title: string;
   venue: string;
   photo: string;
+  /** Muted B&W stage video drawn instead of the photo once it plays. */
+  video?: string;
+  /** The video is cut from the same 40 s as the audio loops: keep them in step. */
+  videoSync?: boolean;
   /** Photo height / width. */
   aspect: number;
   audio: string;
@@ -24,6 +28,8 @@ export const SONGS: Song[] = [
     title: 'Viktoria',
     venue: 'live la TVR Iași',
     photo: '/media/viktoria/wide.jpg',
+    // The only frontal wide shot in the TVR edit is 4 s, so it loops on its own.
+    video: '/media/viktoria/wide.mp4',
     aspect: 464 / 1280,
     audio: 'scena',
     gain: { gion: 1.25 },
@@ -40,6 +46,9 @@ export const SONGS: Song[] = [
     title: 'Manifest',
     venue: 'live la Q-Fest, 1 octombrie 2026',
     photo: '/media/manifest/stage.jpg',
+    // One continuous camera, same 93.5–133.5 s window as the loops.
+    video: '/media/manifest/stage.mp4',
+    videoSync: true,
     aspect: 592 / 1280,
     audio: 'manifest',
     // Vocals and keys take turns in this section; lift the quieter vocal loop.

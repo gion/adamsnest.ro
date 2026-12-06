@@ -20,6 +20,8 @@ export interface StageAudio {
   thud(): void;
   setMuted(m: boolean): void;
   muted: boolean;
+  /** Seconds into the current loop, or null before it starts. */
+  position(): number | null;
 }
 
 export function createStageAudio(prefetch: string): StageAudio {
@@ -40,6 +42,8 @@ export function createStageAudio(prefetch: string): StageAudio {
   const gains = {} as Record<MemberId, GainNode>;
   let sources: AudioBufferSourceNode[] = [];
   let joined = 0;
+  let startedAt = 0;
+  let loopLen = 0;
 
   function decode(dir: string): Promise<Buffers> {
     if (!ctx) return Promise.reject(new Error('audio locked'));
@@ -92,6 +96,8 @@ export function createStageAudio(prefetch: string): StageAudio {
       room.gain.setValueAtTime(0, t);
       room.gain.linearRampToValueAtTime(0.5, t + 0.8);
       const at = t + 0.05;
+      startedAt = at;
+      loopLen = buffers.andrei.duration;
       for (const id of STAGE_IDS) {
         const s = c.createBufferSource();
         s.buffer = buffers[id];
@@ -123,6 +129,10 @@ export function createStageAudio(prefetch: string): StageAudio {
       o.connect(g).connect(master);
       o.start(t);
       o.stop(t + 0.25);
+    },
+    position() {
+      if (!ctx || !loopLen || ctx.currentTime < startedAt) return null;
+      return (ctx.currentTime - startedAt) % loopLen;
     },
     setMuted(m) {
       api.muted = m;

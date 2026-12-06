@@ -53,34 +53,68 @@ export function initScena(): void {
 
   const img = (src: string) => Object.assign(new Image(), { src, decoding: 'async' as const });
   const faces = Object.fromEntries(STAGE_IDS.map((id) => [id, img(u(`/img/joc/${id}.webp`))])) as Record<MemberId, HTMLImageElement>;
-  // Per song: the stage photo and each member's slice of it with soft edges.
+  // Per song: the stage photo, and a muted video that replaces it once playing.
   const photos = new Map<string, HTMLImageElement>();
-  const slices = new Map<string, Record<MemberId, HTMLCanvasElement>>();
+  const videos = new Map<string, HTMLVideoElement>();
   function prepare(sg: Song) {
     if (photos.has(sg.id)) return;
-    const ph = img(u(sg.photo));
-    photos.set(sg.id, ph);
-    ph.addEventListener('load', () => {
-      const out = {} as Record<MemberId, HTMLCanvasElement>;
-      for (const id of STAGE_IDS) {
-        const c = document.createElement('canvas');
-        c.width = ph.naturalWidth;
-        c.height = ph.naturalHeight;
-        const x = c.getContext('2d')!;
-        x.drawImage(ph, 0, 0);
-        x.globalCompositeOperation = 'destination-in';
-        const { from, to } = sg.spots[id];
-        const gr = x.createLinearGradient(from * c.width, 0, to * c.width, 0);
-        gr.addColorStop(0, 'rgb(0 0 0 / 0)');
-        gr.addColorStop(0.18, 'rgb(0 0 0 / 1)');
-        gr.addColorStop(0.82, 'rgb(0 0 0 / 1)');
-        gr.addColorStop(1, 'rgb(0 0 0 / 0)');
-        x.fillStyle = gr;
-        x.fillRect(0, 0, c.width, c.height);
-        out[id] = c;
-      }
-      slices.set(sg.id, out);
-    });
+    photos.set(sg.id, img(u(sg.photo)));
+    if (!sg.video) return;
+    const v = document.createElement('video');
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('muted', '');
+    v.preload = sg.id === song.id ? 'auto' : 'metadata';
+    v.src = u(sg.video);
+    // In the DOM (invisible) so iOS Safari keeps decoding frames for the canvas.
+    v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
+    document.body.append(v);
+    videos.set(sg.id, v);
+  }
+  // Each lit member is the stage source masked to their slice, soft-edged.
+  const mask = document.createElement('canvas');
+  const mx = mask.getContext('2d')!;
+  function drawLit(src: CanvasImageSource, sw: number, sh: number, id: MemberId, alpha: number) {
+    if (mask.width !== sw || mask.height !== sh) { mask.width = sw; mask.height = sh; }
+    mx.globalCompositeOperation = 'source-over';
+    mx.clearRect(0, 0, sw, sh);
+    mx.drawImage(src, 0, 0, sw, sh);
+    mx.globalCompositeOperation = 'destination-in';
+    const { from, to } = song.spots[id];
+    const gr = mx.createLinearGradient(from * sw, 0, to * sw, 0);
+    gr.addColorStop(0, 'rgb(0 0 0 / 0)');
+    gr.addColorStop(0.18, 'rgb(0 0 0 / 1)');
+    gr.addColorStop(0.82, 'rgb(0 0 0 / 1)');
+    gr.addColorStop(1, 'rgb(0 0 0 / 0)');
+    mx.fillStyle = gr;
+    mx.fillRect(0, 0, sw, sh);
+    g.globalAlpha = alpha;
+    g.drawImage(mask, L.px, L.py, L.pw, L.ph);
+    g.globalAlpha = 1;
+  }
+  let syncT = 0;
+  function playVideo() {
+    videos.forEach((v, id) => { if (id !== song.id) v.pause(); });
+    const v = videos.get(song.id);
+    if (!v) return;
+    v.preload = 'auto';
+    v.currentTime = 0;
+    void v.play().catch(() => {});
+  }
+  // Keep a synced video within ~0.25 s of the audio loop; seek only on drift.
+  function syncVideo(dt: number) {
+    syncT += dt;
+    if (syncT < 1 || !song.videoSync) return;
+    syncT = 0;
+    const v = videos.get(song.id);
+    const pos = audio.position();
+    if (!v || pos === null || v.readyState < 2 || !v.duration) return;
+    let d = v.currentTime - pos;
+    if (d > v.duration / 2) d -= v.duration;
+    if (d < -v.duration / 2) d += v.duration;
+    if (Math.abs(d) > 0.25) v.currentTime = Math.min(v.duration - 0.05, pos + 0.05);
   }
   SONGS.forEach(prepare);
 
@@ -149,6 +183,7 @@ export function initScena(): void {
     layout();
     ui.loading.hidden = false;
     try { await audio.start(song.audio); } catch { /* play on without sound */ }
+    playVideo();
     ui.loading.hidden = true;
     ui.intro.hidden = true;
     queue = shuffle([...STAGE_IDS]);
@@ -279,6 +314,7 @@ export function initScena(): void {
 
   function update(dt: number) {
     time += dt;
+    syncVideo(dt);
     ui.msg.classList.toggle('dim', phase === 'fly' || drag !== null);
     phaseT += dt;
     for (const id of STAGE_IDS) if (placed.has(id)) lit[id] = Math.min(1, lit[id] + dt / 0.9);
@@ -307,23 +343,26 @@ export function initScena(): void {
     g.fillStyle = INK;
     g.fillRect(0, 0, W, H);
     const photo = photos.get(song.id)!;
-    const sl = slices.get(song.id);
-    if (photo.complete && photo.naturalWidth) {
-      g.globalAlpha = 0.14;
-      g.drawImage(photo, L.px, L.py, L.pw, L.ph);
+    const v = videos.get(song.id);
+    const live = !!v && v.readyState >= 2 && !v.paused;
+    const src: CanvasImageSource | null = live ? v! : photo.complete && photo.naturalWidth ? photo : null;
+    if (src) {
+      const sw = live ? v!.videoWidth : photo.naturalWidth;
+      const sh = live ? v!.videoHeight : photo.naturalHeight;
+      g.globalAlpha = 0.16;
+      g.drawImage(src, L.px, L.py, L.pw, L.ph);
       g.globalAlpha = 1;
       for (const id of STAGE_IDS) {
-        if (lit[id] <= 0 || !sl) continue;
-        g.globalAlpha = lit[id];
-        g.drawImage(sl[id], L.px, L.py, L.pw, L.ph);
+        if (lit[id] <= 0) continue;
+        drawLit(src, sw, sh, id, lit[id]);
         // Spot from above
         const sx = L.px + song.spots[id].at * L.pw;
         const gr = g.createRadialGradient(sx, L.py, 4, sx, L.py + L.ph * 0.4, L.ph * 0.9);
         gr.addColorStop(0, `rgb(255 250 235 / ${0.18 * lit[id]})`);
         gr.addColorStop(1, 'rgb(255 250 235 / 0)');
         g.fillStyle = gr;
-        g.fillRect(L.px + song.spots[id].from * L.pw, L.py, (song.spots[id].to - song.spots[id].from) * L.pw, L.ph);
         g.globalAlpha = 1;
+        g.fillRect(L.px + song.spots[id].from * L.pw, L.py, (song.spots[id].to - song.spots[id].from) * L.pw, L.ph);
       }
     }
     // Frame lines

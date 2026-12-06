@@ -68,7 +68,7 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 | `main` | doar commit-ul inițial | |
 | `scaffold-astro` | primul schelet: hero „puls → notă” (ideea de pe gion.here), clape interactive | depășit |
 | **`prototypes`** | **branch-ul principal de lucru.** Toate prototipurile `/v/*` plus pagina `/v/viktoria` | **aici se lucrează** |
-| `claude/project-thread-sj0vfp` | jocul `/v/joc`, refăcut în stilul Viktoria (commit `ff21920`); include și ultimele prototipuri merge-uite | experiment, de testat, nemerge-uit în `prototypes` |
+| `claude/project-thread-sj0vfp` | jocul `/v/joc` în stilul Viktoria, cu concurs și clip video; include ultimele prototipuri merge-uite | experiment, de testat, nemerge-uit în `prototypes` |
 | `prototypes-mac` (local) | alte 4 variante (`/v/1`–`/v/4`) făcute direct pe Mac | **necomise**, există doar pe Mac |
 
 Niciun PR deschis. Nimic nu e merge-uit în `main`.
@@ -86,9 +86,12 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - Joci cu o bandă de film cu 5 cadre care se developează în pozele membrilor. Obstacolele sunt coloane negre și VU-metre.
   - Muzica e mixul complet din `public/audio/viktoria.mp3`; pe măsură ce treci de coloane, un filtru trece-jos se deschide și piesa se aude tot mai clar.
   - Textele despre membri vin din `src/components/viktoria/data.ts`.
-  - Cod: `src/components/proto/joc/{game.ts,music.ts,rewards.ts}`.
-  - `?autopilot` în URL face jocul să se joace singur, util la demo și teste.
-  - Nu a fost încă validat de gion.
+  - Cod: `src/components/proto/joc/{game.ts,music.ts,rewards.ts,recorder.ts,contest.ts}`.
+  - `?autopilot` în URL face jocul să se joace singur, util la demo și teste. Rundele pe autopilot apar marcate „DEMO” pe ecran și în clip și nu pot câștiga.
+  - gion l-a validat ca idee (19:36, 6 dec). Rolul lui: pagină secundară, „virală”.
+  - **Concurs (propunere, regulile nu sunt încă aprobate de trupă):** primii 3 care ajung la `winAt` coloane (implicit 30, în `contest.ts`) și postează clipul pe Instagram sau TikTok cu @adams.nest primesc o invitație la Adam's Nest Day (link iabilet în `contest.ts`). La 30 jocul se oprește cu ecranul „Ai câștigat”.
+  - **Clip:** `recorder.ts` înregistrează un video vertical 720×1280 cu piesa (canvas `captureStream` + `MediaRecorder` + stream audio din `music.ts`). Pe imagine sunt arse scorul, cardurile membrilor, adamsnest.ro și data. Segmentele se rotesc la 45 s, deci clipul conține toată runda dacă e mai scurtă de 45 s, altfel ultimele 45–90 s. Ordinea formatelor: MP4 H.264 (Chrome, Safari), apoi WebM (Firefox). La final apar butoanele „Distribuie” (Web Share cu fișier, pe telefon) și „Descarcă”.
+  - **Limite anti-trișat:** totul rulează în browser, deci cine modifică JS-ul poate falsifica scorul. Dovada reală e clipul: jocul arată continuu de la 00 (dacă runda e sub 45 s), cu data arsă în imagine. Câștigătorii se verifică manual. Un server cu validarea rundei ar fi pasul următor, dacă premiul o cere.
 
 ## 8. Cum rulezi
 

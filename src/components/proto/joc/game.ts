@@ -5,6 +5,8 @@
 // in a 1000-unit-tall world scaled to the screen.
 import { createMusic } from './music';
 import { REWARDS, MEMBERS, face, type Reward } from './rewards';
+import { createRecorder, type Clip } from './recorder';
+import { CONTEST } from './contest';
 
 const H = 1000;
 const GROUND = H - 70;
@@ -23,8 +25,9 @@ const PAPER = '#ecebe6';
 const DIM = '#8a8983';
 const RED = '#c8452c';
 const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
+const SERIF = "'Instrument Serif', Georgia, serif";
 
-type State = 'intro' | 'ready' | 'play' | 'dead' | 'over' | 'paused';
+type State = 'intro' | 'ready' | 'play' | 'dead' | 'won' | 'over' | 'paused';
 interface Column { x: number; gapY: number; gap: number; passed: boolean; n: number }
 interface Speck { x: number; y: number; vx: number; vy: number; life: number; max: number }
 
@@ -48,11 +51,26 @@ export function initGame(): void {
     hint: $('[data-hint]'),
     card: $('[data-card]'),
     mute: $<HTMLButtonElement>('[data-mute]'),
+    overKicker: $('[data-over-kicker]'),
+    contest: $('[data-contest]'),
+    clip: $('[data-clip]'),
+    clipVideo: $<HTMLVideoElement>('[data-clip-video]'),
+    share: $<HTMLButtonElement>('[data-share]'),
+    download: $<HTMLAnchorElement>('[data-download]'),
+    clipNote: $('[data-clip-note]'),
+    demo: $('[data-demo]'),
   };
 
   const music = createMusic();
-  // ?autopilot: the strip flies itself (demo / testing rewards).
+  // ?autopilot: the strip flies itself (demo / testing). Such runs are stamped
+  // DEMO on screen and in the clip, and can't win the contest.
   const autopilot = new URLSearchParams(location.search).has('autopilot');
+  ui.demo.hidden = !autopilot;
+  const rec = createRecorder(() => music.stream());
+  let recording = false;
+  let clip: { file: File; url: string } | null = null;
+  let cardInfo: { kicker: string; title: string; line: string; face: number; until: number } | null = null;
+  let wonT = 0;
 
   let W = 600;
   let scale = 1;
@@ -114,7 +132,11 @@ export function initGame(): void {
   }
 
   function flap() {
-    if (state === 'ready') { state = 'play'; ui.hint.hidden = true; }
+    if (state === 'ready') {
+      state = 'play';
+      ui.hint.hidden = true;
+      if (rec.supported) { rec.start(); recording = true; }
+    }
     if (state === 'paused') { state = 'play'; music.resume(); ui.hint.hidden = true; }
     if (state !== 'play') return;
     strip.vy = FLAP;
@@ -168,6 +190,8 @@ export function initGame(): void {
   });
 
   function begin() {
+    if (recording) { rec.cancel(); recording = false; }
+    cardInfo = null;
     reset();
     state = 'ready';
     ui.hint.textContent = 'Atinge ca să zbori';
@@ -187,6 +211,7 @@ export function initGame(): void {
     title.className = 'serif';
     const line = document.createElement('p');
     line.className = 'line';
+    cardInfo = null;
     if (r.kind === 'member') {
       const im = document.createElement('img');
       im.src = face(r.member.id);
@@ -201,6 +226,10 @@ export function initGame(): void {
       line.textContent = r.line;
     }
     text.append(kicker, title, line);
+    cardInfo = {
+      kicker: kicker.textContent!, title: title.textContent!, line: line.textContent!,
+      face: r.kind === 'member' ? r.index : -1, until: time + 3.2,
+    };
     el.append(text);
     el.classList.toggle('has-face', r.kind === 'member');
     el.hidden = false;
@@ -217,11 +246,21 @@ export function initGame(): void {
     speed = Math.min(470, 300 + score * 7);
     music.setEnergy(Math.min(1, score / 14));
     flash = 1;
+    checkWin();
     const r = REWARDS.find((x) => x.at === score);
     if (!r) return;
     unlocked.push(r);
     if (r.kind === 'member') joined = r.index + 1;
     card(r);
+  }
+
+  function checkWin() {
+    if (autopilot || score < CONTEST.winAt || state !== 'play') return;
+    state = 'won';
+    wonT = 0;
+    flash = 1;
+    music.setEnergy(1);
+    if (score > best) { best = score; localStorage.setItem('joc-best', String(best)); }
   }
 
   // Romanian plural: prima coloană, 2–19 coloane, 20+ de coloane.
@@ -240,8 +279,16 @@ export function initGame(): void {
     if (score > best) { best = score; localStorage.setItem('joc-best', String(best)); }
   }
 
-  function showOver() {
+  function showOver(won = false) {
     state = 'over';
+    ui.over.classList.toggle('won', won);
+    ui.overKicker.textContent = won ? 'Ai câștigat' : 'Sfârșitul rolei';
+    ui.contest.textContent = won
+      ? `Ai ajuns la ${CONTEST.winAt}. Postează clipul pe Instagram sau TikTok cu ${CONTEST.tag}. Primii ${CONTEST.prizes} primesc o invitație la ${CONTEST.event}.`
+      : autopilot
+        ? 'Rundă demo, pe autopilot. Nu intră în concurs.'
+        : `Concurs: ajungi la ${CONTEST.winAt} de coloane, postezi clipul cu ${CONTEST.tag} și poți câștiga o invitație la ${CONTEST.event}.`;
+    void finishClip();
     ui.overScore.textContent = String(score).padStart(2, '0');
     ui.overBest.textContent = score >= best && score > 0 ? 'Coloane · record nou' : `Coloane · record ${String(best).padStart(2, '0')}`;
     ui.overFaces.innerHTML = '';
@@ -270,8 +317,14 @@ export function initGame(): void {
       a.textContent = `${l.cta} ↗`;
       ui.overLinks.append(a);
     }
+    const tickets = document.createElement('a');
+    tickets.href = CONTEST.tickets;
+    tickets.target = '_blank';
+    tickets.rel = 'noopener';
+    tickets.textContent = `Bilete ${CONTEST.event} ↗`;
+    ui.overLinks.prepend(tickets);
     const next = REWARDS.find((x) => x.at > score);
-    if (next) {
+    if (next && !won) {
       const p = document.createElement('p');
       p.className = 'next';
       p.textContent = `Următoarea surpriză: ${coloane(next.at)}`;
@@ -281,11 +334,53 @@ export function initGame(): void {
     ui.again.focus({ preventScroll: true });
   }
 
+  async function finishClip() {
+    ui.clip.hidden = true;
+    if (clip) { URL.revokeObjectURL(clip.url); clip = null; }
+    if (!recording) return;
+    recording = false;
+    ui.clip.hidden = false;
+    ui.clip.classList.add('busy');
+    ui.clipNote.textContent = 'Se pregătește clipul…';
+    const c: Clip | null = await rec.stop();
+    ui.clip.classList.remove('busy');
+    if (!c) { ui.clip.hidden = true; return; }
+    const name = `adamsnest-viktoria-${String(score).padStart(2, '0')}${autopilot ? '-demo' : ''}.${c.ext}`;
+    const file = new File([c.blob], name, { type: c.type });
+    clip = { file, url: URL.createObjectURL(c.blob) };
+    ui.clipVideo.src = clip.url;
+    void ui.clipVideo.play().catch(() => {});
+    ui.download.href = clip.url;
+    ui.download.download = name;
+    const canShare = !!navigator.canShare?.({ files: [file] });
+    ui.share.hidden = !canShare;
+    ui.clipNote.textContent = c.ext === 'mp4'
+      ? 'Clip vertical cu sunet, gata de Instagram sau TikTok.'
+      : 'Clip WebM. Dacă aplicația nu-l acceptă, joacă din Chrome sau Safari ca să primești MP4.';
+  }
+  ui.share.addEventListener('click', async () => {
+    if (!clip) return;
+    try {
+      await navigator.share({
+        files: [clip.file],
+        title: 'Viktoria, în zbor',
+        text: `Am ajuns la ${score} în jocul ${CONTEST.tag}. ${CONTEST.site}`,
+      });
+    } catch { /* cancelled */ }
+  });
+
   function update(dt: number) {
     time += dt;
     if (state === 'play' || state === 'ready' || state === 'intro') dist += (state === 'play' ? speed : 120) * dt;
 
-    if (state === 'ready' || state === 'intro') {
+    if (state === 'won') {
+      wonT += dt;
+      dist += speed * 0.5 * dt;
+      strip.vy = 0;
+      strip.y += (H * 0.42 - strip.y) * Math.min(1, dt * 3);
+      strip.rot *= 0.9;
+      if (wonT > 2.2) showOver(true);
+    } else if (state === 'ready' || state === 'intro') {
       strip.x = homeX();
       strip.y = H * 0.42 + Math.sin(time * 2.4) * 12;
       strip.rot = Math.sin(time * 2.4) * 0.03;
@@ -493,6 +588,98 @@ export function initGame(): void {
     }
   }
 
+  // Vertical 9:16 frame for the clip: the game cropped around the strip, plus
+  // the score, reward cards and a watermark baked in (the HTML HUD isn't captured).
+  const stamp = new Date().toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function composite() {
+    const c = rec.ctx;
+    const RW = rec.width;
+    const RH = rec.height;
+    const k = Math.max(RW / canvas.width, RH / canvas.height);
+    const sw = RW / k;
+    const sh = RH / k;
+    const sx = Math.max(0, Math.min(canvas.width - sw, strip.x * scale * dpr - sw * 0.3));
+    c.drawImage(canvas, sx, (canvas.height - sh) / 2, sw, sh, 0, 0, RW, RH);
+
+    const top = c.createLinearGradient(0, 0, 0, 320);
+    top.addColorStop(0, 'rgb(11 11 10 / 0.75)');
+    top.addColorStop(1, 'rgb(11 11 10 / 0)');
+    c.fillStyle = top;
+    c.fillRect(0, 0, RW, 320);
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = PAPER;
+    c.font = `400 22px ${MONO}`;
+    c.textAlign = 'left';
+    c.fillText("ADAM'S NEST", 44, 70);
+    c.textAlign = 'right';
+    c.fillText('VIKTORIA, ÎN ZBOR', RW - 44, 70);
+    c.textAlign = 'center';
+    c.font = `400 170px ${SERIF}`;
+    c.fillText(String(score).padStart(2, '0'), RW / 2, 250);
+    c.fillStyle = DIM;
+    c.font = `400 20px ${MONO}`;
+    c.fillText(`COLOANE · ȚINTA ${CONTEST.winAt}`, RW / 2, 290);
+
+    if (autopilot) {
+      c.fillStyle = RED;
+      c.font = `400 30px ${MONO}`;
+      c.fillText('DEMO · AUTOPILOT', RW / 2, 350);
+    }
+
+    if (state === 'won' || (state === 'over' && score >= CONTEST.winAt && !autopilot)) {
+      c.fillStyle = 'rgb(11 11 10 / 0.55)';
+      c.fillRect(0, 0, RW, RH);
+      c.fillStyle = PAPER;
+      c.font = `italic 400 120px ${SERIF}`;
+      c.fillText('Ai câștigat.', RW / 2, RH * 0.55);
+      c.font = `400 22px ${MONO}`;
+      c.fillText(`${CONTEST.winAt} DE COLOANE · ${CONTEST.tag.toUpperCase()}`, RW / 2, RH * 0.55 + 60);
+    } else if (cardInfo && time < cardInfo.until) {
+      const y0 = RH - 360;
+      const bg = c.createLinearGradient(0, y0 - 80, 0, RH);
+      bg.addColorStop(0, 'rgb(11 11 10 / 0)');
+      bg.addColorStop(0.4, 'rgb(11 11 10 / 0.8)');
+      c.fillStyle = bg;
+      c.fillRect(0, y0 - 80, RW, RH - y0 + 80);
+      let x = 44;
+      const im = cardInfo.face >= 0 ? faces[cardInfo.face] : null;
+      if (im && im.complete && im.naturalWidth) {
+        c.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, x, y0, 120, 120);
+        x += 144;
+      }
+      c.textAlign = 'left';
+      c.fillStyle = DIM;
+      c.font = `400 20px ${MONO}`;
+      c.fillText(cardInfo.kicker.toUpperCase(), x, y0 + 20);
+      c.fillStyle = PAPER;
+      c.font = `400 72px ${SERIF}`;
+      c.fillText(cardInfo.title, x, y0 + 92);
+      c.fillStyle = '#cfcec8';
+      c.font = '400 26px ui-sans-serif, system-ui, sans-serif';
+      wrap(c, cardInfo.line, 44, y0 + 170, RW - 88, 34);
+    }
+
+    c.textAlign = 'left';
+    c.fillStyle = PAPER;
+    c.globalAlpha = 0.85;
+    c.font = `400 20px ${MONO}`;
+    c.fillText(CONTEST.site.toUpperCase(), 44, RH - 44);
+    c.textAlign = 'right';
+    c.fillText(stamp, RW - 44, RH - 44);
+    c.globalAlpha = 1;
+    c.textAlign = 'left';
+  }
+
+  function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
+    let line = '';
+    for (const word of text.split(' ')) {
+      const test = line ? `${line} ${word}` : word;
+      if (c.measureText(test).width > maxW && line) { c.fillText(line, x, y); line = word; y += lh; }
+      else line = test;
+    }
+    if (line) c.fillText(line, x, y);
+  }
+
   let last = performance.now();
   let acc = 0;
   function frame(now: number) {
@@ -503,6 +690,7 @@ export function initGame(): void {
       while (acc >= STEP) { update(STEP); acc -= STEP; }
     }
     draw();
+    if (recording) composite();
     requestAnimationFrame(frame);
   }
   reset();

@@ -19,6 +19,8 @@ export interface Music {
   muted: boolean;
   setMuted(m: boolean): void;
   suspend(): void;
+  /** Song as a MediaStream for recording (before the mute switch). */
+  stream(): MediaStream | null;
   resume(): void;
 }
 
@@ -36,6 +38,7 @@ export function createMusic(): Music {
   let master: GainNode;
   let analyser: AnalyserNode;
   let bins: Uint8Array<ArrayBuffer>;
+  let dest: MediaStreamAudioDestinationNode | null = null;
   let energy = 0;
   // Where we are in the song, so a restart picks up instead of rewinding.
   let offset = 0;
@@ -135,6 +138,11 @@ export function createMusic(): Music {
       let sum = 0;
       for (let i = 1; i < 12; i++) sum += bins[i];
       return sum / (11 * 255);
+    },
+    stream() {
+      if (!ctx) return null;
+      if (!dest) { dest = ctx.createMediaStreamDestination(); analyser.connect(dest); }
+      return dest.stream;
     },
     suspend() { void ctx?.suspend(); },
     resume() { void ctx?.resume(); },

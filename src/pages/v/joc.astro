@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../components/viktoria/viktoria.css';
+import { CONTEST } from '../../components/proto/joc/contest';
 ---
 <Base title="Prototip: Viktoria, în zbor · Adam's Nest" description="Ține rola de film în aer printre coloane. Cu fiecare coloană trecută apare încă un membru Adam's Nest, iar „Viktoria” se aude tot mai clar.">
   <div class="vk joc" data-joc>
@@ -15,6 +16,7 @@ import '../../components/viktoria/viktoria.css';
       <button class="vk-mono" type="button" data-mute aria-pressed="false">Sunet on</button>
     </div>
     <p class="vk-mono hint" data-hint hidden>Atinge ca să zbori</p>
+    <p class="vk-mono demo" data-demo hidden>Demo · autopilot · nu intră în concurs</p>
     <div class="card" data-card hidden role="status"></div>
 
     <section class="panel intro" data-intro>
@@ -24,16 +26,25 @@ import '../../components/viktoria/viktoria.css';
         <h1 class="vk-serif">Viktoria, <em>în zbor</em></h1>
         <p class="lead">Atinge ecranul ca să ții rola în aer printre coloane. Fiecare coloană trecută developează încă un membru pe peliculă, iar piesa se aude tot mai clar.</p>
         <div><button class="vk-btn" type="button" data-start><span class="dot"></span><span data-start-label>Pornește, cu sunet</span></button></div>
-        <p class="vk-mono">„Viktoria”, live la TVR Iași</p>
+        <p class="vk-mono contest-teaser">Concurs: primii {CONTEST.prizes} care ajung la {CONTEST.winAt} de coloane și postează clipul cu {CONTEST.tag} primesc o invitație la <a href={CONTEST.tickets} target="_blank" rel="noopener">{CONTEST.event}</a>.</p>
       </div>
     </section>
 
     <section class="panel over" data-over hidden>
       <img class="panel__img" src="/media/band/wall.jpg" alt="" />
-      <div class="panel__top"><span class="vk-mono">Sfârșitul rolei</span><span class="vk-mono" data-over-best></span></div>
+      <div class="panel__top"><span class="vk-mono" data-over-kicker>Sfârșitul rolei</span><span class="vk-mono" data-over-best></span></div>
       <div class="panel__bottom">
         <p class="vk-serif big" data-over-score>00</p>
         <div class="faces" data-over-faces></div>
+        <p class="contest" data-contest></p>
+        <div class="clip" data-clip hidden>
+          <video data-clip-video muted loop playsinline></video>
+          <div class="clip__actions">
+            <p class="vk-mono" data-clip-note></p>
+            <button class="vk-btn" type="button" data-share hidden><span class="dot"></span>Distribuie clipul</button>
+            <a class="vk-mono" data-download href="#">Descarcă clipul ↓</a>
+          </div>
+        </div>
         <div class="links" data-over-links></div>
         <div><button class="vk-btn" type="button" data-again><span class="dot"></span>Încă o dată</button></div>
       </div>
@@ -91,6 +102,20 @@ import '../../components/viktoria/viktoria.css';
   .lead { margin: 0; font-size: 1rem; line-height: 1.45; color: #cfcec8; max-width: 36ch; }
   .over .big { font-size: clamp(6rem, 34vw, 14rem); }
 
+  .demo { position: absolute; z-index: 3; left: 0; right: 0; top: calc(6.2rem + env(safe-area-inset-top)); text-align: center; color: var(--red); margin: 0; pointer-events: none; }
+  .demo[hidden] { display: none; }
+  .contest-teaser { max-width: 40ch; line-height: 1.6; }
+  .contest { margin: 0; font-size: 0.95rem; line-height: 1.45; color: #cfcec8; max-width: 38ch; }
+  .over:global(.won) .contest { color: var(--paper); }
+  .over:global(.won) [data-over-kicker] { color: var(--red); opacity: 1; }
+  .clip { display: grid; grid-template-columns: 5.4rem 1fr; gap: 1rem; align-items: end; }
+  .clip[hidden] { display: none; }
+  .clip video { width: 5.4rem; aspect-ratio: 9 / 16; object-fit: cover; background: #000; border: 1px solid var(--line); }
+  .clip__actions { display: grid; gap: 0.7rem; justify-items: start; }
+  .clip__actions p { margin: 0; text-transform: none; letter-spacing: 0.02em; line-height: 1.5; }
+  .clip__actions [hidden] { display: none; }
+  .clip:global(.busy) video, .clip:global(.busy) a { opacity: 0.3; pointer-events: none; }
+  .panel__bottom { max-height: calc(100svh - 4rem); overflow-y: auto; }
   .faces { display: flex; gap: 0.5rem; }
   .faces :global(figure) { margin: 0; display: grid; gap: 0.35rem; opacity: 0.3; flex: 1; max-width: 4.6rem; }
   .faces :global(figure img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--line); }

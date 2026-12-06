@@ -2,8 +2,7 @@
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
-import { CONTEST } from '../components/proto/joc/contest';
-import band from '../data/band.json';
+import EndCta from '../components/end-cta/EndCta.astro';
 ---
 <Base title="Mai mult · ține trupa pe scenă · Adam's Nest" description="Joc ritmic pe „Mai mult”, live la TVR Iași. Fiecare membru Adam's Nest are banda lui: prinde-i notele, altfel instrumentul lui tace." image={u('/media/mai-mult/wide.jpg')}>
   <div class="vk mm">
@@ -42,13 +41,7 @@ import band from '../data/band.json';
           <div><dt class="vk-mono">Serie maximă</dt><dd class="vk-serif" data-done-combo></dd></div>
         </dl>
         <ul class="members vk-mono" data-done-members></ul>
-        <div class="links">
-          <a class="vk-mono" href={CONTEST.tickets} target="_blank" rel="noopener">Bilete {CONTEST.event} ↗</a>
-          <a class="vk-mono" href={band.links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
-          <a class="vk-mono" href={band.links.instagram} target="_blank" rel="noopener">Instagram ↗</a>
-          <a class="vk-mono" href={u('/')}>Pagina principală</a>
-        </div>
-        <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Încă o dată</button></div>
+        <EndCta />
       </div>
     </section>
   </div>

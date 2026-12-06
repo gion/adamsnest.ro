@@ -1,28 +1,19 @@
 // "Fiecare la locul lui": pull a member's portrait back like a slingshot and
-// throw it onto their spot on stage. The stage is the real TVR Iași photo; a
-// correct landing lights that person up in the photo and adds their stem.
+// throw it onto their spot on stage. The stage is a real live photo of the
+// chosen song; a correct landing lights that person up and adds their stem.
 // Pseudo-3D: the throw happens on a floor plane (x lateral, z depth) with a
 // height arc, projected in perspective towards the photo.
 import { u } from '../../../scripts/url';
 import { CHAPTERS } from '../../viktoria/data';
 import type { MemberId } from '../../../scripts/band';
 import { createStageAudio, STAGE_IDS } from './audio';
+import { SONGS, type Song } from './songs';
 
 const INK = '#0b0b0a';
 const PAPER = '#ecebe6';
 const DIM = '#8a8983';
 const RED = '#c8452c';
 const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
-
-// Where each person stands in wide.jpg (fraction of width), and the slice of
-// the photo that lights up when they land. Left to right as on stage.
-const SPOTS: Record<MemberId, { label: string; at: number; from: number; to: number }> = {
-  gion: { label: 'Clape', at: 0.17, from: 0.03, to: 0.245 },
-  vlad: { label: 'Voce', at: 0.33, from: 0.2, to: 0.39 },
-  andrei: { label: 'Tobe', at: 0.47, from: 0.37, to: 0.55 },
-  'razvan-r': { label: 'Acustică', at: 0.64, from: 0.52, to: 0.73 },
-  'razvan-m': { label: 'Bas', at: 0.83, from: 0.74, to: 0.92 },
-};
 
 const SLOT_Z = 0.8;
 const GRAV = 4;
@@ -42,8 +33,11 @@ export function initScena(): void {
   const g = canvas.getContext('2d')!;
   const ui = {
     intro: $('[data-intro]'),
-    start: $<HTMLButtonElement>('[data-start]'),
-    startLabel: $('[data-start-label]'),
+    songBtns: [...document.querySelectorAll<HTMLButtonElement>('[data-song]')],
+    loading: $('[data-loading]'),
+    change: $<HTMLButtonElement>('[data-change]'),
+    doneSong: $('[data-done-song]'),
+    doneImg: $<HTMLImageElement>('[data-done] .panel__img'),
     throws: $('[data-throws]'),
     msg: $('[data-msg]'),
     queue: $('[data-queue]'),
@@ -53,32 +47,42 @@ export function initScena(): void {
     again: $<HTMLButtonElement>('[data-again]'),
     mute: $<HTMLButtonElement>('[data-mute]'),
   };
-  const audio = createStageAudio();
+  const params = new URLSearchParams(location.search);
+  let song: Song = SONGS.find((x) => x.id === params.get('piesa')) ?? SONGS[0];
+  const audio = createStageAudio(song.audio);
 
   const img = (src: string) => Object.assign(new Image(), { src, decoding: 'async' as const });
-  const photo = img(u('/media/viktoria/wide.jpg'));
   const faces = Object.fromEntries(STAGE_IDS.map((id) => [id, img(u(`/img/joc/${id}.webp`))])) as Record<MemberId, HTMLImageElement>;
-  // Each member's slice of the photo with soft edges, made once.
-  const slices = {} as Record<MemberId, HTMLCanvasElement>;
-  photo.addEventListener('load', () => {
-    for (const id of STAGE_IDS) {
-      const c = document.createElement('canvas');
-      c.width = photo.naturalWidth;
-      c.height = photo.naturalHeight;
-      const x = c.getContext('2d')!;
-      x.drawImage(photo, 0, 0);
-      x.globalCompositeOperation = 'destination-in';
-      const { from, to } = SPOTS[id];
-      const gr = x.createLinearGradient(from * c.width, 0, to * c.width, 0);
-      gr.addColorStop(0, 'rgb(0 0 0 / 0)');
-      gr.addColorStop(0.18, 'rgb(0 0 0 / 1)');
-      gr.addColorStop(0.82, 'rgb(0 0 0 / 1)');
-      gr.addColorStop(1, 'rgb(0 0 0 / 0)');
-      x.fillStyle = gr;
-      x.fillRect(0, 0, c.width, c.height);
-      slices[id] = c;
-    }
-  });
+  // Per song: the stage photo and each member's slice of it with soft edges.
+  const photos = new Map<string, HTMLImageElement>();
+  const slices = new Map<string, Record<MemberId, HTMLCanvasElement>>();
+  function prepare(sg: Song) {
+    if (photos.has(sg.id)) return;
+    const ph = img(u(sg.photo));
+    photos.set(sg.id, ph);
+    ph.addEventListener('load', () => {
+      const out = {} as Record<MemberId, HTMLCanvasElement>;
+      for (const id of STAGE_IDS) {
+        const c = document.createElement('canvas');
+        c.width = ph.naturalWidth;
+        c.height = ph.naturalHeight;
+        const x = c.getContext('2d')!;
+        x.drawImage(ph, 0, 0);
+        x.globalCompositeOperation = 'destination-in';
+        const { from, to } = sg.spots[id];
+        const gr = x.createLinearGradient(from * c.width, 0, to * c.width, 0);
+        gr.addColorStop(0, 'rgb(0 0 0 / 0)');
+        gr.addColorStop(0.18, 'rgb(0 0 0 / 1)');
+        gr.addColorStop(0.82, 'rgb(0 0 0 / 1)');
+        gr.addColorStop(1, 'rgb(0 0 0 / 0)');
+        x.fillStyle = gr;
+        x.fillRect(0, 0, c.width, c.height);
+        out[id] = c;
+      }
+      slices.set(sg.id, out);
+    });
+  }
+  SONGS.forEach(prepare);
 
   // Layout (CSS px)
   let W = 400;
@@ -92,7 +96,7 @@ export function initScena(): void {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     L.pw = Math.min(W, H * 1.25);
-    L.ph = L.pw * (464 / 1280);
+    L.ph = L.pw * song.aspect;
     L.px = (W - L.pw) / 2;
     L.py = Math.max(H * 0.13, 70);
     L.cx = W / 2;
@@ -115,7 +119,7 @@ export function initScena(): void {
     return { x: L.cx + x * hw, y: L.yFar + (L.yNear - L.yFar) * s - h * 190 * k, k };
   };
   const slotX = (id: MemberId) => {
-    const sx = L.px + SPOTS[id].at * L.pw;
+    const sx = L.px + song.spots[id].at * L.pw;
     const s = sOf(SLOT_Z);
     const hw = L.hwFar + (L.hwNear - L.hwFar) * s;
     return (sx - L.cx) / hw;
@@ -141,7 +145,12 @@ export function initScena(): void {
     return a;
   }
 
-  function newGame() {
+  async function newGame() {
+    layout();
+    ui.loading.hidden = false;
+    try { await audio.start(song.audio); } catch { /* play on without sound */ }
+    ui.loading.hidden = true;
+    ui.intro.hidden = true;
     queue = shuffle([...STAGE_IDS]);
     placed = new Set();
     STAGE_IDS.forEach((id) => (lit[id] = 0));
@@ -149,7 +158,6 @@ export function initScena(): void {
     throws = 0;
     ui.throws.textContent = '00';
     ui.done.hidden = true;
-    audio.start();
     next();
   }
 
@@ -193,6 +201,8 @@ export function initScena(): void {
     phase = 'done';
     const extra = throws - STAGE_IDS.length;
     ui.doneScore.textContent = `${throws}`;
+    ui.doneSong.textContent = `„${song.title}”, ${song.venue}`;
+    ui.doneImg.src = u(song.photo);
     ui.doneLine.textContent = extra === 0
       ? 'Din prima, toți cinci. Știi trupa pe de rost.'
       : `${STAGE_IDS.length} oameni, ${throws} aruncări. ${extra === 1 ? 'O singură greșeală.' : `${extra} greșeli.`}`;
@@ -261,7 +271,7 @@ export function initScena(): void {
     audio.thud();
     const who = first(id);
     if (best && placed.has(best)) say(`Locul ăsta e luat.`, `${first(best)} e deja acolo`, 'bad');
-    else if (best) say(`${who} nu cântă la ${SPOTS[best].label.toLowerCase()}.`, misses[id] >= 2 ? `Indiciu: ${byId[id].role}` : 'Mai încearcă', 'bad');
+    else if (best) say(`${who} nu cântă la ${song.spots[best].label.toLowerCase()}.`, misses[id] >= 2 ? `Indiciu: ${byId[id].role}` : 'Mai încearcă', 'bad');
     else if (th.z < SLOT_Z - 0.13) say('Prea scurt.', 'Trage mai tare', 'bad');
     else if (th.z >= SLOT_Z + 0.16) say('Prea departe.', 'A zburat peste scenă', 'bad');
     else say('Pe lângă.', 'Între două locuri', 'bad');
@@ -296,21 +306,23 @@ export function initScena(): void {
   function drawStage() {
     g.fillStyle = INK;
     g.fillRect(0, 0, W, H);
+    const photo = photos.get(song.id)!;
+    const sl = slices.get(song.id);
     if (photo.complete && photo.naturalWidth) {
       g.globalAlpha = 0.14;
       g.drawImage(photo, L.px, L.py, L.pw, L.ph);
       g.globalAlpha = 1;
       for (const id of STAGE_IDS) {
-        if (lit[id] <= 0 || !slices[id]) continue;
+        if (lit[id] <= 0 || !sl) continue;
         g.globalAlpha = lit[id];
-        g.drawImage(slices[id], L.px, L.py, L.pw, L.ph);
+        g.drawImage(sl[id], L.px, L.py, L.pw, L.ph);
         // Spot from above
-        const sx = L.px + SPOTS[id].at * L.pw;
+        const sx = L.px + song.spots[id].at * L.pw;
         const gr = g.createRadialGradient(sx, L.py, 4, sx, L.py + L.ph * 0.4, L.ph * 0.9);
         gr.addColorStop(0, `rgb(255 250 235 / ${0.18 * lit[id]})`);
         gr.addColorStop(1, 'rgb(255 250 235 / 0)');
         g.fillStyle = gr;
-        g.fillRect(L.px + SPOTS[id].from * L.pw, L.py, (SPOTS[id].to - SPOTS[id].from) * L.pw, L.ph);
+        g.fillRect(L.px + song.spots[id].from * L.pw, L.py, (song.spots[id].to - song.spots[id].from) * L.pw, L.ph);
         g.globalAlpha = 1;
       }
     }
@@ -347,7 +359,7 @@ export function initScena(): void {
       g.beginPath(); g.ellipse(c.x, c.y, rx + flash * 18, ry + flash * 6, 0, 0, Math.PI * 2); g.stroke();
       g.setLineDash([]);
       g.fillStyle = done ? PAPER : DIM;
-      g.fillText(SPOTS[id].label.toUpperCase(), c.x, c.y + ry + 14);
+      g.fillText(song.spots[id].label.toUpperCase(), c.x, c.y + ry + 14);
     }
     g.textAlign = 'left';
   }
@@ -454,15 +466,16 @@ export function initScena(): void {
   }
   requestAnimationFrame(frame);
 
-  ui.start.addEventListener('click', async () => {
-    audio.unlock();
-    ui.start.disabled = true;
-    ui.startLabel.textContent = 'Se încarcă trupa…';
-    await audio.ready;
-    ui.intro.hidden = true;
-    newGame();
-  });
-  ui.again.addEventListener('click', () => { audio.unlock(); newGame(); });
+  for (const btn of ui.songBtns) {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      song = SONGS.find((x) => x.id === btn.dataset.song) ?? SONGS[0];
+      ui.songBtns.forEach((b) => (b.disabled = true));
+      void newGame().finally(() => ui.songBtns.forEach((b) => (b.disabled = false)));
+    });
+  }
+  ui.again.addEventListener('click', () => { audio.unlock(); void newGame(); });
+  ui.change.addEventListener('click', () => { ui.done.hidden = true; ui.intro.hidden = false; phase = 'intro'; });
   ui.mute.addEventListener('click', () => {
     audio.setMuted(!audio.muted);
     ui.mute.textContent = audio.muted ? 'Sunet off' : 'Sunet on';

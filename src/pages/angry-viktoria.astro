@@ -3,8 +3,9 @@ import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
 import { CONTEST } from '../components/proto/joc/contest';
+import { SONGS } from '../components/proto/scena/songs';
 ---
-<Base title="Fiecare la locul lui · Adam's Nest" description="Aruncă fiecare membru Adam's Nest la instrumentul lui, pe scena de la TVR Iași. Cu fiecare om pus bine, „Viktoria” se completează.">
+<Base title="Fiecare la locul lui · Adam's Nest" description="Aruncă fiecare membru Adam's Nest la instrumentul lui, pe scenă. Cu fiecare om pus bine, piesa se completează: „Viktoria” sau „Manifest”.">
   <div class="vk scena">
     <canvas data-canvas aria-label="Joc: aruncă fiecare membru al trupei la locul lui pe scenă"></canvas>
 
@@ -21,11 +22,17 @@ import { CONTEST } from '../components/proto/joc/contest';
       <div class="panel__top"><span class="vk-mono">Adam's Nest</span><span class="vk-mono">Joc · Angry Viktoria</span></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Fiecare la <em>locul lui</em></h1>
-        <p class="lead">Trupa a ajuns pe scenă, dar nimeni nu-și găsește instrumentul. Trage de portret în jos, țintește și dă drumul: fiecare membru trebuie să aterizeze la locul lui. Cu fiecare om pus bine, „Viktoria” se completează.</p>
-        <div><button class="vk-btn" type="button" data-start><span class="dot"></span><span data-start-label>Începe, cu sunet</span></button></div>
-        <p class="vk-mono">Scena: „Viktoria”, live la TVR Iași</p>
+        <p class="lead">Trupa a ajuns pe scenă, dar nimeni nu-și găsește instrumentul. Trage de portret în jos, țintește și dă drumul: fiecare membru trebuie să aterizeze la locul lui. Cu fiecare om pus bine, piesa se completează.</p>
+        <p class="vk-mono">Alege piesa (cu sunet)</p>
+        <div class="songs">
+          {SONGS.map((sg) => (
+            <button class="vk-btn" type="button" data-song={sg.id}><span class="dot"></span>{sg.title}<small>{sg.venue}</small></button>
+          ))}
+        </div>
       </div>
     </section>
+
+    <p class="vk-mono loading" data-loading hidden>Se încarcă trupa…</p>
 
     <section class="panel done" data-done hidden>
       <img class="panel__img" src={u('/media/viktoria/wide.jpg')} alt="" />
@@ -33,9 +40,11 @@ import { CONTEST } from '../components/proto/joc/contest';
       <div class="panel__bottom">
         <p class="vk-serif big" data-done-score>5</p>
         <p class="lead" data-done-line></p>
+        <p class="vk-mono" data-done-song></p>
         <div class="links">
           <a class="vk-mono" href={CONTEST.tickets} target="_blank" rel="noopener">Bilete {CONTEST.event} ↗</a>
           <a class="vk-mono" href={u('/')}>Ascultă „Viktoria” pe piste ↗</a>
+          <button class="vk-mono linkbtn" type="button" data-change>Altă piesă →</button>
         </div>
         <div><button class="vk-btn" type="button" data-again><span class="dot"></span>Încă o dată</button></div>
       </div>
@@ -81,7 +90,13 @@ import { CONTEST } from '../components/proto/joc/contest';
   .lead { margin: 0; font-size: 1rem; line-height: 1.45; color: #cfcec8; max-width: 38ch; }
   .done .big { font-size: clamp(6rem, 34vw, 14rem); }
   .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; }
-  .links a { color: var(--paper); text-underline-offset: 0.25em; }
+  .links a, .linkbtn { color: var(--paper); text-underline-offset: 0.25em; }
+  .linkbtn { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .songs { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .songs .vk-btn { flex-direction: row; flex-wrap: wrap; }
+  .songs small { flex-basis: 100%; padding-left: 1.2rem; font-size: 0.6rem; opacity: 0.6; text-transform: none; letter-spacing: 0.02em; }
+  .loading { position: absolute; z-index: 5; inset: auto 0 45% 0; text-align: center; color: var(--paper); margin: 0; }
+  .loading[hidden] { display: none; }
 </style>
 
 <script>

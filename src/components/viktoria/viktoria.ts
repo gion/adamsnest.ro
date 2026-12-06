@@ -37,7 +37,7 @@ function applyMix(b: Band | null = getBand()) {
 let playing = false;
 function setPlaying(p: boolean) {
   playing = p;
-  toggleBtn.textContent = p ? '❚❚' : '▶';
+  toggleBtn.dataset.state = p ? 'pause' : 'play';
   toggleBtn.setAttribute('aria-label', p ? 'Pauză' : 'Redă');
   const b = getBand();
   if (!b) return;

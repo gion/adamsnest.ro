@@ -110,7 +110,10 @@ import '../components/viktoria/viktoria.css';
     </section>
 
     <div class="vk-player" data-player>
-      <button class="vk-player__btn" type="button" data-toggle aria-label="Pauză">❚❚</button>
+      <button class="vk-player__btn" type="button" data-toggle data-state="pause" aria-label="Pauză">
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="0.5" /><rect x="9.5" y="2.5" width="3" height="11" rx="0.5" /></svg>
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>
+      </button>
       <div class="vk-player__meta">
         <strong data-now>Viktoria (live)</strong>
         <div class="vk-player__bar"><i data-progress></i></div>

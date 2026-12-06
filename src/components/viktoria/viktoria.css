@@ -110,7 +110,16 @@
   transform: translateY(110%); transition: transform 0.4s cubic-bezier(.2,.7,.2,1);
 }
 .vk-player.is-on { transform: none; }
-.vk-player__btn { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--paper); background: none; color: var(--paper); cursor: pointer; font-size: 0.8rem; }
+.vk-player__btn {
+  -webkit-appearance: none; appearance: none;
+  width: 2.6rem; height: 2.6rem; padding: 0; margin: 0; flex: none;
+  display: grid; place-items: center; line-height: 0;
+  border-radius: 50%; border: 1px solid var(--paper); background: none; color: var(--paper); cursor: pointer;
+}
+.vk-player__btn svg { width: 0.95rem; height: 0.95rem; fill: currentColor; display: block; grid-area: 1 / 1; }
+.vk-player__btn .i-play { transform: translateX(1px); }
+.vk-player__btn[data-state='pause'] .i-play,
+.vk-player__btn[data-state='play'] .i-pause { display: none; }
 .vk-player__meta { display: grid; gap: 0.35rem; min-width: 0; }
 .vk-player__meta strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vk-player__bar { height: 2px; background: var(--line); position: relative; }

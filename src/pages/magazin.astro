@@ -6,8 +6,8 @@ import { PRODUCTS, ORDER } from '../data/merch';
 import { CONTEST } from '../components/proto/joc/contest';
 ---
 <Base
-  title="Magazin Adam's Nest · tricouri, sigla 3D și bilete"
-  description="Merch Adam's Nest: tricouri și sigla trupei printată 3D. Comanzi pe Instagram, ridici la concertul din 13 decembrie de la Acaju Cafe, Iași."
+  title="Magazin Adam's Nest · tricouri, magneți, brelocuri și pene"
+  description="Merch Adam's Nest: tricouri, magneți, brelocuri și pene de chitară printate 3D. Comanzi pe Instagram, ridici la concertul din 13 decembrie de la Acaju Cafe, Iași."
   image={u('/og.png')}
 >
   <div class="vk shop">
@@ -31,11 +31,16 @@ import { CONTEST } from '../components/proto/joc/contest';
     <ul class="shop__grid">
       {PRODUCTS.map((p) => (
         <li class="shop__item" data-product={p.id}>
-          <div class="shop__photo">
-            {p.photo
-              ? <img src={u(p.photo)} alt={p.name} loading="lazy" />
-              : <div class="shop__ph" aria-hidden="true"><span class="vk-serif">Adam's <em>Nest</em></span><span class="vk-mono">foto în curând</span></div>}
-          </div>
+          <figure class="shop__media">
+            <div class:list={['shop__photo', { 'shop__photo--render': p.variants }]}>
+              {p.variants ? p.variants.options.map((option, i) => (
+                <img src={u(option.photo)} alt={option.alt} data-preview={i} hidden={i !== 0} loading="lazy" />
+              )) : p.photo
+                ? <img src={u(p.photo)} alt={p.name} loading="lazy" />
+                : <div class="shop__ph" aria-hidden="true"><span class="vk-serif">Adam's <em>Nest</em></span><span class="vk-mono">foto în curând</span></div>}
+            </div>
+            {p.variants && <figcaption class="vk-mono">Randare de produs</figcaption>}
+          </figure>
           <div class="shop__info">
             <p class="vk-mono">{p.kind}</p>
             <h2 class="vk-serif">{p.name}</h2>
@@ -49,11 +54,21 @@ import { CONTEST } from '../components/proto/joc/contest';
                 ))}
               </fieldset>
             )}
-            {p.colors && p.colors.length > 1 && (
-              <fieldset class="shop__opts">
-                <legend class="vk-mono">Culoare</legend>
-                {p.colors.map((c, i) => (
-                  <label><input type="radio" name={`color-${p.id}`} value={c} checked={i === 0} /><span>{c}</span></label>
+            {p.variants && (
+              <fieldset class="shop__opts" data-variants>
+                <legend class="vk-mono">{p.variants.kind === 'color' ? 'Culoare' : 'Model'}</legend>
+                {p.variants.options.map((option, i) => (
+                  <label>
+                    <input
+                      type="radio"
+                      name={`variant-${p.id}`}
+                      value={option.label}
+                      data-variant={i}
+                      data-order-option={p.variants?.kind === 'color' ? option.label.toLowerCase() : `modelul ${option.label}`}
+                      checked={i === 0}
+                    />
+                    <span>{option.label}</span>
+                  </label>
                 ))}
               </fieldset>
             )}
@@ -67,7 +82,7 @@ import { CONTEST } from '../components/proto/joc/contest';
     <section class="shop__how">
       <h3 class="vk-mono">Cum comanzi</h3>
       <ol>
-        <li>Alegi mărimea sau culoarea și apeși „Comandă pe Instagram”.</li>
+        <li>Alegi mărimea, culoarea sau modelul și apeși „Comandă pe Instagram”.</li>
         <li>Mesajul comenzii se copiază, iar Instagram se deschide în conversația cu @{ORDER.instagram}.</li>
         <li>Lipești mesajul și îl trimiți. Îți răspundem cu prețul final și cum plătești.</li>
         <li>Ridici comanda {ORDER.pickup.charAt(0).toLowerCase() + ORDER.pickup.slice(1)}, sau stabilim livrarea.</li>
@@ -83,15 +98,27 @@ import { CONTEST } from '../components/proto/joc/contest';
 
 <script>
   import { ORDER } from '../data/merch';
-  document.querySelectorAll<HTMLButtonElement>('[data-order]').forEach((btn) => {
+  document.querySelectorAll<HTMLElement>('[data-product]').forEach((card) => {
+    const btn = card.querySelector<HTMLButtonElement>('[data-order]');
+    if (!btn) return;
+
+    const variants = card.querySelector('[data-variants]');
+    const previews = card.querySelectorAll<HTMLImageElement>('[data-preview]');
+    const selectedVariant = () => variants?.querySelector<HTMLInputElement>('[data-variant]:checked');
+    const updatePreview = () => {
+      const selected = selectedVariant()?.dataset.variant;
+      previews.forEach((preview) => { preview.hidden = preview.dataset.preview !== selected; });
+    };
+    variants?.addEventListener('change', updatePreview);
+    updatePreview();
+
     btn.addEventListener('click', async () => {
       const id = btn.dataset.order!;
-      const size = document.querySelector<HTMLInputElement>(`input[name="size-${id}"]:checked`)?.value;
-      const color = document.querySelector<HTMLInputElement>(`input[name="color-${id}"]:checked`)?.value;
-      const parts = [btn.dataset.name, size && `mărimea ${size}`, color && `culoarea ${color}`].filter(Boolean);
+      const size = card.querySelector<HTMLInputElement>(`input[name="size-${id}"]:checked`)?.value;
+      const parts = [btn.dataset.name, size && `mărimea ${size}`, selectedVariant()?.dataset.orderOption].filter(Boolean);
       const text = `Salut! Aș vrea să comand: ${parts.join(', ')}. (de pe adamsnest.ro)`;
       try { await navigator.clipboard.writeText(text); } catch { /* clipboard blocked; DM still opens */ }
-      const hint = document.querySelector<HTMLElement>(`[data-hint="${id}"]`);
+      const hint = card.querySelector<HTMLElement>('[data-hint]');
       if (hint) hint.hidden = false;
       window.open(ORDER.dm, '_blank', 'noopener');
     });
@@ -112,8 +139,12 @@ import { CONTEST } from '../components/proto/joc/contest';
   .shop__tickets:hover .vk-mono { color: var(--ink); }
   .shop__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 3.5rem; }
   .shop__item { display: grid; gap: 1.4rem; }
+  .shop__media { min-width: 0; margin: 0; }
+  .shop__media figcaption { margin-top: 0.6rem; }
   .shop__photo { aspect-ratio: 4 / 5; background: #151514; border: 1px solid var(--line); overflow: hidden; }
+  .shop__photo--render { aspect-ratio: 4 / 3; }
   .shop__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shop__photo img[hidden] { display: none; }
   .shop__ph { height: 100%; display: grid; place-content: center; justify-items: center; gap: 1rem; }
   .shop__ph .vk-serif { font-size: clamp(2.6rem, 12vw, 4rem); }
   .shop__ph em { font-style: italic; }

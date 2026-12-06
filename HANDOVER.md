@@ -77,12 +77,12 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 
 Pe branch-ul `prototypes`, lista e la `/v/`:
 
-- **`/` (fost `/v/viktoria`) ★ direcția aleasă, acum pagina principală.** `/v/viktoria` redirecționează spre `/`. Scheletul inițial e la `/v/schelet`. Link-ul de bilete (iabilet, Day Concert 13 dec) e în hero și la Concerte; jocul e legat din final, la `/castiga-bilete` (`/v/joc` redirecționează acolo). Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
+- **`/` (fost `/v/viktoria`) ★ direcția aleasă, acum pagina principală.** `/v/viktoria` redirecționează spre `/`. Scheletul inițial e la `/v/schelet`. Link-ul de bilete (iabilet, Day Concert 13 dec) e în hero și la Concerte; jocul e legat din final, la `/concurs-bilete-13-decembrie-acaju-iasi` (`/v/joc` redirecționează acolo). Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
   - Cod: `src/pages/index.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
   - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
 - `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).
 - `/v/schelet` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
-- **Joc (`/castiga-bilete`, fost `/v/joc`):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
+- **Joc (`/concurs-bilete-13-decembrie-acaju-iasi`; `/v/joc` și `/castiga-bilete` redirecționează aici):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
   - Joci cu o bandă de film cu 5 cadre care se developează în pozele membrilor. Obstacolele sunt coloane negre și VU-metre.
   - Muzica e mixul complet din `public/audio/viktoria.mp3`; pe măsură ce treci de coloane, un filtru trece-jos se deschide și piesa se aude tot mai clar.
   - Textele despre membri vin din `src/components/viktoria/data.ts`.

@@ -14,12 +14,12 @@ export interface Chapter {
   highlight?: number;
 }
 
-// Order builds the song bottom-up: rhythm section first, keys last.
+// Order follows the song: the guitar opens Viktoria, then bass, drums, vocals, keys.
 export const CHAPTERS: Chapter[] = [
   {
-    id: 'andrei', name: 'Andrei Hâncu', role: 'Tobe',
-    line: 'Muzician de profesie, cu studio propriu. Cel mai tehnic dintre noi.',
-    photo: '/media/band/andrei.jpg', clip: '/media/viktoria/drums.mp4', highlight: 20, clipLabel: 'tobe',
+    id: 'razvan-r', name: 'Răzvan Rusu', role: 'Chitară, voce',
+    line: 'Chitarist, vocalist și trompetist. Între concerte, profesor la medicină.',
+    photo: '/media/band/razvan-r.jpg', clip: '/media/viktoria/acoustic.mp4', highlight: 5, clipLabel: 'chitare',
   },
   {
     id: 'razvan-m', name: 'Răzvan Moroșanu', role: 'Bas',
@@ -27,9 +27,9 @@ export const CHAPTERS: Chapter[] = [
     photo: '/media/band/razvan-m.jpg', clip: '/media/viktoria/bass.mp4', highlight: 147, clipLabel: 'bas',
   },
   {
-    id: 'razvan-r', name: 'Răzvan Rusu', role: 'Chitară, voce',
-    line: 'Chitarist, vocalist și trompetist. Între concerte, profesor la medicină.',
-    photo: '/media/band/razvan-r.jpg', clip: '/media/viktoria/acoustic.mp4', highlight: 5, clipLabel: 'chitare',
+    id: 'andrei', name: 'Andrei Hâncu', role: 'Tobe',
+    line: 'Muzician de profesie, cu studio propriu. Cel mai tehnic dintre noi.',
+    photo: '/media/band/andrei.jpg', clip: '/media/viktoria/drums.mp4', highlight: 20, clipLabel: 'tobe',
   },
   {
     id: 'vlad', name: 'Vlad Alui Gheorghe', role: 'Voce, chitară',

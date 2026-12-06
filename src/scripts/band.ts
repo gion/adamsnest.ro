@@ -150,14 +150,14 @@ function buildSynth(Tone: ToneNS): Band {
 }
 
 // Real song: Demucs stems of "Viktoria" (live at TVR Iași). Two guitars can't
-// be separated from each other, so: vocals -> Răzvan R. (lead singer),
-// guitar stem -> Vlad, piano + "other" -> gion.
+// be separated from each other, so: guitar stem -> Răzvan R., vocals -> Vlad
+// (lead vocal in Viktoria), piano + "other" -> gion.
 const STEM_BASE = '/audio/viktoria/';
 const STEMS: Record<MemberId, string[]> = {
   andrei: ['drums'],
   'razvan-m': ['bass'],
-  'razvan-r': ['vocals'],
-  vlad: ['guitar'],
+  'razvan-r': ['guitar'],
+  vlad: ['vocals'],
   gion: ['piano', 'other'],
 };
 const VIKTORIA_BPM = 72; // rough estimate, only used for idle visuals

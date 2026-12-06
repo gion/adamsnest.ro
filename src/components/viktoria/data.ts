@@ -25,14 +25,14 @@ export const CHAPTERS: Chapter[] = [
     photo: '/media/band/razvan-m.jpg', clip: '/media/viktoria/bass.mp4', clipLabel: 'bas',
   },
   {
-    id: 'vlad', name: 'Vlad Alui Gheorghe', role: 'Chitară, voce',
-    line: 'Chitara acustică și armoniile vocale.',
-    photo: '/media/band/vlad.jpg', clip: '/media/viktoria/acoustic.mp4', clipLabel: 'chitară',
+    id: 'razvan-r', name: 'Răzvan Rusu', role: 'Chitară, voce',
+    line: 'Profesor la medicină. Chitara acustică a trupei. Cântă și la trompetă.',
+    photo: '/media/band/razvan-r.jpg', clip: '/media/viktoria/acoustic.mp4', clipLabel: 'chitară',
   },
   {
-    id: 'razvan-r', name: 'Răzvan Rusu', role: 'Voce, chitară',
-    line: 'Profesor la medicină. Pe scenă, vocea trupei. Cântă și la trompetă.',
-    photo: '/media/band/razvan-r.jpg', clip: '/media/viktoria/vocals.mp4', clipLabel: 'voce',
+    id: 'vlad', name: 'Vlad Alui Gheorghe', role: 'Voce, chitară',
+    line: 'Vocea din „Viktoria” și chitara electrică.',
+    photo: '/media/band/vlad.jpg', clip: '/media/viktoria/vocals.mp4', clipLabel: 'voce',
   },
   {
     id: 'gion', name: 'Bogdan „gion”', role: 'Clape',

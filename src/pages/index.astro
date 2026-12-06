@@ -95,6 +95,11 @@ import '../components/viktoria/viktoria.css';
           <p class="vk-ch__line">Primii 5 care termină jocul și postează clipul cu @adams.nest vin gratis, cu un prieten, pe 13 decembrie.</p>
           <div class="vk-links"><a class="vk-btn" href={u("/concurs-bilete-13-decembrie-acaju-iasi/")}><span class="dot"></span>Intră în joc</a><a class="vk-btn" href={u("/concurs-bilete-13-decembrie-acaju-iasi/cum-participi/")}>Cum participi</a></div>
         </section>
+        <section>
+          <h3>Magazin</h3>
+          <p class="vk-ch__line">Tricouri și sigla trupei printată 3D. Comanzi pe Instagram, ridici la concert.</p>
+          <div><a class="vk-btn" href={u("/magazin/")}><span class="dot"></span>Vezi magazinul</a></div>
+        </section>
         <div class="vk-links">
           <a class="vk-btn" href={band.links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
           <a class="vk-btn" href={band.links.bandcamp} target="_blank" rel="noopener">Bandcamp ↗</a>
@@ -105,7 +110,7 @@ import '../components/viktoria/viktoria.css';
 
       <footer class="vk-foot">
         <span class="vk-mono">© {new Date().getFullYear()} Adam's Nest · Iași</span>
-        <a class="vk-mono" href={u("/v/")}>prototipuri</a>
+        <span><a class="vk-mono" href={u("/magazin/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
       </footer>
     </section>
 

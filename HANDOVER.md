@@ -81,6 +81,8 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - Cod: `src/pages/index.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
   - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
 - `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).
+- **`/magazin`**: tricou + sigla 3D, date în `src/data/merch.ts`. **Placeholder:** prețuri, mărimi, culori și poze lipsesc (marcate „schiță”). Nu există plăți: butonul copiază textul comenzii și deschide DM-ul cu @adams.nest (`ig.me/m/adams.nest`); ridicare la concert. Are și link de bilete.
+- Player-ul fix e **sus**, pentru că bara flotantă de URL din iOS Safari acoperă partea de jos.
 - `/v/schelet` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
 - **Joc (`/concurs-bilete-13-decembrie-acaju-iasi`; `/v/joc` și `/castiga-bilete` redirecționează aici):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
   - Joci cu o bandă de film cu 5 cadre care se developează în pozele membrilor. Obstacolele sunt coloane negre și VU-metre.

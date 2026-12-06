@@ -2,6 +2,7 @@
 // member. Placeholder until we have real stems (Demucs on a real song); every
 // prototype talks to this API, so swapping synths for stems later is local.
 import { enableSound, onSound } from './audio';
+import { u } from './url';
 
 type ToneNS = typeof import('tone');
 type Channel = import('tone').Channel;
@@ -155,7 +156,7 @@ function buildSynth(Tone: ToneNS): Band {
 // Real song: Demucs stems of "Viktoria" (live at TVR Iași). Two guitars can't
 // be separated from each other, so: guitar stem -> Răzvan R., vocals -> Vlad
 // (lead vocal in Viktoria), piano + "other" -> gion.
-const STEM_BASE = '/audio/viktoria/';
+const STEM_BASE = u('/audio/viktoria/');
 const STEMS: Record<MemberId, string[]> = {
   andrei: ['drums'],
   'razvan-m': ['bass'],
@@ -167,11 +168,17 @@ const STEMS: Record<MemberId, string[]> = {
 const STEM_GAIN_DB: Record<string, number> = { piano: 9, other: 6 };
 const VIKTORIA_BPM = 72; // rough estimate, only used for idle visuals
 
-async function buildStems(Tone: ToneNS): Promise<Band | null> {
-  const ok = await fetch(`${STEM_BASE}drums.mp3`, { method: 'HEAD' })
+const isAudio = (url: string) =>
+  fetch(url, { method: 'HEAD' })
     .then((r) => r.ok && (r.headers.get('content-type') ?? '').includes('audio'))
     .catch(() => false);
-  if (!ok) return null;
+
+async function buildStems(Tone: ToneNS): Promise<Band | null> {
+  // Prefer separated stems; otherwise fall back to the full live mix, shared by
+  // every channel (no per-instrument spotlight, but the real song plays).
+  const MIX_URL = u('/audio/viktoria.mp3');
+  const hasStems = await isAudio(`${STEM_BASE}drums.mp3`);
+  if (!hasStems && !(await isAudio(MIX_URL))) return null;
 
   const channels = {} as Record<MemberId, Channel>;
   const meters = {} as Record<MemberId, Meter>;
@@ -181,11 +188,18 @@ async function buildStems(Tone: ToneNS): Promise<Band | null> {
     channels[id] = new Tone.Channel({ volume: -60 }).connect(limiter);
     meters[id] = new Tone.Meter({ normalRange: true, smoothing: 0.6 });
     channels[id].connect(meters[id]);
+    if (!hasStems) continue;
     for (const stem of STEMS[id]) {
       const p = new Tone.Player({ url: `${STEM_BASE}${stem}.mp3`, volume: STEM_GAIN_DB[stem] ?? 0 }).connect(channels[id]);
       p.sync().start(0);
       players.push(p);
     }
+  }
+  if (!hasStems) {
+    const mix = new Tone.Player({ url: MIX_URL, volume: Tone.gainToDb(1 / MEMBER_IDS.length) });
+    MEMBER_IDS.forEach((id) => mix.connect(channels[id]));
+    mix.sync().start(0);
+    players.push(mix);
   }
   await Tone.loaded();
   const duration = Math.max(...players.map((p) => p.buffer.duration));

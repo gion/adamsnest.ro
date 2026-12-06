@@ -1,3 +1,4 @@
+import { u } from '../../../scripts/url';
 // The live recording of "Viktoria" (TVR Iași) as one stereo mix. With no stems
 // yet, "the band building up" is a low-pass filter that opens and a gain that
 // rises with every cleared stack. When stems exist, swap `setEnergy` to fade
@@ -24,7 +25,7 @@ export interface Music {
   resume(): void;
 }
 
-const SRC = '/audio/viktoria.mp3';
+const SRC = u('/audio/viktoria.mp3');
 const FMIN = 320;
 const FMAX = 20000;
 

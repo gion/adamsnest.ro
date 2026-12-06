@@ -1,4 +1,5 @@
 ---
+import { u } from '../scripts/url';
 // Link-in-bio page for Instagram/TikTok, instead of Linktree.
 import Base from '../layouts/Base.astro';
 import band from '../data/band.json';
@@ -9,7 +10,7 @@ const labels: Record<string, string> = {
 <Base title={`${band.name} · link-uri`}>
   <main class="links">
     <h1>{band.name}</h1>
-    <a class="btn" href="/">Site-ul interactiv</a>
+    <a class="btn" href={u("/")}>Site-ul interactiv</a>
     {Object.entries(band.links).map(([k, href]) => (
       <a class="btn" href={href} rel="me noopener" target="_blank">{labels[k] ?? k}</a>
     ))}

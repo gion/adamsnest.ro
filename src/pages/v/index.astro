@@ -1,12 +1,13 @@
 ---
+import { u } from '../../scripts/url';
 import Base from '../../layouts/Base.astro';
 const protos = [
-  { href: '/', title: '★ Viktoria (live), acum pagina principală', desc: 'Varianta matură: pozele voastre, clipuri din TVR Iași și piesa reală separată pe instrumente.' },
-  { href: '/v/poza/', title: 'Poza care prinde viață', desc: 'Zoom pe fiecare membru din poza de grup, piesa se construiește, la final un mixer.' },
-  { href: '/v/drum/', title: 'Plecări: drumul', desc: 'Drum noaptea prin Iași. Scroll-ul e banda: te oprești, se oprește și piesa.' },
-  { href: '/v/album/', title: 'Albumul foto', desc: 'Flipbook de polaroide. Întoarce poza unui membru și cântă la instrumentul lui.' },
-  { href: '/v/joc/', title: 'Viktoria, în zbor (joc)', desc: 'Joc tap-to-fly în stilul Viktoria: ții rola de film în aer printre coloane. Fiecare coloană trecută aduce un membru și dă piesa mai tare.' },
-  { href: '/v/camera/', title: 'Camera de repetiții', desc: 'Camera trece pe la fiecare instrument; atingi unul ca să-l asculți solo.' },
+  { href: u('/'), title: '★ Viktoria (live), acum pagina principală', desc: 'Varianta matură: pozele voastre, clipuri din TVR Iași și piesa reală separată pe instrumente.' },
+  { href: u('/v/poza/'), title: 'Poza care prinde viață', desc: 'Zoom pe fiecare membru din poza de grup, piesa se construiește, la final un mixer.' },
+  { href: u('/v/drum/'), title: 'Plecări: drumul', desc: 'Drum noaptea prin Iași. Scroll-ul e banda: te oprești, se oprește și piesa.' },
+  { href: u('/v/album/'), title: 'Albumul foto', desc: 'Flipbook de polaroide. Întoarce poza unui membru și cântă la instrumentul lui.' },
+  { href: u('/castiga-bilete/'), title: 'Viktoria, în zbor (joc)', desc: 'Joc tap-to-fly în stilul Viktoria: ții rola de film în aer printre coloane. Fiecare coloană trecută aduce un membru și dă piesa mai tare.' },
+  { href: u('/v/camera/'), title: 'Camera de repetiții', desc: 'Camera trece pe la fiecare instrument; atingi unul ca să-l asculți solo.' },
 ];
 ---
 <Base title="Prototipuri · Adam's Nest">
@@ -19,7 +20,7 @@ const protos = [
         <li><a href={p.href}><strong>{p.title}</strong><span>{p.desc}</span></a></li>
       ))}
     </ol>
-    <a href="/v/schelet/">← varianta inițială (schelet)</a>
+    <a href={u("/v/schelet/")}>← varianta inițială (schelet)</a>
   </main>
 </Base>
 

@@ -1,3 +1,4 @@
+import { u } from '../../../scripts/url';
 // "Viktoria, în zbor": tap to keep a strip of film in the air between columns.
 // Each column cleared develops one more member's frame on the strip and opens
 // up the live recording. Art direction follows /v/viktoria: black and white,
@@ -86,7 +87,7 @@ export function initGame(): void {
   resize();
 
   const img = (src: string) => Object.assign(new Image(), { src, decoding: 'async' as const });
-  const street = img('/img/joc/strada.webp');
+  const street = img(u('/img/joc/strada.webp'));
   const faces = MEMBERS.map((m) => img(face(m.id)));
 
   let state: State = 'intro';

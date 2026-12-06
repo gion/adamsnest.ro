@@ -77,12 +77,12 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 
 Pe branch-ul `prototypes`, lista e la `/v/`:
 
-- **`/` (fost `/v/viktoria`) ★ direcția aleasă, acum pagina principală.** `/v/viktoria` redirecționează spre `/`. Scheletul inițial e la `/v/schelet`. Link-ul de bilete (iabilet, Day Concert 13 dec) e în hero și la Concerte; jocul e legat din final, la `/v/joc`. Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
+- **`/` (fost `/v/viktoria`) ★ direcția aleasă, acum pagina principală.** `/v/viktoria` redirecționează spre `/`. Scheletul inițial e la `/v/schelet`. Link-ul de bilete (iabilet, Day Concert 13 dec) e în hero și la Concerte; jocul e legat din final, la `/castiga-bilete` (`/v/joc` redirecționează acolo). Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
   - Cod: `src/pages/index.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
   - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
 - `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).
 - `/v/schelet` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
-- **Joc (`/v/joc`, pe branch-ul `claude/project-thread-sj0vfp`):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
+- **Joc (`/castiga-bilete`, fost `/v/joc`):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
   - Joci cu o bandă de film cu 5 cadre care se developează în pozele membrilor. Obstacolele sunt coloane negre și VU-metre.
   - Muzica e mixul complet din `public/audio/viktoria.mp3`; pe măsură ce treci de coloane, un filtru trece-jos se deschide și piesa se aude tot mai clar.
   - Textele despre membri vin din `src/components/viktoria/data.ts`.
@@ -93,7 +93,18 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - **Clip:** `recorder.ts` înregistrează un video vertical 720×1280 cu piesa (canvas `captureStream` + `MediaRecorder` + stream audio din `music.ts`). Pe imagine sunt arse scorul, cardurile membrilor, adamsnest.ro și data. Segmentele se rotesc la 45 s, deci clipul conține toată runda dacă e mai scurtă de 45 s, altfel ultimele 45–90 s. Ordinea formatelor: MP4 H.264 (Chrome, Safari), apoi WebM (Firefox). La final apar butoanele „Distribuie” (Web Share cu fișier, pe telefon) și „Descarcă”.
   - **Limite anti-trișat:** totul rulează în browser, deci cine modifică JS-ul poate falsifica scorul. Dovada reală e clipul: jocul arată continuu de la 00 (dacă runda e sub 45 s), cu data arsă în imagine. Câștigătorii se verifică manual. Un server cu validarea rundei ar fi pasul următor, dacă premiul o cere.
 
-## 8. Cum rulezi
+## 8. Publicare (GitHub Pages)
+
+- Workflow-ul `.github/workflows/deploy.yml` construiește și publică la fiecare push pe `main`.
+- Până se conectează domeniul, site-ul e la https://gion.github.io/adamsnest.ro/ (`BASE_PATH=/adamsnest.ro`). Toate căile interne trec prin `u()` din `src/scripts/url.ts`, ca să respecte acest prefix.
+- Pentru adamsnest.ro:
+  1. Adaugă `public/CNAME` cu `adamsnest.ro`.
+  2. Scoate `BASE_PATH` și pune `SITE_URL: https://adamsnest.ro` în workflow.
+  3. Configurează DNS-ul la registrar (A/AAAA către GitHub Pages sau CNAME pentru `www`).
+- Stem-urile nu sunt în repo, așa că pe Pages pagina Viktoria cântă mixul complet (`public/audio/viktoria.mp3`) pe toate canalele. Butoanele „Doar …” nu izolează instrumentele până nu se publică stem-urile; asta cere acordul lui gion.
+- Repo-ul e **public**, deci și pozele, clipurile TVR și mp3-ul sunt publice.
+
+## 9. Cum rulezi
 
 ```sh
 npm install
@@ -112,7 +123,7 @@ Pe telefon se deschid prin IP-ul de LAN, de ex. `192.168.68.60:4322/v/viktoria/`
 
 Verificare: `npx astro check` și `npx astro build`.
 
-## 9. Ce urmează
+## 10. Ce urmează
 
 1. Lustruirea home page-ului (Viktoria) după feedback.
 2. Jocul (`/v/joc`) ca pagină secundară, cu concurs: primii 3 care ating X puncte primesc invitație la concert, ca dovadă au un video cu ultimele secunde de joc, pe care îl postează pe Instagram sau TikTok. Se lucrează pe branch-ul jocului.
@@ -122,7 +133,7 @@ Verificare: `npx astro check` și `npx astro build`.
 5. Decizia de hosting, cumpărarea domeniului și conectarea DNS-ului. Toate cer acordul lui gion.
 6. Embed-uri pentru Spotify, YouTube (`lite-youtube-embed`), Instagram și TikTok; secțiune de concerte cu date reale.
 
-## 10. Reguli pentru agenți
+## 11. Reguli pentru agenți
 
 - Nu cumpăra nimic, nu publica nimic și nu face merge în `main` fără acordul explicit al lui gion.
 - Nu urca stem-uri sau audio derivat în repo fără să întrebi (sunt în `.gitignore` intenționat).

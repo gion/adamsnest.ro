@@ -1,3 +1,4 @@
+import { u } from '../../../scripts/url';
 // What the player unlocks as they clear columns: members join the film strip
 // first (names and lines shared with the Viktoria page), then band links.
 import { CHAPTERS, type Chapter } from '../../viktoria/data';
@@ -21,4 +22,4 @@ export const REWARDS: Reward[] = [
   { at: 40, kind: 'fact', title: 'Ai ajuns în cuib', line: 'Rola e plină.' },
 ];
 
-export const face = (id: string) => `/img/joc/${id}.webp`;
+export const face = (id: string) => u(`/img/joc/${id}.webp`);

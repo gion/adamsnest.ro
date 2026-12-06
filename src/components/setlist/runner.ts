@@ -2,13 +2,14 @@
 // the stage. What you collect depends on who runs (drumsticks, picks, mics,
 // keys); every PICKS_PER items another band member joins and their "Viktoria"
 // stem comes in. Trip on a cable, walk into a flight case, hit a lighting truss
-// or miss a turn and the last one to join drops out. The end screen plays the
-// Q-Fest "Manifest" footage with the members who made it to the stage. Same art direction as the
+// or miss a turn and the last one to join drops out. The stage at the end of the
+// corridor is the TVR Iași "Viktoria" footage, playing from the first metre it
+// is in sight; the end screen keeps the song with whoever made it. Same art direction as the
 // home page: B&W, real band photos on the walls, serif + mono type, one red.
 import { CHAPTERS, type Chapter } from '../viktoria/data';
 import type { MemberId } from '../../scripts/band';
 import { u } from '../../scripts/url';
-import { createStems, VIKTORIA, MANIFEST } from './stems';
+import { createStems, VIKTORIA } from './stems';
 import { createFx } from './fx';
 
 type Kind = 'pick' | 'red' | 'cable' | 'case' | 'truss';
@@ -29,6 +30,7 @@ export const PICKS_PER = 8;
 const RED_VALUE = 3;
 const TURN_WINDOW = 11; // metres before a turn when a swipe counts as turning
 const DUCK_TIME = 0.75;
+const STAGE_SIGHT = 160; // metres from which the stage door is visible
 const JUMP_V = 4.4;
 const GRAV = 13;
 const BEST_KEY = 'an-setlist-best';
@@ -69,13 +71,12 @@ export function initRunner() {
   const ctx = canvas.getContext('2d')!;
   const autopilot = new URLSearchParams(location.search).has('autopilot');
   const stems = createStems(VIKTORIA);
-  const live = createStems(MANIFEST, { eager: false });
   const fx = createFx();
 
   const byId = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<MemberId, Chapter>;
   const photos = Object.fromEntries(CHAPTERS.map((c) => [c.id, loadImg(c.photo)])) as Record<MemberId, HTMLImageElement>;
   const posterImgs = [...Object.values(photos), loadImg(u('/media/band/street.jpg')), loadImg(u('/media/band/wall.jpg'))];
-  const stageImg = posterImgs[posterImgs.length - 1];
+  const stageImg = loadImg(u('/media/viktoria/wide.jpg'));
   const overVideo = $<HTMLVideoElement>('[data-over-video]', root);
   const stageVideo = overVideo;
 
@@ -262,7 +263,6 @@ export function initRunner() {
 
   muteBtn.addEventListener('click', () => {
     stems.setMuted(!stems.muted);
-    live.setMuted(stems.muted);
     fx.muted = stems.muted;
     muteBtn.setAttribute('aria-pressed', String(stems.muted));
     muteBtn.textContent = stems.muted ? 'Sunet off' : 'Sunet on';
@@ -271,7 +271,6 @@ export function initRunner() {
   // ---------- flow ----------
   startBtn.addEventListener('click', async () => {
     stems.unlock();
-    live.unlock();
     startBtn.disabled = true;
     const tick = setInterval(() => {
       startLabel.textContent = `Se acordează trupa… ${Math.round(stems.progress() * 100)}%`;
@@ -283,20 +282,21 @@ export function initRunner() {
   });
   root.querySelector('[data-again]')!.addEventListener('click', () => {
     stems.unlock();
-    live.stop();
-    overVideo.pause();
     begin();
   });
   root.querySelector('[data-full]')!.addEventListener('click', (e) => {
     const b = e.currentTarget as HTMLButtonElement;
     const on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', String(on));
-    for (const id of order) live.set(id, on || band.includes(id), 0.6);
+    for (const id of order) stems.set(id, on || band.includes(id), 0.6);
   });
 
   function begin() {
     reset();
     stems.start();
+    // The stage footage runs (muted) the whole time, so it is already live when it comes into view.
+    stageVideo.currentTime = 0;
+    void stageVideo.play().catch(() => {});
     intro.hidden = true;
     over.hidden = true;
     huds.forEach((h) => (h.hidden = false));
@@ -381,16 +381,8 @@ export function initRunner() {
     state = 'over';
     cardEl.hidden = true;
     hintEl.hidden = true;
-    stems.stop();
-    // The reward: Manifest live at Q-Fest, with whoever made it to the stage.
-    overVideo.currentTime = 0;
+    // The song keeps going with whoever made it; the footage keeps looping.
     void overVideo.play().catch(() => {});
-    void live.ready.then(() => {
-      if (state !== 'over') return;
-      live.start();
-      for (const id of order) live.set(id, band.includes(id), 0.05);
-      overVideo.currentTime = live.time();
-    });
     const prev = best();
     if (score > prev) localStorage.setItem(BEST_KEY, String(score));
     const full = band.length === order.length;
@@ -487,8 +479,6 @@ export function initRunner() {
     }
     if (pos >= TRACK - PZ - 1) {
       state = 'arrive'; cardEl.hidden = true; hintEl.hidden = true;
-      stageVideo.currentTime = 0;
-      void stageVideo.play().catch(() => {});
     }
     renderHud();
   }
@@ -611,7 +601,7 @@ export function initRunner() {
   function drawStage(z: number, lvl: number) {
     // end wall with an open stage door, the band photo blown out by the lights
     quad([[-HALF_W, 0, z], [HALF_W, 0, z], [HALF_W, WALL_H, z], [-HALF_W, WALL_H, z]], '#141413');
-    const x0 = px(-1.6, z), x1 = px(1.6, z), y0 = py(2.5, z), y1 = py(0, z);
+    const x0 = px(-2.15, z), x1 = px(2.15, z), y0 = py(2.6, z), y1 = py(0, z);
     const vid = stageVideo.readyState >= 2;
     const src: CanvasImageSource = vid ? stageVideo : stageImg;
     const iw = vid ? stageVideo.videoWidth : stageImg.naturalWidth, ih = vid ? stageVideo.videoHeight : stageImg.naturalHeight;
@@ -622,6 +612,17 @@ export function initRunner() {
     }
     ctx.fillStyle = `rgba(236,235,230,${vid ? 0.08 + lvl * 0.1 : 0.35 + lvl * 0.3})`;
     ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    // stage light spilling into the corridor, visible from far away
+    const gcx = (x0 + x1) / 2, gcy = (y0 + y1) / 2;
+    const gr = Math.max(60, (5 * f) / z);
+    const glow = ctx.createRadialGradient(gcx, gcy, 0, gcx, gcy, gr);
+    glow.addColorStop(0, `rgba(236,235,230,${0.28 + lvl * 0.2})`);
+    glow.addColorStop(1, 'rgba(236,235,230,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(gcx - gr, gcy - gr, gr * 2, gr * 2);
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = Math.max(1, (0.04 * f) / z);
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
     const s = (0.16 * f) / z;
     ctx.font = `${s}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'center';
@@ -804,7 +805,9 @@ export function initRunner() {
     const rem = TRACK - pos;
     const tn = activeTurn();
     const turn = tn && tn.s - pos + HALF_W < Z_FAR ? { z: tn.s - pos, dir: tn.dir } : null;
-    const far = Math.min(Z_FAR, Math.max(Z_NEAR + 0.3, rem), turn ? turn.z + HALF_W : Infinity);
+    // After the last turn the corridor runs straight to the stage: see it from far away.
+    const reach = !tn && rem < STAGE_SIGHT ? STAGE_SIGHT : Z_FAR;
+    const far = Math.min(reach, Math.max(Z_NEAR + 0.3, rem), turn ? turn.z + HALF_W : Infinity);
     drawCorridor(far, lvl, turn);
     // light at the end of the corridor
     const vx = px(0, Z_FAR);
@@ -813,7 +816,7 @@ export function initRunner() {
     g.addColorStop(1, 'rgba(236,235,230,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
-    if (rem < Z_FAR) drawStage(Math.max(Z_NEAR + 0.3, rem), lvl);
+    if (rem < reach) drawStage(Math.max(Z_NEAR + 0.3, rem), lvl);
 
     for (const p of posters) if (p.s - pos < far) drawPoster(p);
     const vis = objs

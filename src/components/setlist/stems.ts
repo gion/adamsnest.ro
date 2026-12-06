@@ -12,12 +12,6 @@ export const VIKTORIA: Song = {
   // Keys come out of Demucs ~9 dB quieter than the rest (same as band.ts).
   gainDb: { piano: 9, other: 6 },
 };
-// Q-Fest live loops, 40 s, in sync with /media/manifest/stage.mp4.
-export const MANIFEST: Song = {
-  base: u('/audio/manifest/'),
-  stems: { 'razvan-r': ['razvan-r'], 'razvan-m': ['razvan-m'], andrei: ['andrei'], vlad: ['vlad'], gion: ['gion'] },
-  gainDb: { vlad: 5 },
-};
 const OFF = 0.0001;
 
 // One AudioContext for every song on the page (iOS unlocks one per tap).

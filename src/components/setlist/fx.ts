@@ -43,7 +43,7 @@ export function createFx(): Fx {
     const [ctx] = audioCtx();
     if (!out) {
       out = ctx.createGain();
-      out.gain.value = 0.55;
+      out.gain.value = 0.16;
       out.connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
       const d = noise.getChannelData(0);
@@ -95,33 +95,33 @@ export function createFx(): Fx {
     jump() {
       buzz(12);
       if (api.muted) return;
-      whoosh(500, 2400, 0.22, 0.35);
+      whoosh(500, 2000, 0.2, 0.25);
     },
     duck() {
       buzz(12);
       if (api.muted) return;
-      whoosh(1800, 300, 0.24, 0.3);
+      whoosh(1600, 350, 0.22, 0.22);
     },
     hit() {
       buzz([40, 30, 60]);
       if (api.muted) return;
-      tone(140, 0.35, 0.9, 'sine', 45);
-      whoosh(900, 200, 0.18, 0.5);
+      tone(130, 0.3, 0.6, 'sine', 50);
+      whoosh(800, 200, 0.16, 0.25);
     },
     collect(step) {
       if (api.muted) return;
       const semi = LADDER[step % LADDER.length];
-      tone(880 * Math.pow(2, semi / 12), 0.12, 0.16, 'triangle');
+      tone(880 * Math.pow(2, semi / 12), 0.09, 0.1, 'sine');
     },
     join() {
       buzz([15, 40, 15]);
       if (api.muted) return;
-      [0, 7, 12].forEach((s, i) => tone(440 * Math.pow(2, s / 12), 0.5, 0.12, 'triangle', undefined, i * 0.06));
+      [0, 7, 12].forEach((s, i) => tone(440 * Math.pow(2, s / 12), 0.45, 0.08, 'sine', undefined, i * 0.06));
     },
     turn() {
       buzz(10);
       if (api.muted) return;
-      whoosh(300, 1200, 0.3, 0.3);
+      whoosh(300, 1100, 0.28, 0.18);
     },
   };
   return api;

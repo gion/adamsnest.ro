@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Keys from '../../components/Keys.astro';
+import Member from '../../components/Member.astro';
+import Listen from '../../components/Listen.astro';
+import Footer from '../../components/Footer.astro';
+import SoundToggle from '../../components/SoundToggle.astro';
+import band from '../../data/band.json';
+
+const others = band.members.filter((m) => m.instrument !== 'keys');
+---
+<Base>
+  <SoundToggle />
+  <main>
+    <Hero />
+    {others.map((m) => <Member name={m.name} role={m.role} instrument={m.instrument} />)}
+    <Keys />
+    <Listen />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  // Initialise Lenis + ScrollTrigger once for the page.
+  import '../../scripts/scroll';
+</script>

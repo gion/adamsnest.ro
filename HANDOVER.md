@@ -77,11 +77,11 @@ Niciun PR deschis. Nimic nu e merge-uit în `main`.
 
 Pe branch-ul `prototypes`, lista e la `/v/`:
 
-- **`/v/viktoria` ★ direcția aleasă.** Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
-  - Cod: `src/pages/v/viktoria.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
+- **`/` (fost `/v/viktoria`) ★ direcția aleasă, acum pagina principală.** `/v/viktoria` redirecționează spre `/`. Scheletul inițial e la `/v/schelet`. Link-ul de bilete (iabilet, Day Concert 13 dec) e în hero și la Concerte; jocul e legat din final, la `/v/joc`. Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
+  - Cod: `src/pages/index.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
   - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
 - `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).
-- `/` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
+- `/v/schelet` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
 - **Joc (`/v/joc`, pe branch-ul `claude/project-thread-sj0vfp`):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
   - Joci cu o bandă de film cu 5 cadre care se developează în pozele membrilor. Obstacolele sunt coloane negre și VU-metre.
   - Muzica e mixul complet din `public/audio/viktoria.mp3`; pe măsură ce treci de coloane, un filtru trece-jos se deschide și piesa se aude tot mai clar.
@@ -111,7 +111,8 @@ Verificare: `npx astro check` și `npx astro build`.
 
 ## 9. Ce urmează
 
-1. Lustruirea `/v/viktoria` după feedback, apoi transformarea ei în home page (`/`).
+1. Lustruirea home page-ului (Viktoria) după feedback.
+2. Jocul (`/v/joc`) ca pagină secundară, cu concurs: primii 3 care ating X puncte primesc invitație la concert, ca dovadă au un video cu ultimele secunde de joc, pe care îl postează pe Instagram sau TikTok. Se lucrează pe branch-ul jocului.
 2. **V5, „personalități”:** gion vrea să fie intervievat pe parcurs despre fiecare membru. Lipsesc detalii despre Vlad, plus confirmări pentru ceilalți. Folosește doar ce confirmă el.
 3. Acordul TVR Iași, sau înlocuirea clipurilor cu material propriu.
 4. Stem-uri curate de la înregistrare (prin Răzvan M.).

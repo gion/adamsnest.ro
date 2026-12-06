@@ -8,7 +8,7 @@ import { u } from '../../scripts/url';
 import { MAP, W, H, ZONES, zoneOf, cell, openForPlayer, openForTech, PLAYER_START, DESK, DESK_EXIT } from './maze';
 import { createCuliseAudio } from './audio';
 
-const T = 8; // art pixels per tile
+const T = 12; // art pixels per tile
 const BW = W * T;
 const BH = H * T;
 
@@ -52,46 +52,72 @@ function fromRows(rows: string[]): HTMLCanvasElement {
   return c;
 }
 
-// Generic sound techs: headphones, shirt. Original sprites, no faces of real people.
-const TECH_ROWS = [
-  [
-    '....llll....',
-    '...l....l...',
-    '..l.mmmm.l..',
-    '.wwmmmmmmww.',
-    '.wwmkmmkmww.',
-    '.wwmmmmmmww.',
-    '..mmmkkmmm..',
-    '...mmmmmm...',
-    '....mmmm....',
-    '..llllllll..',
-    '.llllllllll.',
-    '.llllllllll.',
-  ],
-  [
-    '....llll....',
-    '...l....l...',
-    '..lkkkkkkl..',
-    '.wwkllllkww.',
-    '.wwlklklkww.',
-    '.wwllllllww.',
-    '..llllllll..',
-    '...llkkll...',
-    '....llll....',
-    '..mmmwwmmm..',
-    '.mmmmwwmmmm.',
-    '.mmmmwwmmmm.',
-  ],
-];
+// Sound techs: 16×16, headphones on, no real faces (Gabi gets his own photo).
+const pad = (rows: string[]) => rows.map((r) => r.padEnd(16, '.').slice(0, 16));
+const TECH_ROWS: Record<0 | 1 | 2, string[]> = {
+  // Gabi, until we have his photo: red headphones, white tee.
+  0: pad([
+    '.....rrrrrr.....',
+    '....r......r....',
+    '...r.mmmmmm.r...',
+    '..r.mmmmmmmm.r..',
+    '.rr.llllllll.rr.',
+    'rrr.lkkllkkl.rrr',
+    'rrr.llllllll.rrr',
+    '.rr.llmmmmll.rr.',
+    '....lmmkkmml....',
+    '.....mmmmmm.....',
+    '......llll......',
+    '...wwwwwwwwww...',
+    '..wwwwwwwwwwww..',
+    '.wwwwwwwwwwwwww.',
+    '.wwwwwwwwwwwwww.',
+    '.wwwwwwwwwwwwww.',
+  ]),
+  // Monitor engineer: white headphones, dark tee.
+  1: pad([
+    '.....wwwwww.....',
+    '....w......w....',
+    '...w.kkkkkk.w...',
+    '..w.kkkkkkkk.w..',
+    '.ww.llllllll.ww.',
+    'www.lkkllkkl.www',
+    'www.llllllll.www',
+    '.ww.llllllll.ww.',
+    '....lllkklll....',
+    '.....llllll.....',
+    '......llll......',
+    '...mmmmmmmmmm...',
+    '..mmmmmmmmmmmm..',
+    '.mmmmmmmmmmmmmm.',
+    '.mmmmmmmmmmmmmm.',
+    '.mmmmmmmmmmmmmm.',
+  ]),
+  // Cable guy: cap, a red cable coil on the shoulder.
+  2: pad([
+    '................',
+    '....kkkkkkkk....',
+    '...kkkkkkkkkkk..',
+    '...llllllllll...',
+    '..wllllllllllw..',
+    '.wwlkklllkklww..',
+    '.wwllllllllllww.',
+    '..wllllllllllw..',
+    '...llllkkllll...',
+    '....llllllll....',
+    '.....llllll.....',
+    '...llllllllll...',
+    '..lllrrrrrrlll..',
+    '.lllr......rlll.',
+    '.lllr......rlll.',
+    '.llllrrrrrrllll.',
+  ]),
+};
 
-function techSprite(kind: 0 | 1 | 2): HTMLCanvasElement {
-  if (kind === 1) return fromRows(TECH_ROWS[0]);
-  return fromRows(TECH_ROWS[1]);
-}
+const techSprite = (kind: 0 | 1 | 2) => fromRows(TECH_ROWS[kind]);
 
-/** Pixelates a face out of a real photo into 12×12 with four grays. */
-function faceSprite(img: HTMLImageElement, crop: [number, number, number, number], frame: string): HTMLCanvasElement {
-  const n = 12;
+/** Pixelates a face out of a real photo into n×n with four grays. */
+function faceSprite(img: HTMLImageElement, crop: [number, number, number, number], frame: string, n = 18): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = n;
   c.height = n;
@@ -102,15 +128,12 @@ function faceSprite(img: HTMLImageElement, crop: [number, number, number, number
   const d = g.getImageData(0, 0, n, n);
   const levels = [[11, 11, 10], [85, 84, 79], [169, 168, 162], [236, 235, 230]];
   const bayer = [[0, 2], [3, 1]];
+  const lum = (i: number) => 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2];
   let lo = 255, hi = 0;
-  for (let i = 0; i < d.data.length; i += 4) {
-    const v = 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2];
-    lo = Math.min(lo, v); hi = Math.max(hi, v);
-  }
+  for (let i = 0; i < d.data.length; i += 4) { lo = Math.min(lo, lum(i)); hi = Math.max(hi, lum(i)); }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const i = (y * n + x) * 4;
-    const v = 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2];
-    const k = Math.min(3, Math.max(0, Math.floor(((v - lo) / Math.max(1, hi - lo)) * 3 + (bayer[y % 2][x % 2] + 0.5) / 4)));
+    const k = Math.min(3, Math.max(0, Math.floor(((lum(i) - lo) / Math.max(1, hi - lo)) * 3 + (bayer[y % 2][x % 2] + 0.5) / 4)));
     d.data.set([...levels[k], 255], i);
   }
   g.putImageData(d, 0, 0);
@@ -119,16 +142,17 @@ function faceSprite(img: HTMLImageElement, crop: [number, number, number, number
   return c;
 }
 
-/** Headphone band drawn over a face sprite. */
+/** Headphone band and cups drawn over a face sprite. */
 function withHeadphones(face: HTMLCanvasElement, color: string): HTMLCanvasElement {
+  const n = face.width;
   const c = document.createElement('canvas');
-  c.width = 14; c.height = 14;
+  c.width = n + 4; c.height = n + 3;
   const g = c.getContext('2d')!;
-  g.drawImage(face, 1, 2);
+  g.drawImage(face, 2, 3);
   g.fillStyle = color;
-  g.fillRect(3, 0, 8, 1); g.fillRect(2, 1, 1, 1); g.fillRect(11, 1, 1, 1);
-  g.fillRect(0, 5, 2, 5); g.fillRect(12, 5, 2, 5);
-  g.fillRect(1, 2, 1, 3); g.fillRect(12, 2, 1, 3);
+  g.fillRect(4, 0, n - 4, 1); g.fillRect(3, 1, 1, 1); g.fillRect(n, 1, 1, 1);
+  g.fillRect(2, 2, 1, 4); g.fillRect(n + 1, 2, 1, 4);
+  g.fillRect(0, 6, 3, 7); g.fillRect(n + 1, 6, 3, 7);
   return c;
 }
 
@@ -141,6 +165,7 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+/** Hollow version of a sprite: techs on their way to soundcheck. */
 function outline(sprite: HTMLCanvasElement, color: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = sprite.width; c.height = sprite.height;
@@ -151,8 +176,27 @@ function outline(sprite: HTMLCanvasElement, color: string): HTMLCanvasElement {
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
     if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) g.fillRect(x, y, 1, 1);
   }
-  g.fillRect(4, 5, 1, 1); g.fillRect(c.width - 5, 5, 1, 1);
   return c;
+}
+
+// 3×5 pixel letters for the name tags above the sprites.
+const FONT: Record<string, string[]> = {
+  G: ['###', '#..', '#.#', '#.#', '###'],
+  A: ['.#.', '#.#', '###', '#.#', '#.#'],
+  B: ['##.', '#.#', '##.', '#.#', '##.'],
+  I: ['###', '.#.', '.#.', '.#.', '###'],
+  T: ['###', '.#.', '.#.', '.#.', '.#.'],
+  U: ['#.#', '#.#', '#.#', '#.#', '###'],
+};
+function tag(g: CanvasRenderingContext2D, text: string, cx: number, top: number, color: string) {
+  const w = text.length * 4 - 1;
+  const x0 = Math.round(cx - w / 2);
+  g.fillStyle = INK;
+  g.fillRect(x0 - 1, top - 1, w + 2, 7);
+  g.fillStyle = color;
+  [...text].forEach((ch, i) => FONT[ch]?.forEach((row, y) => [...row].forEach((b, x) => {
+    if (b === '#') g.fillRect(x0 + i * 4 + x, top + y, 1, 1);
+  })));
 }
 
 // ---------- game ----------
@@ -177,35 +221,32 @@ export function initCulise(): void {
   const audio = createCuliseAudio();
 
   // Sprites: Gion from his band photo, Gabi from his photo when we have one.
-  let playerSprite: HTMLCanvasElement = fromRows(['rrrrrrrrrrrr', ...Array(10).fill('r' + 'm'.repeat(10) + 'r'), 'rrrrrrrrrrrr']);
+  let playerSprite: HTMLCanvasElement = fromRows(Array(18).fill('r'.repeat(18)));
   const techs: Tech[] = [
     { name: 'Gabi', line: 'Gabi te-a prins lângă pupitru.', kind: 0, start: { ...DESK_EXIT }, releaseDelay: 0 },
     { name: 'omul de la monitoare', line: 'Te-a prins omul de la monitoare: „Pe cine vrei mai tare în căști?”', kind: 1, start: { x: 9, y: 10 }, releaseDelay: 3 },
     { name: 'omul cu cablurile', line: 'Te-a prins omul cu cablurile: „Ai călcat pe XLR.”', kind: 2, start: { x: 11, y: 10 }, releaseDelay: 7 },
   ].map((t) => ({ ...t, x: t.start.x, y: t.start.y, dir: null, p: 0, mode: 'wait' as Mode, releaseAt: 0, sprite: techSprite(t.kind as 0 | 1 | 2) })) as Tech[];
-  techs[0].sprite = withHeadphones(fromRows(['wwwwwwwwwwww', ...Array(10).fill('w' + 'l'.repeat(10) + 'w'), 'wwwwwwwwwwww']), RED);
   let scaredSprites = techs.map((t) => outline(t.sprite, LIGHT));
+
+  // The same sprites in the intro legend and the top bar.
+  function showSprites() {
+    const set = (name: string, c: HTMLCanvasElement) => root.querySelectorAll<HTMLImageElement>(`[data-sprite="${name}"]`).forEach((im) => { im.src = c.toDataURL(); });
+    set('gion', playerSprite);
+    techs.forEach((t, i) => set(`tech${i}`, t.sprite));
+  }
+  showSprites();
 
   void loadImg(u('/media/band/gion.jpg')).then((img) => {
     if (img) playerSprite = faceSprite(img, [0.542, 0.158, 0.219, 0.175], RED);
+    showSprites();
   });
   void loadImg(u('/media/culise/gabi.jpg')).then((img) => {
     // gabi.jpg is a square crop of his face.
-    techs[0].sprite = img ? withHeadphones(faceSprite(img, [0, 0, 1, 1], PAPER), RED) : fromRows([
-      '....rrrr....',
-      '...r....r...',
-      '..r.llll.r..',
-      '.rrllllllrr.',
-      '.rrlkllklrr.',
-      '.rrllllllrr.',
-      '..lmmmmmml..',
-      '...mmmmmm...',
-      '....mmmm....',
-      '..wwwwwwww..',
-      '.wwwwwwwwww.',
-      '.wwwwwwwwww.',
-    ]);
+    if (!img) return;
+    techs[0].sprite = withHeadphones(faceSprite(img, [0, 0, 1, 1], PAPER, 16), RED);
     scaredSprites = techs.map((t) => outline(t.sprite, LIGHT));
+    showSprites();
   });
 
   // ---------- state ----------
@@ -335,22 +376,21 @@ export function initCulise(): void {
     ctx.drawImage(wallLayer, 0, 0);
     // Picks: a tiny plectrum shape.
     for (const k of picks) {
-      const x = (k % W) * T + 3, y = Math.floor(k / W) * T + 3;
+      const x = (k % W) * T + 4, y = Math.floor(k / W) * T + 4;
       ctx.fillStyle = LIGHT;
-      ctx.fillRect(x - 1, y, 4, 2);
-      ctx.fillRect(x, y + 2, 2, 1);
+      ctx.fillRect(x, y, 4, 2);
+      ctx.fillRect(x + 1, y + 2, 2, 1);
     }
     // Setlist sheets.
     if (Math.floor(now * 3) % 2 === 0 || state !== 'play') {
       for (const k of sheets) {
         const x = (k % W) * T + 2, y = Math.floor(k / W) * T + 1;
         ctx.fillStyle = PAPER;
-        ctx.fillRect(x, y, 5, 6);
+        ctx.fillRect(x, y, 8, 10);
         ctx.fillStyle = MID;
-        ctx.fillRect(x + 1, y + 1, 3, 1);
-        ctx.fillRect(x + 1, y + 3, 3, 1);
+        for (let r = 2; r < 8; r += 2) ctx.fillRect(x + 1, y + r, 6, 1);
         ctx.fillStyle = RED;
-        ctx.fillRect(x + 1, y + 5, 2, 1);
+        ctx.fillRect(x + 1, y + 8, 3, 1);
       }
     }
     // Jack cable trailing behind Gion.
@@ -378,12 +418,16 @@ export function initCulise(): void {
         if (Math.floor(now * 10) % 2) return;
       }
       const bob = t.mode === 'wait' ? Math.round(Math.sin(now * 5 + i) * 1) : 0;
-      ctx.drawImage(sprite, Math.round(p.x * T + T / 2 - sprite.width / 2), Math.round(p.y * T + T / 2 - sprite.height / 2) + bob);
+      const sx = Math.round(p.x * T + T / 2 - sprite.width / 2), sy = Math.round(p.y * T + T / 2 - sprite.height / 2) + bob;
+      ctx.drawImage(sprite, sx, sy);
+      if (t.kind === 0 && (t.mode === 'chase' || t.mode === 'exit')) tag(ctx, 'GABI', sx + sprite.width / 2, sy - 7, RED);
     });
     // Gion.
     const p = pos(player);
     const blink = state === 'caught' && Math.floor(now * 8) % 2 === 0;
-    if (!blink) ctx.drawImage(playerSprite, Math.round(p.x * T + T / 2 - 6), Math.round(p.y * T + T / 2 - 6));
+    const px = Math.round(p.x * T + T / 2 - playerSprite.width / 2), py = Math.round(p.y * T + T / 2 - playerSprite.height / 2);
+    if (!blink) ctx.drawImage(playerSprite, px, py);
+    if (state === 'ready' || (state === 'play' && now - startedAt < 4)) tag(ctx, 'TU', px + playerSprite.width / 2, py - 7, PAPER);
   }
 
   // ---------- movement ----------
@@ -407,6 +451,7 @@ export function initCulise(): void {
       const z = zoneOf(player.x, player.y);
       zoneLeft[z]--;
       audio.pick(z);
+      audio.progress(ZONES[z].id, 1 - zoneLeft[z] / zoneTotal[z]);
       if (zoneLeft[z] === 0) {
         lit[z] = true;
         score += 500;
@@ -532,15 +577,25 @@ export function initCulise(): void {
         const pts = 200 * 2 ** (combo - 1);
         score += pts;
         t.mode = 'home';
-        audio.pick(4);
-        say(`<p class="serif">+${pts}</p><p class="mono">${t.name === 'Gabi' ? 'Gabi' : 'Tehnicianul'} merge la pupitru</p>`, '', 1100);
+        // Reward: the member closest to joining plays a short solo.
+        const open = ZONES.map((_, i) => i).filter((i) => !lit[i]);
+        const z = open.sort((a, b) => zoneLeft[a] / zoneTotal[a] - zoneLeft[b] / zoneTotal[b])[0];
+        if (z !== undefined) {
+          audio.solo(ZONES[z].id, 5);
+          chips[z].classList.add('solo');
+          setTimeout(() => chips[z].classList.remove('solo'), 5000);
+          say(`<p class="serif">Solo: ${ZONES[z].name}</p><p class="mono">+${pts} · ${t.name === 'Gabi' ? 'Gabi' : 'tehnicianul'} pleacă la pupitru</p>`, '', 1800);
+        } else {
+          say(`<p class="serif">+${pts}</p><p class="mono">${t.name === 'Gabi' ? 'Gabi' : 'Tehnicianul'} pleacă la pupitru</p>`, '', 1200);
+        }
         updateHud();
       } else if (!auto) {
         lives--;
         lastCatcher = t;
         audio.caught();
+        audio.tapeStop();
         updateHud();
-        say(`<p class="serif">${lives > 0 ? 'Prins' : 'Afară din culise'}</p><p class="mono">${t.line}</p>`, 'bad', 1800);
+        say(`<p class="serif">${lives > 0 ? 'Stop!' : 'Afară din culise'}</p><p class="mono">${t.line}${lives > 0 ? ` Mai ai ${lives === 1 ? 'o viață' : `${lives} vieți`}.` : ''}</p>`, 'bad', 1800);
         state = 'caught';
         stateAt = now;
         return;
@@ -589,7 +644,7 @@ export function initCulise(): void {
       updateHud();
     } else if (state === 'caught' && now - stateAt > 1.8) {
       if (lives <= 0) finish(false);
-      else { resetActors(); state = 'ready'; stateAt = now; }
+      else { resetActors(); state = 'ready'; stateAt = now; audio.resume(); }
     } else if (state === 'won' && now - stateAt > 1.2) {
       finish(true);
     }
@@ -608,7 +663,6 @@ export function initCulise(): void {
       ? `Toate penele strânse în ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}. „Mai mult” cântă acum cu toată trupa.`
       : `${n} din 5 instrumente aduse pe scenă. Ultimul te-a prins ${lastCatcher.name}.`;
     done.hidden = false;
-    if (!won) audio.stop();
   }
 
   async function begin() {

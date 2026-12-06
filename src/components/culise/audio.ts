@@ -14,6 +14,13 @@ export interface CuliseAudio {
   start(): void;
   stop(): void;
   join(id: MemberId): void;
+  /** 0..1 of a zone cleared: that member creeps in, quietly. */
+  progress(id: MemberId, frac: number): void;
+  /** That member plays out loud for a few seconds. */
+  solo(id: MemberId, seconds: number): void;
+  /** Tape stop: the band grinds to a halt. resume() picks up where it stopped. */
+  tapeStop(): void;
+  resume(): void;
   pick(zoneIndex: number): void;
   sheet(): void;
   caught(): void;
@@ -39,6 +46,12 @@ export function createCuliseAudio(): CuliseAudio {
   let buffers: AudioBuffer[] = [];
   let sources: AudioBufferSourceNode[] = [];
   let joined = 0;
+  const on = new Set<MemberId>();
+  const level = {} as Record<MemberId, number>;
+  const soloTimers = {} as Record<MemberId, number>;
+  let offset = 0;
+  let playedFrom = 0;
+  let stopped = false;
 
   function tone(freq: number, len: number, vol: number, type: OscillatorType = 'square', slide?: number) {
     if (!ctx) return;
@@ -53,6 +66,31 @@ export function createCuliseAudio(): CuliseAudio {
     o.connect(g).connect(sfx);
     o.start(t);
     o.stop(t + len + 0.02);
+  }
+
+  function halt() {
+    sources.forEach((s) => { try { s.stop(); } catch { /* already stopped */ } });
+    sources = [];
+  }
+
+  function play(from: number) {
+    if (!ctx || !buffers.length) return;
+    halt();
+    const c = ctx;
+    const dur = buffers[0].duration;
+    offset = ((from % dur) + dur) % dur;
+    const at = c.currentTime + 0.05;
+    playedFrom = at;
+    stopped = false;
+    buffers.forEach((b, i) => {
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.loop = true;
+      s.connect(gains[IDS[i]]);
+      s.connect(lp);
+      s.start(at, offset);
+      sources.push(s);
+    });
   }
 
   const api: CuliseAudio = {
@@ -98,34 +136,63 @@ export function createCuliseAudio(): CuliseAudio {
     },
     start() {
       if (!ctx) return;
-      api.stop();
-      const c = ctx;
-      const t = c.currentTime;
+      const t = ctx.currentTime;
       joined = 0;
+      on.clear();
+      for (const id of IDS) {
+        level[id] = 0;
+        clearTimeout(soloTimers[id]);
+        gains[id].gain.cancelScheduledValues(t);
+        gains[id].gain.setValueAtTime(0, t);
+      }
       lp.frequency.cancelScheduledValues(t);
       lp.frequency.setValueAtTime(380, t);
       room.gain.cancelScheduledValues(t);
       room.gain.setValueAtTime(0, t);
       room.gain.linearRampToValueAtTime(0.55, t + 1);
-      for (const id of IDS) { gains[id].gain.cancelScheduledValues(t); gains[id].gain.setValueAtTime(0, t); }
-      const at = t + 0.05;
-      buffers.forEach((b, i) => {
-        const s = c.createBufferSource();
-        s.buffer = b;
-        s.loop = true;
-        s.connect(gains[IDS[i]]);
-        s.connect(lp);
-        s.start(at);
-        sources.push(s);
-      });
+      play(0);
     },
     stop() {
-      sources.forEach((s) => { try { s.stop(); } catch { /* already stopped */ } });
+      halt();
+    },
+    tapeStop() {
+      if (!ctx || stopped || !sources.length) return;
+      const t = ctx.currentTime;
+      offset += t - playedFrom + 0.45; // ~what plays while slowing down
+      for (const s of sources) {
+        s.playbackRate.cancelScheduledValues(t);
+        s.playbackRate.setValueAtTime(1, t);
+        s.playbackRate.linearRampToValueAtTime(0.1, t + 0.9);
+        s.stop(t + 0.95);
+      }
       sources = [];
+      stopped = true;
+    },
+    resume() {
+      if (!ctx || !stopped) return;
+      play(offset);
+    },
+    progress(id, frac) {
+      if (!ctx || on.has(id)) return;
+      level[id] = 0.32 * frac;
+      gains[id].gain.setTargetAtTime(level[id], ctx.currentTime, 0.15);
+    },
+    solo(id, seconds) {
+      if (!ctx || on.has(id)) return;
+      const t = ctx.currentTime;
+      gains[id].gain.cancelScheduledValues(t);
+      gains[id].gain.setTargetAtTime(1.15, t, 0.05);
+      clearTimeout(soloTimers[id]);
+      soloTimers[id] = window.setTimeout(() => {
+        if (!ctx || on.has(id)) return;
+        gains[id].gain.setTargetAtTime(level[id] ?? 0, ctx.currentTime, 0.3);
+      }, seconds * 1000);
     },
     join(id) {
       if (!ctx) return;
       joined++;
+      on.add(id);
+      clearTimeout(soloTimers[id]);
       const t = ctx.currentTime;
       gains[id].gain.cancelScheduledValues(t);
       gains[id].gain.setTargetAtTime(1, t, 0.25);

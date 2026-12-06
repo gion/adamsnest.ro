@@ -55,7 +55,7 @@ import band from '../data/band.json';
 </Base>
 
 <style>
-  :global(html), :global(body) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  :global(html), :global(body) { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
   .mm { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0.32; filter: grayscale(1) contrast(1.1); }
   .mm::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,10,.85) 0%, rgba(11,11,10,.2) 30%, rgba(11,11,10,.25) 65%, rgba(11,11,10,.9) 100%); }

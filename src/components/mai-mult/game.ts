@@ -5,9 +5,10 @@ import { MEMBER_INFO, type MemberId } from '../../scripts/band';
 import { createSongAudio, LANE_IDS } from './audio';
 import chart from './chart.json';
 
-const LEAD = 1.7; // seconds a note is visible before the line
-const PERFECT = 0.075;
-const GOOD = 0.15;
+const LEAD = 2.0; // seconds a note is visible before the line
+const PERFECT = 0.1;
+const GOOD = 0.21;
+const INPUT_LAG = 0.03; // taps register a bit after the finger lands
 const KEYS: Record<string, number> = { d: 0, f: 1, g: 2, h: 2, j: 3, k: 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
 
 interface Note { t: number; lane: number; state: 0 | 1 | 2 | 3 } // 0 pending, 1 perfect, 2 good, 3 miss
@@ -27,6 +28,8 @@ export function initMaiMult() {
   const progress = $<HTMLElement>('[data-progress]', root);
   const muteBtn = $<HTMLButtonElement>('[data-mute]', root);
   const audio = createSongAudio();
+  const vp = document.querySelector<HTMLMetaElement>('meta[name=viewport]');
+  if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
   const autopilot = new URLSearchParams(location.search).has('autopilot');
 
   const notes: Note[] = (chart.notes as [number, string][])
@@ -91,8 +94,12 @@ export function initMaiMult() {
 
   function press(lane: number) {
     if (!running) return;
-    judge(lane, audio.time());
+    judge(lane, audio.time() - INPUT_LAG);
   }
+
+  // no double-tap zoom / scroll / long-press menu while playing
+  for (const ev of ['touchstart', 'touchend', 'dblclick', 'gesturestart', 'contextmenu'])
+    root.addEventListener(ev, (e) => { if (!(e.target as Element).closest('a,button')) e.preventDefault(); }, { passive: false });
 
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -148,9 +155,22 @@ export function initMaiMult() {
       }
     }
 
-    // hit line
-    g.fillStyle = '#ecebe6';
-    g.fillRect(x0, hitY - 1, lw * LANE_IDS.length, 2);
+    // hit zone: the band where a tap still counts, with a thick white line in the middle
+    const zone = GOOD * speed;
+    const full = lw * LANE_IDS.length;
+    g.fillStyle = 'rgba(236,235,230,0.10)';
+    g.fillRect(x0, hitY - zone, full, zone * 2);
+    g.fillStyle = 'rgba(236,235,230,0.16)';
+    g.fillRect(x0, hitY - PERFECT * speed, full, PERFECT * speed * 2);
+    g.fillStyle = '#ffffff';
+    g.fillRect(x0, hitY - 3, full, 6);
+    // per-lane: light the zone when a note is inside it
+    for (let i = next; i < notes.length && notes[i].t < now + GOOD; i++) {
+      const n = notes[i];
+      if (n.state || Math.abs(n.t - now) > GOOD) continue;
+      g.fillStyle = 'rgba(255,255,255,0.22)';
+      g.fillRect(x0 + n.lane * lw + 1, hitY - zone, lw - 2, zone * 2);
+    }
 
     // notes
     for (let i = next; i < notes.length; i++) {
@@ -161,9 +181,11 @@ export function initMaiMult() {
       const y = hitY - dt * speed;
       if (y > H + 20) continue;
       const x = x0 + n.lane * lw;
-      const h = Math.max(10, lw * 0.13);
-      g.fillStyle = n.state === 3 ? 'rgba(200,69,44,0.55)' : '#ecebe6';
-      g.fillRect(x + lw * 0.12, y - h / 2, lw * 0.76, h);
+      const h = Math.max(16, lw * 0.2);
+      const inZone = !n.state && Math.abs(dt) <= GOOD;
+      g.fillStyle = n.state === 3 ? 'rgba(200,69,44,0.55)' : inZone ? '#ffffff' : 'rgba(236,235,230,0.82)';
+      g.fillRect(x + lw * 0.08, y - h / 2, lw * 0.84, h);
+      if (inZone) { g.strokeStyle = '#c8452c'; g.lineWidth = 2; g.strokeRect(x + lw * 0.08, y - h / 2, lw * 0.84, h); }
     }
   }
 

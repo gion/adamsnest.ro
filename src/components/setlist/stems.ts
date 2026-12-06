@@ -22,7 +22,7 @@ const OFF = 0.0001;
 
 // One AudioContext for every song on the page (iOS unlocks one per tap).
 let shared: AudioContext | null = null;
-function audioCtx(): [AudioContext, boolean] {
+export function audioCtx(): [AudioContext, boolean] {
   if (shared) return [shared, false];
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
   if (session) session.type = 'playback';

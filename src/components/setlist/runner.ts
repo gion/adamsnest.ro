@@ -9,6 +9,7 @@ import { CHAPTERS, type Chapter } from '../viktoria/data';
 import type { MemberId } from '../../scripts/band';
 import { u } from '../../scripts/url';
 import { createStems, VIKTORIA, MANIFEST } from './stems';
+import { createFx } from './fx';
 
 type Kind = 'pick' | 'red' | 'cable' | 'case' | 'truss';
 type Item = 'pick' | 'mic' | 'stick' | 'synth' | 'pedal';
@@ -24,7 +25,8 @@ const Z_NEAR = 0.5;
 const Z_FAR = 70;
 const PZ = 1.2; // where the runner's feet are, in front of the camera
 export const TRACK = 900; // metres to the stage
-export const PICKS_PER = 10;
+export const PICKS_PER = 8;
+const RED_VALUE = 3;
 const TURN_WINDOW = 11; // metres before a turn when a swipe counts as turning
 const DUCK_TIME = 0.75;
 const JUMP_V = 4.4;
@@ -68,6 +70,7 @@ export function initRunner() {
   const autopilot = new URLSearchParams(location.search).has('autopilot');
   const stems = createStems(VIKTORIA);
   const live = createStems(MANIFEST, { eager: false });
+  const fx = createFx();
 
   const byId = Object.fromEntries(CHAPTERS.map((c) => [c.id, c])) as Record<MemberId, Chapter>;
   const photos = Object.fromEntries(CHAPTERS.map((c) => [c.id, loadImg(c.photo)])) as Record<MemberId, HTMLImageElement>;
@@ -151,9 +154,9 @@ export function initRunner() {
   }
 
   // ---------- spawning ----------
-  function line(s: number, lane: number, n = 5, gap = 2.2) {
+  function line(s: number, lane: number, n = 3, gap = 3) {
     for (let i = 0; i < n; i++) {
-      const red = i === Math.floor(n / 2) && Math.random() < 0.1;
+      const red = i === Math.floor(n / 2) && Math.random() < 0.12;
       objs.push({ kind: red ? 'red' : 'pick', s: s + i * gap, lane, y: 0.45 });
     }
   }
@@ -162,11 +165,11 @@ export function initRunner() {
     const p = S / TRACK;
     const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
     const r = Math.random();
-    if (S > TRACK - 40) { line(S, 1, 6); return; }
+    if (S > TRACK - 40) { line(S, 1, 3); return; }
     if (nearTurn(S)) return;
     if (p > 0.08 && Math.random() < 0.2) {
       objs.push({ kind: 'truss', s: S, lane: 1, y: 0 });
-      line(S - 2.2, lanes[0], 3);
+      if (Math.random() < 0.4) line(S - 2.2, lanes[0], 1);
       return;
     }
     if (r < 0.24 - p * 0.12) {
@@ -174,16 +177,16 @@ export function initRunner() {
     } else if (r < 0.5) {
       objs.push({ kind: 'cable', s: S, lane: 1, y: 0 });
       const l = lanes[0];
-      [-1.7, 0, 1.7].forEach((d, i) => objs.push({ kind: i === 1 && Math.random() < 0.25 ? 'red' : 'pick', s: S + d, lane: l, y: i === 1 ? 1.25 : 0.95 }));
+      if (Math.random() < 0.6) objs.push({ kind: Math.random() < 0.3 ? 'red' : 'pick', s: S, lane: l, y: 1.25 });
     } else if (r < 0.72 || p < 0.2) {
       objs.push({ kind: 'case', s: S, lane: lanes[0], y: 0 });
-      line(S - 4, lanes[1], 4);
+      if (Math.random() < 0.5) line(S - 4, lanes[1], 2);
     } else if (r < 0.88 || p < 0.45) {
       objs.push({ kind: 'case', s: S, lane: lanes[0], y: 0 }, { kind: 'case', s: S, lane: lanes[1], y: 0 });
-      line(S - 5, lanes[2], 4);
+      line(S - 5, lanes[2], 2);
     } else {
       objs.push({ kind: 'case', s: S, lane: lanes[0], y: 0 }, { kind: 'case', s: S, lane: lanes[1], y: 0 });
-      line(S - 5, lanes[2], 3);
+      line(S - 5, lanes[2], 2);
       objs.push({ kind: 'cable', s: S + 9, lane: 1, y: 0 });
     }
   }
@@ -210,9 +213,10 @@ export function initRunner() {
     if (tn && tn.dir === d && tn.s - pos < TURN_WINDOW) { doTurn(tn); return; }
     laneIdx = clamp(laneIdx + d, 0, 2);
   };
-  const jump = () => { if (state === 'run' && !paused && jumpY <= 0.001 && duckT <= 0) vy = JUMP_V; };
+  const jump = () => { if (state === 'run' && !paused && jumpY <= 0.001 && duckT <= 0) { vy = JUMP_V; fx.jump(); } };
   const crouch = () => {
     if (state !== 'run' || paused) return;
+    if (duckT <= 0) fx.duck();
     duckT = DUCK_TIME;
     if (jumpY > 0) vy = -7; // drop out of a jump
   };
@@ -259,6 +263,7 @@ export function initRunner() {
   muteBtn.addEventListener('click', () => {
     stems.setMuted(!stems.muted);
     live.setMuted(stems.muted);
+    fx.muted = stems.muted;
     muteBtn.setAttribute('aria-pressed', String(stems.muted));
     muteBtn.textContent = stems.muted ? 'Sunet off' : 'Sunet on';
   });
@@ -331,13 +336,15 @@ export function initRunner() {
 
   function collect(o: Obj) {
     o.done = true;
-    const v = o.kind === 'red' ? 5 : 1;
+    const v = o.kind === 'red' ? RED_VALUE : 1;
+    fx.collect(sinceJoin);
     score += v; picks += 1; sinceJoin += v;
     if (sinceJoin >= PICKS_PER && band.length < order.length) {
       sinceJoin = 0;
       const id = order[band.length];
       band.push(id);
       stems.set(id, true, 0.8);
+      fx.join();
       const c = byId[id];
       showCard(`<div><p class="mono">Intră în setlist · ${c.role}</p><p class="serif">${c.name}</p><p class="line">${c.line}</p></div>`, c.photo, 2800);
     }
@@ -346,7 +353,7 @@ export function initRunner() {
 
   function hit(kind: 'cable' | 'case' | 'truss' | 'wall') {
     if (invuln > 0) return;
-    hitT = 1; shake = 1; stems.wobble();
+    hitT = 1; shake = 1; stems.wobble(); fx.hit();
     const joke = pick({ cable: CABLE_LINES, case: CASE_LINES, truss: TRUSS_LINES, wall: WALL_LINES }[kind]);
     if (band.length > 1) {
       const id = band.pop()!;
@@ -364,6 +371,7 @@ export function initRunner() {
   function doTurn(tn: Turn) {
     tn.done = true;
     whip = 1; whipDir = tn.dir;
+    fx.turn();
     pos = Math.max(pos, tn.s - 2);
     hintEl.hidden = true;
     hintEl.classList.remove('turn');

@@ -50,10 +50,13 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
       <video class="panel__vid" data-over-video src={u("/media/viktoria/wide.mp4")} poster={u("/media/viktoria/wide.jpg")} muted loop playsinline preload="auto" aria-label="Adam's Nest, „Viktoria” live la TVR Iași"></video>
       <div class="panel__bottom">
         <p class="vk-mono kicker"><span data-over-kicker></span><span data-over-best></span></p>
-        <p class="vk-mono live-cap"><span class="dot"></span>„Viktoria”, live la TVR Iași · cântă cine a ajuns pe scenă</p>
-        <div class="tally"><p class="vk-serif big" data-over-score>00</p></div>
+        <div class="tally"><p class="vk-serif big" data-over-score>00</p><p class="verdict" data-over-verdict></p></div>
+        <div class="again">
+          <button class="vk-btn solid" type="button" data-again><span class="dot"></span>Joacă din nou</button>
+          <button class="vk-btn" type="button" data-pick>Alt membru</button>
+        </div>
         <div class="faces" data-over-faces></div>
-        <p class="verdict" data-over-verdict></p>
+        <p class="vk-mono live-cap"><span class="dot"></span>„Viktoria”, live la TVR Iași · cântă cine a ajuns pe scenă</p>
         <div><button class="vk-btn ghost" type="button" data-full aria-pressed="false" hidden><span class="dot"></span>Ascultă toată trupa</button></div>
         <div class="real">
           <p class="vk-mono">Scena adevărată</p>
@@ -61,7 +64,6 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
           <a class="vk-btn" href={CONTEST.tickets} target="_blank" rel="noopener"><span class="dot"></span>Bilete pe iabilet</a>
         </div>
         <div class="links">
-          <button class="vk-mono" type="button" data-again>Încă o dată ↺</button>
           <a href={u("/concurs-bilete-13-decembrie-acaju-iasi/")}>Concursul cu invitații →</a>
           <a href={u("/")}>Ascultă „Viktoria” →</a>
         </div>
@@ -83,7 +85,7 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
   }
   .top a { text-decoration: none; color: var(--paper); opacity: 0.85; }
-  .top button { justify-self: end; background: none; border: 0; padding: 0; cursor: pointer; color: var(--paper); opacity: 0.85; }
+  .top button { grid-column: 3; justify-self: end; background: none; border: 0; padding: 0; cursor: pointer; color: var(--paper); opacity: 0.85; }
   .score { display: grid; justify-items: center; gap: 0.3rem; pointer-events: none; }
   .score[hidden], .hud[hidden] { display: none; }
   .score .vk-serif { font-size: 3.4rem; line-height: 0.85; }
@@ -149,13 +151,18 @@ import { TRACK, PICKS_PER } from '../components/setlist/runner';
   .choose__row span { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; }
 
   .over { overflow-y: auto; touch-action: pan-y; }
-  .panel__vid { position: relative; display: block; width: 100%; height: 44svh; object-fit: cover; object-position: 50% 40%; filter: grayscale(1); }
-  .over::before { bottom: auto; height: 44svh; background: linear-gradient(180deg, rgba(11,11,10,.7) 0%, rgba(11,11,10,0) 22%, rgba(11,11,10,0) 70%, var(--ink) 100%); }
+  .panel__vid { position: relative; display: block; width: 100%; height: 30svh; object-fit: cover; object-position: 50% 40%; filter: grayscale(1); }
+  .over::before { bottom: auto; height: 30svh; background: linear-gradient(180deg, rgba(11,11,10,.7) 0%, rgba(11,11,10,0) 22%, rgba(11,11,10,0) 70%, var(--ink) 100%); }
   .over .panel__bottom { position: relative; left: auto; right: auto; bottom: auto; max-height: none; overflow: visible; margin: -2.5rem 5vw 0; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
   .live-cap { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--paper); }
   .live-cap .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--red); animation: blink 0.8s infinite alternate; }
   .tally { display: flex; align-items: baseline; gap: 0.8rem; }
-  .over .big { font-size: clamp(5.5rem, 30vw, 12rem); }
+  .over .big { font-size: clamp(4.5rem, 22vw, 9rem); flex: none; }
+  .tally { align-items: flex-end !important; }
+  .tally .verdict { font-size: 0.95rem; padding-bottom: 0.6rem; }
+  .again { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .vk-btn.solid { background: var(--paper); color: var(--ink); }
+  .over .panel__bottom { gap: 1rem; }
   .over:global(.won) [data-over-kicker] { color: var(--red); opacity: 1; }
   .verdict { margin: 0; font-size: 1.05rem; line-height: 1.45; color: #cfcec8; max-width: 36ch; }
   .vk-btn[hidden] { display: none; }

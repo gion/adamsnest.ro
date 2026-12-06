@@ -284,6 +284,15 @@ export function initRunner() {
     stems.unlock();
     begin();
   });
+  root.querySelector('[data-pick]')!.addEventListener('click', () => {
+    stems.stop();
+    overVideo.pause();
+    over.hidden = true;
+    intro.hidden = false;
+    state = 'intro';
+    startBtn.disabled = false;
+    startLabel.textContent = `Pornește cu ${short(chosen)}`;
+  });
   root.querySelector('[data-full]')!.addEventListener('click', (e) => {
     const b = e.currentTarget as HTMLButtonElement;
     const on = b.getAttribute('aria-pressed') !== 'true';
@@ -294,6 +303,9 @@ export function initRunner() {
   function begin() {
     reset();
     stems.start();
+    for (const id of order) stems.set(id, id === chosen, 0.05);
+    over.classList.remove('won');
+    root.querySelector('[data-full]')!.setAttribute('aria-pressed', 'false');
     // The stage footage runs (muted) the whole time, so it is already live when it comes into view.
     stageVideo.currentTime = 0;
     void stageVideo.play().catch(() => {});

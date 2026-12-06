@@ -1,4 +1,5 @@
-// Songs the slingshot game can be played with. Each has its own stage photo
+// Songs the slingshot game can be played with (Angry Manifest: only Manifest;
+// Viktoria lives in the ticket contest game). Each has its own stage photo
 // (where people stand differs per gig), its own slices to light up, and five
 // synced 40 s loops in public/audio/<audio>/ (one per member).
 import type { MemberId } from '../../../scripts/band';
@@ -23,22 +24,6 @@ export interface Song {
 }
 
 export const SONGS: Song[] = [
-  {
-    id: 'viktoria',
-    title: 'Viktoria',
-    venue: 'live la TVR Iași',
-    photo: '/media/viktoria/wide.jpg',
-    aspect: 464 / 1280,
-    audio: 'scena',
-    gain: { gion: 1.25 },
-    spots: {
-      gion: { label: 'Clape', at: 0.17, from: 0.03, to: 0.245 },
-      vlad: { label: 'Voce', at: 0.33, from: 0.2, to: 0.39 },
-      andrei: { label: 'Tobe', at: 0.47, from: 0.37, to: 0.55 },
-      'razvan-r': { label: 'Acustică', at: 0.64, from: 0.52, to: 0.73 },
-      'razvan-m': { label: 'Bas', at: 0.83, from: 0.74, to: 0.92 },
-    },
-  },
   {
     id: 'manifest',
     title: 'Manifest',

@@ -1,0 +1,84 @@
+/* Păduri: one fixed stage (canvas + lyrics + tape deck) under a tall scroll. */
+html:has(.pd) { overscroll-behavior: none; scrollbar-width: none; }
+html:has(.pd)::-webkit-scrollbar { display: none; }
+.pd { position: relative; min-height: 100svh; }
+.pd-stage { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; z-index: 0; }
+
+.pd-top {
+  position: fixed; z-index: 20; left: 5vw; right: 5vw; top: calc(1.1rem + env(safe-area-inset-top));
+  display: flex; justify-content: space-between; align-items: start;
+}
+.pd-top a, .pd-top button { color: var(--paper); opacity: 0.85; text-decoration: none; }
+.pd-top button { justify-self: end; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* lyrics: chapter label, the previous line small, the current line big */
+.pd-lyrics {
+  position: fixed; z-index: 5; left: 6vw; right: 6vw; bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 0.5rem; pointer-events: none;
+  transition: opacity 0.4s;
+}
+.pd-chapter { order: -2; color: var(--red); margin: 0 0 0.4rem; opacity: 0; transition: opacity 0.4s; }
+.pd.is-on .pd-chapter { opacity: 1; }
+.pd-line { display: none; margin: 0; font-size: clamp(2.3rem, 10.5vw, 5.6rem); line-height: 0.98; text-wrap: balance; text-shadow: 0 0 24px rgba(11, 11, 10, 0.9); }
+.pd-line span { opacity: 0.22; transition: opacity 0.25s; }
+.pd-line span.is-lit { opacity: 1; }
+.pd-line.is-cur { display: block; animation: pd-in 0.5s ease-out; }
+.pd-line.is-prev { display: block; order: -1; opacity: 0.35; font-size: clamp(1.15rem, 5vw, 2.3rem); }
+.pd-line.is-prev span { opacity: 1; }
+@keyframes pd-in { from { opacity: 0; transform: translateY(0.4em); } }
+
+/* tape deck: time, speed meter with the 1× groove zone */
+.pd-deck {
+  position: fixed; z-index: 20; left: 5vw; right: 5vw; bottom: calc(1.4rem + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center;
+  opacity: 0; transition: opacity 0.4s;
+}
+.pd.is-on .pd-deck { opacity: 1; }
+.pd-deck b { font-weight: 400; color: var(--paper); font-variant-numeric: tabular-nums; }
+.pd-meter { position: relative; height: 1.1rem; border-bottom: 1px solid var(--line); }
+.pd-meter__zone { position: absolute; left: 50%; width: 1px; top: 0.35rem; bottom: 0; background: var(--dim); }
+.pd-meter__needle {
+  position: absolute; top: 0; bottom: -0.2rem; width: 2px; background: var(--paper);
+  left: calc(50% + var(--v, -1) * 50%); transition: left 0.08s linear, background 0.2s;
+}
+.pd.is-groove .pd-meter__needle { background: var(--red); }
+
+.pd-hint {
+  position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(4rem + env(safe-area-inset-bottom)); text-align: center;
+  color: var(--paper); opacity: 0; transition: opacity 0.5s; pointer-events: none;
+}
+.pd-hint.is-shown { opacity: 0.85; animation: pd-nudge 1.4s ease-in-out infinite; }
+@keyframes pd-nudge { 50% { transform: translateY(0.35rem); } }
+.pd-ammo { position: fixed; z-index: 20; left: 0; right: 0; top: calc(3.6rem + env(safe-area-inset-top)); text-align: center; color: var(--red); pointer-events: none; }
+
+/* slowing tape: the picture dims and blurs a touch */
+.pd-stage { filter: brightness(calc(1 - var(--slow, 0) * 0.35)); }
+
+/* intro, in the scroll flow, before the tape */
+.pd-intro { position: relative; z-index: 10; height: 100svh; min-height: 560px; overflow: hidden; background: var(--ink); }
+.pd-intro__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: grayscale(1) contrast(1.05); opacity: 0.6; }
+.pd-intro::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(11,11,10,.5) 0%, rgba(11,11,10,0) 30%, rgba(11,11,10,.3) 55%, rgba(11,11,10,.97) 100%); }
+.pd-intro__body { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(2.2rem + env(safe-area-inset-bottom)); display: grid; gap: 1.2rem; }
+.pd-intro h1 { font-size: clamp(5rem, 26vw, 15rem); }
+.pd-intro h1 em { font-style: italic; }
+.pd-lead { margin: 0; max-width: 34ch; font-size: 1.05rem; line-height: 1.45; color: #cfcec8; }
+.pd-intro__go { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.pd-status { color: var(--paper); }
+.pd.is-on .pd-intro .vk-btn { opacity: 0.4; }
+
+.pd-spacer { position: relative; z-index: 1; pointer-events: none; }
+
+/* end */
+.pd-end { position: relative; z-index: 10; min-height: 100svh; background: linear-gradient(180deg, rgba(11,11,10,0) 0%, var(--ink) 30%); display: grid; align-items: end; }
+.pd-end__in { padding: 30svh 5vw calc(3rem + env(safe-area-inset-bottom)); display: grid; gap: 1.6rem; }
+.pd-end__big { font-size: clamp(2.4rem, 10vw, 5.5rem); line-height: 0.98; max-width: 16ch; }
+.pd-end__big em { color: var(--red); }
+.pd-words summary { cursor: pointer; color: var(--paper); }
+.pd-words p { font-family: var(--serif); font-size: 1.3rem; line-height: 1.35; color: #cfcec8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-hint.is-shown { animation: none; }
+}
+
+/* end panel on screen: the deck and the lyrics step aside */
+.pd.is-end .pd-deck, .pd.is-end .pd-lyrics, .pd.is-end .pd-hint, .pd.is-end .pd-ammo { opacity: 0; }

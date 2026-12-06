@@ -2,7 +2,7 @@
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
-import { CONTEST } from '../components/proto/joc/contest';
+import EndCta from '../components/end-cta/EndCta.astro';
 import { ZONES } from '../components/culise/maze';
 ---
 <Base title="Culise · Adam's Nest" description="Labirint retro prin culise: strânge penele trupei, ferește-te de tehnicienii de sunet și adu toată trupa în „Mai mult”, live la TVR Iași." image={u('/media/culise/band.jpg')}>
@@ -48,12 +48,7 @@ import { ZONES } from '../components/culise/maze';
         <h2 class="vk-serif title" data-done-title></h2>
         <p class="vk-serif big" data-done-score>0</p>
         <p class="lead" data-done-line></p>
-        <div class="links">
-          <a class="vk-mono" href={CONTEST.tickets} target="_blank" rel="noopener">Bilete {CONTEST.event} ↗</a>
-          <a class="vk-mono" href={u('/angry-manifest/')}>Angry Manifest ↗</a>
-          <a class="vk-mono" href={u('/')}>Acasă</a>
-        </div>
-        <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Încă o dată</button></div>
+        <EndCta />
       </div>
     </section>
   </div>
@@ -108,13 +103,12 @@ import { ZONES } from '../components/culise/maze';
   .panel__top { position: absolute; z-index: 2; top: calc(1rem + env(safe-area-inset-top)); left: 5vw; right: 5vw; display: flex; justify-content: space-between; }
   .panel__top .vk-mono { color: var(--paper); opacity: 0.85; text-decoration: none; }
   .panel__bottom { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(2.2rem + env(safe-area-inset-bottom)); display: grid; gap: 1.2rem; max-width: 44rem; }
+  .done .panel__bottom { gap: 0.9rem; }
   .panel h1 { font-size: clamp(3.4rem, 16vw, 9rem); }
   .panel h1 :global(em), .title :global(em) { font-style: italic; }
   .title { font-size: clamp(2.4rem, 10vw, 5rem); }
   .lead { margin: 0; font-size: 1rem; line-height: 1.45; color: #cfcec8; max-width: 40ch; }
-  .done .big { font-size: clamp(4.5rem, 24vw, 10rem); font-variant-numeric: tabular-nums; }
-  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; }
-  .links a { color: var(--paper); text-underline-offset: 0.25em; }
+  .done .big { font-size: clamp(3.6rem, 18vw, 8rem); font-variant-numeric: tabular-nums; }
   .loading { position: absolute; z-index: 5; inset: auto 0 45% 0; text-align: center; color: var(--paper); margin: 0; }
   .loading[hidden] { display: none; }
 </style>

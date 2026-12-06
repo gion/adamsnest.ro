@@ -649,7 +649,7 @@ export function initCulise(): void {
   root.addEventListener('pointerup', end);
   root.addEventListener('pointercancel', end);
 
-  root.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => void begin()));
+  root.querySelectorAll('[data-start], [data-again]').forEach((b) => b.addEventListener('click', () => void begin()));
   muteBtn.addEventListener('click', () => {
     audio.setMuted(!audio.muted);
     muteBtn.textContent = audio.muted ? 'Sunet off' : 'Sunet on';

@@ -77,7 +77,7 @@ Niciun PR deschis. Nimic nu e merge-uit în `main`.
 
 Pe branch-ul `prototypes`, lista e la `/v/`:
 
-- **`/v/viktoria` ★ direcția aleasă.** Hero cu poza de noapte, apoi un capitol pentru fiecare membru: portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
+- **`/v/viktoria` ★ direcția aleasă.** Hero cu poza de noapte, apoi un capitol pentru fiecare membru, în ordinea piesei (chitară, bas, tobe, voce, clape): portret, clip live, rândul de bio, meter, butonul „Doar …”. Butonul sare la momentul din piesă în care se aude instrumentul (`highlight` din `data.ts`), iar ceilalți membri sunt coborâți automat. La final: mixer, concerte, discografie, link-uri, player fix jos.
   - Cod: `src/pages/v/viktoria.astro`, `src/components/viktoria/{data.ts,viktoria.ts,viktoria.css}`.
   - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
 - `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).

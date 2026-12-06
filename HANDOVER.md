@@ -34,7 +34,7 @@ Link-uri: Spotify `16Aaw2KKbNHol99mlEY5Fu`, Bandcamp `adamsnest`, Instagram `ada
 Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 
 - ✅ **Plăcut:** direcția **matură, editorială, alb-negru** din `/v/viktoria`: poze reale ale trupei, clipuri live reale, piesa reală, tipografie serif mare, grain de film, un singur accent roșu.
-- ❌ **Nu a plăcut:** tot ce arată desenat sau „copilăresc”: siluete SVG, ilustrații de cameră, polaroide desenate, drumul de noapte desenat, jocul cu duba.
+- ❌ **Nu a plăcut:** tot ce arată desenat sau „copilăresc”: siluete SVG, ilustrații de cameră, polaroide desenate, drumul de noapte desenat, prima versiune a jocului (duba).
 - ❌ **Nu a plăcut:** primul schelet, pentru că doar clapele aveau sunet.
 - Concluzia: lucrăm cu **material real** (poze, video, audio) și cu direcție artistică sobră. Fără ilustrații decorative.
 
@@ -68,7 +68,7 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 | `main` | doar commit-ul inițial | |
 | `scaffold-astro` | primul schelet: hero „puls → notă” (ideea de pe gion.here), clape interactive | depășit |
 | **`prototypes`** | **branch-ul principal de lucru.** Toate prototipurile `/v/*` plus pagina `/v/viktoria` | **aici se lucrează** |
-| `claude/project-thread-sj0vfp` | jocul `/v/joc` („Duba din cuib”), pornit din `prototypes` mai vechi | experiment, judecat „copilăresc”, nemerge-uit |
+| `claude/project-thread-sj0vfp` | jocul `/v/joc`, refăcut în stilul Viktoria (commit `ff21920`); include și ultimele prototipuri merge-uite | experiment, de testat, nemerge-uit în `prototypes` |
 | `prototypes-mac` (local) | alte 4 variante (`/v/1`–`/v/4`) făcute direct pe Mac | **necomise**, există doar pe Mac |
 
 Niciun PR deschis. Nimic nu e merge-uit în `main`.
@@ -82,7 +82,13 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - Fonturi: Instrument Serif și JetBrains Mono, prin `@fontsource`.
 - `/v/poza`, `/v/drum`, `/v/album`, `/v/camera`: primele 4 prototipuri, desenate. **Respinse ca stil**; au rămas doar ca referință de interacțiune (zoom pe poză + mixer, scroll ca bandă de casetă, flipbook, camera de repetiții).
 - `/` și `/links`: scheletul inițial și pagina de link-in-bio (aceasta din urmă e utilă și în continuare).
-- Joc (`/v/joc`, alt branch): duba trupei zboară printre boxe, fiecare tap e o recompensă. Ideea i-a plăcut lui gion, grafica nu.
+- **Joc (`/v/joc`, pe branch-ul `claude/project-thread-sj0vfp`):** ideea i-a plăcut lui gion, dar prima variantă (duba care zboară printre boxe) a părut copilărească, așa că jocul a fost refăcut în stilul Viktoria.
+  - Joci cu o bandă de film cu 5 cadre care se developează în pozele membrilor. Obstacolele sunt coloane negre și VU-metre.
+  - Muzica e mixul complet din `public/audio/viktoria.mp3`; pe măsură ce treci de coloane, un filtru trece-jos se deschide și piesa se aude tot mai clar.
+  - Textele despre membri vin din `src/components/viktoria/data.ts`.
+  - Cod: `src/components/proto/joc/{game.ts,music.ts,rewards.ts}`.
+  - `?autopilot` în URL face jocul să se joace singur, util la demo și teste.
+  - Nu a fost încă validat de gion.
 
 ## 8. Cum rulezi
 

@@ -39,7 +39,9 @@ import { CONTEST } from '../components/proto/joc/contest';
                 ? <img src={u(p.photo)} alt={p.photoAlt ?? p.name} loading="lazy" />
                 : <div class="shop__ph" aria-hidden="true"><span class="vk-serif">Adam's <em>Nest</em></span><span class="vk-mono">foto în curând</span></div>}
             </div>
-            {p.variants && <figcaption class="vk-mono">Randare de produs</figcaption>}
+            {p.variants && (
+              <figcaption class="vk-mono">{p.variants.kind === 'model' ? 'Randare · față și verso' : 'Randare de produs'}</figcaption>
+            )}
           </figure>
           <div class="shop__info">
             <p class="vk-mono">{p.kind}</p>
@@ -56,7 +58,7 @@ import { CONTEST } from '../components/proto/joc/contest';
             )}
             {p.variants && (
               <fieldset class="shop__opts" data-variants>
-                <legend class="vk-mono">{p.variants.kind === 'color' ? 'Culoare' : 'Model'}</legend>
+                <legend class="vk-mono">{p.variants.kind === 'color' ? 'Culoare' : 'Model și culori'}</legend>
                 {p.variants.options.map((option, i) => (
                   <label>
                     <input
@@ -67,7 +69,14 @@ import { CONTEST } from '../components/proto/joc/contest';
                       data-order-option={p.variants?.kind === 'color' ? option.label.toLowerCase() : `modelul ${option.label}`}
                       checked={i === 0}
                     />
-                    <span>{option.label}</span>
+                    <span>
+                      {option.label}
+                      {option.swatches && (
+                        <span class="shop__swatches" aria-hidden="true">
+                          {option.swatches.map((color) => <span style={`--swatch: ${color}`}></span>)}
+                        </span>
+                      )}
+                    </span>
                   </label>
                 ))}
               </fieldset>
@@ -156,7 +165,9 @@ import { CONTEST } from '../components/proto/joc/contest';
   .shop__opts { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .shop__opts legend { margin-bottom: 0.5rem; }
   .shop__opts input { position: absolute; opacity: 0; pointer-events: none; }
-  .shop__opts span { display: inline-block; min-width: 2.6rem; text-align: center; padding: 0.55rem 0.7rem; border: 1px solid var(--line); font-family: var(--mono); font-size: 0.8rem; cursor: pointer; }
+  .shop__opts label > span { display: inline-flex; align-items: center; gap: 0.55rem; min-width: 2.6rem; justify-content: center; padding: 0.55rem 0.7rem; border: 1px solid var(--line); font-family: var(--mono); font-size: 0.8rem; cursor: pointer; }
+  .shop__swatches { display: inline-flex; gap: 0.15rem; }
+  .shop__swatches span { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--swatch); border: 1px solid #9a968f; }
   .shop__opts input:checked + span { border-color: var(--paper); background: var(--paper); color: var(--ink); }
   .shop__opts input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
   .shop__hint { color: var(--paper); }

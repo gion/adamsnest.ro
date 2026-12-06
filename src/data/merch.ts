@@ -3,6 +3,7 @@ interface PreviewVariant {
   label: string;
   photo: string;
   alt: string;
+  swatches?: readonly [string, string, string];
 }
 
 export interface Product {
@@ -82,15 +83,48 @@ export const PRODUCTS: Product[] = [
     name: 'Pene de chitară',
     kind: 'Print 3D',
     price: null,
-    description: 'Trei modele din PLA, cu muchii teșite și motive gravate. Alege grosimea care ți se potrivește.',
+    description: 'Pene din PLA de 1,2 mm, cu muchii teșite și trei culori. Sigla Cuib pe față, Puls, Ecou sau Plecări pe verso.',
     photo: null,
     confirmed: false,
     variants: {
       kind: 'model',
       options: [
-        { label: 'Cuib · 0,8 mm', photo: '/merch/pana-cuib.webp', alt: 'Pană neagră cu vârf rotunjit și sigla Cuib gravată' },
-        { label: 'Puls · 1 mm', photo: '/merch/pana-puls.webp', alt: 'Pană albă cu o undă gravată' },
-        { label: 'Monogramă · 1,2 mm', photo: '/merch/pana-monograma.webp', alt: 'Pană neagră cu vârf îngust și literele A N gravate' },
+        {
+          label: 'Puls · negru',
+          photo: '/merch/pana-puls-negru.webp',
+          alt: 'Ambele fețe ale penei negre, cu sigla Cuib fildeș și un puls roșu',
+          swatches: ['#27282a', '#eee3ca', '#d95747'],
+        },
+        {
+          label: 'Puls · fildeș',
+          photo: '/merch/pana-puls-fildes.webp',
+          alt: 'Ambele fețe ale penei fildeș, cu sigla Cuib neagră și un puls roșu',
+          swatches: ['#eaddc1', '#252629', '#b83030'],
+        },
+        {
+          label: 'Ecou · petrol',
+          photo: '/merch/pana-ecou-petrol.webp',
+          alt: 'Ambele fețe ale penei albastru petrol, cu sigla Cuib fildeș și cercuri verde mentă',
+          swatches: ['#1d4d61', '#f1e7d0', '#87d5ba'],
+        },
+        {
+          label: 'Ecou · vișiniu',
+          photo: '/merch/pana-ecou-visiniu.webp',
+          alt: 'Ambele fețe ale penei vișinii, cu sigla Cuib fildeș și cercuri roz',
+          swatches: ['#633344', '#f2e4cc', '#eca6b0'],
+        },
+        {
+          label: 'Plecări · verde',
+          photo: '/merch/pana-plecari-verde.webp',
+          alt: 'Ambele fețe ale penei verde închis, cu sigla Cuib fildeș și un avion de hârtie auriu',
+          swatches: ['#263d33', '#eee6d0', '#e8af50'],
+        },
+        {
+          label: 'Plecări · negru',
+          photo: '/merch/pana-plecari-negru.webp',
+          alt: 'Ambele fețe ale penei negre, cu sigla Cuib fildeș și un avion de hârtie auriu',
+          swatches: ['#27282a', '#eee3ca', '#e8af50'],
+        },
       ],
     },
   },

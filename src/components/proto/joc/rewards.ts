@@ -11,9 +11,9 @@ export const SEAT_ORDER: MemberId[] = ['andrei', 'razvan-m', 'vlad', 'razvan-r',
 
 export const REWARDS: Reward[] = [
   { at: 1, kind: 'member', id: 'andrei', line: 'Pornește ritmul. Muzician de meserie, cu studio propriu.' },
-  { at: 3, kind: 'member', id: 'razvan-m', line: 'Basul care ține duba pe drum.' },
+  { at: 3, kind: 'member', id: 'razvan-m', line: 'Basul care ține duba pe drum. Tot el se ocupă de înregistrări și master.' },
   { at: 5, kind: 'member', id: 'vlad', line: 'A doua chitară și a doua voce.' },
-  { at: 7, kind: 'member', id: 'razvan-r', line: 'Vocea trupei. Când lasă chitara, scoate trompeta.' },
+  { at: 7, kind: 'member', id: 'razvan-r', line: 'Voce, chitară și, când e cazul, trompetă.' },
   { at: 9, kind: 'member', id: 'gion', line: 'Cel mai nou în cuib și tocilarul de serviciu.', },
   { at: 12, kind: 'fact', title: 'Trupa e completă!', line: 'Adam’s Nest, rock alternativ din Iași.' },
   { at: 15, kind: 'fact', title: 'Plecări (2025)', line: 'Cel mai nou album. Ascultă-l pe Spotify.', href: 'https://open.spotify.com/artist/16Aaw2KKbNHol99mlEY5Fu', cta: 'Spotify' },

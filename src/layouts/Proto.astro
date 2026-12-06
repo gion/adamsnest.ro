@@ -1,0 +1,26 @@
+---
+// Layout for homepage prototypes: base + sound gate + Lenis/ScrollTrigger + back link.
+import Base from './Base.astro';
+import SoundGate from '../components/SoundGate.astro';
+import SoundToggle from '../components/SoundToggle.astro';
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<Base title={`Prototip: ${title} · Adam's Nest`}>
+  <SoundGate />
+  <SoundToggle />
+  <a class="proto-back" href="/v/">← prototipuri</a>
+  <slot />
+</Base>
+
+<style>
+  .proto-back {
+    position: fixed; top: calc(0.8rem + env(safe-area-inset-top)); left: 0.8rem; z-index: 40;
+    font-size: 0.8rem; color: var(--muted); text-decoration: none;
+    background: color-mix(in srgb, var(--bg) 70%, transparent); padding: 0.35rem 0.7rem; border-radius: 999px;
+  }
+</style>
+
+<script>
+  import '../scripts/scroll';
+</script>

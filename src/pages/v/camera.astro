@@ -1,0 +1,160 @@
+---
+import Proto from '../../layouts/Proto.astro';
+import Scene from '../../components/proto/camera/Scene.astro';
+import { MEMBER_IDS, MEMBER_INFO } from '../../scripts/band';
+
+const links = [
+  { href: 'https://open.spotify.com/artist/16Aaw2KKbNHol99mlEY5Fu', label: 'Ascultă pe Spotify', primary: true },
+  { href: 'https://adamsnest.bandcamp.com', label: 'Bandcamp' },
+  { href: 'https://www.instagram.com/adams.nest/', label: 'Instagram' },
+];
+---
+<Proto title="Camera de repetiții">
+  <main class="cam" data-cam>
+    <section class="cam__stage" data-cam-stage>
+      <div class="cam__scene" data-cam-scene><Scene /></div>
+
+      <header class="cam__intro" data-cam-intro>
+        <p class="eyebrow">Adam's Nest · Iași</p>
+        <h1>Camera de <em>repetiții</em></h1>
+        <p class="cam__lede">Ăsta e cuibul. Derulează și treci pe la fiecare: piesa se construiește instrument cu instrument.</p>
+      </header>
+      <p class="cam__cue" data-cam-cue aria-hidden="true">↓ derulează</p>
+
+      <aside class="cam__card" data-cam-card aria-live="polite">
+        <p class="cam__n" data-n></p>
+        <h2 data-name></h2>
+        <p class="cam__line" data-line></p>
+        <p class="cam__hint">Atinge instrumentul ca să-l asculți singur.</p>
+      </aside>
+
+      <div class="cam__cta" data-cam-cta>
+        <h2>Toată trupa, <em>în cuib.</em></h2>
+        <p class="cam__lede">Rock alternativ din Iași. Atinge oricare instrument pentru solo.</p>
+        <ul class="cam__list">
+          {MEMBER_IDS.map((id) => (
+            <li>
+              <button type="button" data-solo-btn={id} aria-pressed="false" style={`--c:${MEMBER_INFO[id].color}`}>
+                <span class="dot"></span><b>{MEMBER_INFO[id].name}</b><span>{MEMBER_INFO[id].role}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <nav class="cam__links" aria-label="Ascultă și urmărește">
+          {links.map((l) => (
+            <a href={l.href} class:list={{ primary: l.primary }} target="_blank" rel="noopener">{l.label}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+    <footer class="cam__foot">Adam's Nest · rock alternativ · Iași</footer>
+  </main>
+  <button type="button" class="cam__solo" data-cam-solo>Solo: <b></b> · atinge ca să revină trupa</button>
+</Proto>
+
+<style is:global>
+  .cam { overflow-x: clip; }
+  .cam__stage {
+    position: relative; height: 100svh; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 30%, #1d1410 0%, var(--bg) 70%);
+  }
+  .cam__scene {
+    position: absolute; top: 0; left: 0; width: 1200px; height: 1200px;
+    will-change: transform;
+  }
+  .cam__scene svg { display: block; width: 1200px; height: 1200px; }
+
+  /* Scene states */
+  .cam .station { opacity: 0.42; transition: opacity 0.6s; cursor: pointer; outline: none; }
+  .cam .station.is-on { opacity: 1; }
+  .cam.has-solo .station:not(.is-solo) { opacity: 0.25; }
+  .cam .station:focus-visible .hit { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 6; }
+  .cam .spot { opacity: 0.05; transition: opacity 0.8s; }
+  .cam .spot.is-on { opacity: 0.22; }
+  .cam.has-solo .spot:not(.is-on) { opacity: 0.03; }
+  .cam .kglow { opacity: 0; }
+  .cam .led, .cam .pled, .cam .screen { opacity: 0.3; }
+  .cam .tag {
+    font: 700 34px var(--serif); opacity: 0;
+    paint-order: stroke; stroke: #120c09; stroke-width: 8px; stroke-linejoin: round; transition: opacity 0.5s; pointer-events: none;
+  }
+  .cam.is-overview .tag { opacity: 1; }
+  .cam .lamp-glow { animation: cam-flicker 6s ease-in-out infinite; }
+  @keyframes cam-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 0.88; } 50% { opacity: 0.97; } 53% { opacity: 0.9; } }
+  .cam .station:not(.is-on) .led, .cam .station:not(.is-on) .pled { animation: cam-idle 3s ease-in-out infinite; }
+  @keyframes cam-idle { 50% { opacity: 0.65; } }
+
+  /* Intro */
+  .cam__intro {
+    position: absolute; left: 0; right: 0; top: calc(3.6rem + env(safe-area-inset-top));
+    padding: 0 6vw; text-align: center; pointer-events: none;
+  }
+  .cam__intro h1 { font-size: clamp(2.4rem, 11vw, 5.5rem); margin: 0.6rem 0 0.8rem; }
+  .cam__lede { color: var(--muted); max-width: 30rem; margin: 0 auto; line-height: 1.45; }
+  .cam__cue { position: absolute; text-align: center; bottom: calc(4.6rem + env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.12em; }
+
+  /* Caption card */
+  .cam__card {
+    position: absolute; left: 1rem; right: 1rem; bottom: calc(4.4rem + env(safe-area-inset-bottom));
+    max-width: 26rem; margin: 0 auto; padding: 1rem 1.2rem;
+    background: color-mix(in srgb, #15100d 86%, transparent); backdrop-filter: blur(10px);
+    border-left: 4px solid var(--c, var(--accent)); border-radius: 0.8rem;
+    opacity: 0; transform: translateY(16px); transition: opacity 0.35s, transform 0.35s; pointer-events: none;
+  }
+  .cam__card.is-on { opacity: 1; transform: none; }
+  .cam__card h2 { font-size: clamp(1.7rem, 7.5vw, 2.6rem); color: var(--c); margin: 0.3rem 0; }
+  .cam__n { margin: 0; font: 600 0.72rem/1 var(--font); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .cam__line { margin: 0; line-height: 1.4; }
+  .cam__hint { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--muted); }
+
+  /* Final CTA */
+  .cam__cta {
+    position: absolute; left: 0; right: 0; bottom: calc(4.2rem + env(safe-area-inset-bottom));
+    padding: 0 1.2rem; text-align: center;
+  }
+  .cam__cta h2 { font-size: clamp(1.9rem, 8vw, 3.4rem); margin-bottom: 0.5rem; }
+  .cam__cta .cam__lede { font-size: 0.9rem; }
+  .cam__list { display: none; }
+  .cam__links { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1rem; }
+  .cam__links a {
+    text-decoration: none; color: var(--fg); border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent);
+    padding: 0.7rem 1.1rem; border-radius: 999px; font-size: 0.92rem;
+  }
+  .cam__links a.primary { background: var(--accent); color: #1c1410; border-color: var(--accent); font-weight: 700; }
+
+  .cam__foot { padding: 3rem 1rem 6rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
+
+  /* Solo pill */
+  .cam__solo {
+    position: fixed; z-index: 20; left: 50%; top: calc(3.2rem + env(safe-area-inset-top));
+    transform: translate(-50%, -8px); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+    font-size: 0.8rem; padding: 0.45rem 0.9rem; white-space: nowrap;
+    background: color-mix(in srgb, var(--bg) 80%, transparent); border-color: var(--c, var(--accent));
+  }
+  .cam__solo b { color: var(--c, var(--accent)); }
+  .cam__solo.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
+  /* Reduced motion: no camera, full room + list */
+  @media (prefers-reduced-motion: reduce) {
+    .cam__stage { height: auto; overflow: visible; padding-top: calc(3.6rem + env(safe-area-inset-top)); background: none; }
+    .cam__intro, .cam__cta { position: static; padding: 0 6vw; }
+    .cam__intro { order: -1; }
+    .cam__stage { display: flex; flex-direction: column; }
+    .cam__scene { position: relative; width: 100%; height: auto; aspect-ratio: 1; margin: 1.5rem 0; overflow: hidden; }
+    .cam__scene svg { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+    .cam__cue, .cam__card { display: none; }
+    .cam__cta { padding-bottom: 2rem; }
+    .cam__list { display: grid; gap: 0.5rem; list-style: none; padding: 0; margin: 1.2rem auto 0; max-width: 26rem; text-align: left; }
+    .cam__list button {
+      width: 100%; display: flex; align-items: baseline; gap: 0.6rem; border-radius: 0.7rem;
+      border-color: color-mix(in srgb, var(--fg) 20%, transparent); padding: 0.7rem 1rem;
+    }
+    .cam__list button[aria-pressed='true'] { border-color: var(--c); }
+    .cam__list .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--c); flex: none; align-self: center; }
+    .cam__list span:last-child { color: var(--muted); margin-left: auto; font-size: 0.85rem; }
+  }
+</style>
+
+<script>
+  import '../../components/proto/camera/camera';
+</script>

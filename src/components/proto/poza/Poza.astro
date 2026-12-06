@@ -1,0 +1,127 @@
+---
+// "Poza care prinde viață + mixer": a group photo the camera walks through,
+// member by member, each one entering the song; it ends as a 5-channel mixer.
+import './poza.css';
+import { MEMBER_INFO } from '../../../scripts/band';
+import band from '../../../data/band.json';
+import { PHOTO, ORDER, SHOTS } from './shots';
+import Stage from './Stage.astro';
+import Figure from './Figure.astro';
+
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+---
+<section class="pz" data-pz aria-label="Trupa">
+  <div class="pz-pin" data-pin>
+    <div class="pz-stage" data-stage>
+      <div
+        class="pz-photo"
+        data-photo
+        data-width={PHOTO.width}
+        data-height={PHOTO.height}
+        style={`width:${PHOTO.width}px;height:${PHOTO.height}px`}
+      >
+        <span class="pz-sr">{PHOTO.alt}</span>
+        {PHOTO.src ? <img class="pz-bg" src={PHOTO.src} alt="" width={PHOTO.width} height={PHOTO.height} /> : <Stage />}
+        <div class="pz-dim" data-dim></div>
+        {ORDER.map((id) => {
+          const s = SHOTS[id];
+          const m = MEMBER_INFO[id];
+          return (
+            <button
+              type="button"
+              class="pz-fig"
+              data-fig={id}
+              data-focus-x={s.focus.x}
+              data-focus-y={s.focus.y}
+              data-zoom={s.focus.zoom}
+              data-box-w={s.box.w}
+              data-box-h={s.box.h}
+              aria-pressed="false"
+              aria-label={`${m.name}, ${m.role}. Atinge pentru solo.`}
+              style={`left:${pct(s.box.x)};top:${pct(s.box.y)};width:${pct(s.box.w)};height:${pct(s.box.h)};z-index:${s.z};--c:${m.color}`}
+            >
+              <span class="pz-glow" data-glow></span>
+              {s.cutout ? <img class="pz-sil" src={s.cutout} alt="" /> : <Figure id={id} kind={s.kind} />}
+            </button>
+          );
+        })}
+        {!PHOTO.src && (
+          <p class="pz-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+            poza voastră aici
+          </p>
+        )}
+      </div>
+    </div>
+
+    <div class="pz-shade" aria-hidden="true"></div>
+
+    <header class="pz-intro" data-intro>
+      <div>
+        <p class="eyebrow">{band.tagline}</p>
+        <h1>Adam's Nest</h1>
+      </div>
+      <p class="pz-intro__hint">Derulează: îi cunoști pe rând și fiecare intră în piesă. <span aria-hidden="true">↓</span></p>
+    </header>
+
+    <div class="pz-caps">
+      {ORDER.map((id, i) => {
+        const m = MEMBER_INFO[id];
+        return (
+          <div class="pz-cap" data-cap={id} style={`--c:${m.color}`}>
+            <p class="pz-cap__num">{String(i + 1).padStart(2, '0')} / {String(ORDER.length).padStart(2, '0')}</p>
+            <h2>{m.name}</h2>
+            <p class="pz-cap__role">{m.role}</p>
+            <p class="pz-cap__tip">Atinge-l ca să-l asculți solo.</p>
+          </div>
+        );
+      })}
+    </div>
+
+    <div class="pz-mixer" data-mixer>
+      <div class="pz-screen" data-screen aria-hidden="true"></div>
+      <div class="pz-mixer__head" data-mixer-head>
+        <div>
+          <h2>Mixează-ne tu</h2>
+          <p>Trage de fadere. <b>S</b> = solo, <b>M</b> = fără sunet.</p>
+        </div>
+        <button type="button" class="pz-sound-btn" data-pz-sound>pornește sunetul</button>
+      </div>
+      <div class="pz-strips">
+        {ORDER.map((id) => {
+          const m = MEMBER_INFO[id];
+          return (
+            <div class="pz-strip" data-strip={id} style={`--c:${m.color};--lvl:0`}>
+              <span class="pz-led" data-led></span>
+              <div
+                class="pz-fader"
+                data-fader
+                role="slider"
+                tabindex="0"
+                aria-orientation="vertical"
+                aria-label={`Volum ${m.name}`}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="pz-rail"><div class="pz-fill"></div></div>
+                <div class="pz-meter"><div class="pz-meter__fill" data-meter></div></div>
+                <div class="pz-thumb-wrap"><div class="pz-thumb"></div></div>
+              </div>
+              <div class="pz-btns">
+                <button type="button" data-solo aria-pressed="false" aria-label={`Solo ${m.name}`}>S</button>
+                <button type="button" data-mute aria-pressed="false" aria-label={`Fără sunet ${m.name}`}>M</button>
+              </div>
+              <span class="pz-strip__name">{m.short}</span>
+              <span class="pz-strip__role">{m.role}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import './poza';
+</script>

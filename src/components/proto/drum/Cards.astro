@@ -1,0 +1,94 @@
+---
+import { STOPS } from './stops';
+import { MEMBER_INFO } from '../../../scripts/band';
+
+const LINES: Record<string, string> = {
+  andrei: 'Aici tobele trec în față. Fiecare lovitură de toba mare clipește în felinare.',
+  'razvan-m': 'Aici basul ține drumul drept, ca liniile de tramvai.',
+  'razvan-r': 'Aici vocea și chitara ritmică trag de volan.',
+  vlad: 'Aici chitara solo urcă pe dealul Copoului.',
+  gion: 'Aici clapele aprind luminile din blocuri.',
+};
+const SPOTIFY = 'https://open.spotify.com/artist/16Aaw2KKbNHol99mlEY5Fu';
+---
+<div class="cards" data-cards>
+  {STOPS.map((s, i) => (
+    <article class="card" data-card={i} data-member={s.member} style={`--c:${s.color}`} aria-label={`Stația ${i + 1}: ${s.label}`}>
+      <p class="eyebrow">Stația {i + 1} · {s.station}</p>
+      {s.member && (
+        <>
+          <h2>{MEMBER_INFO[s.member].name}</h2>
+          <p class="role">{MEMBER_INFO[s.member].role}</p>
+          <p class="line">{LINES[s.member]}</p>
+          <div class="meter" aria-hidden="true"><i data-meter={s.member}></i></div>
+        </>
+      )}
+      {s.id === 'concerte' && (
+        <>
+          <h2>Concerte</h2>
+          <ul class="list">
+            <li>
+              <time datetime="2026-12-13">13 dec 2026</time>
+              <span><strong>Acaju Cafe</strong>, Iași<br /><small>brunch muzical</small></span>
+            </li>
+          </ul>
+          <a class="btn" href="https://iabilet.ro" target="_blank" rel="noopener">Bilete pe iabilet.ro →</a>
+        </>
+      )}
+      {s.id === 'discografie' && (
+        <>
+          <h2>Discografie</h2>
+          <ul class="list">
+            <li><time>2025</time><span><strong><em>Plecări</em></strong><br /><small>album · ultima plecare</small></span></li>
+            <li><time>2020</time><span><strong>Irezistibil</strong><br /><small>album</small></span></li>
+            <li><time>2018</time><span><strong>EP</strong><br /><small>primul drum</small></span></li>
+          </ul>
+        </>
+      )}
+      {s.id === 'asculta' && (
+        <>
+          <h2>Ascultă</h2>
+          <p class="line">Capăt de linie. Drumul continuă în căști.</p>
+          <a class="btn big" href={SPOTIFY} target="_blank" rel="noopener">Plecări pe Spotify ↗</a>
+        </>
+      )}
+    </article>
+  ))}
+</div>
+
+<style>
+  .cards {
+    position: fixed; z-index: 5; left: 0; right: 0;
+    top: calc(4.4rem + env(safe-area-inset-top));
+    display: grid; justify-items: center; padding: 0 1rem; pointer-events: none;
+  }
+  .card {
+    grid-area: 1 / 1; align-self: start; width: min(100%, 25rem);
+    padding: 1.1rem 1.2rem 1.2rem; border-radius: 14px;
+    background: color-mix(in srgb, #0b0e1c 82%, transparent);
+    border: 1px solid #262c45; border-top: 4px solid var(--c);
+    backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; transform: translate3d(0, 18px, 0) scale(0.92);
+    transform-origin: 50% 100%;
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.45s;
+  }
+  .card.is-active {
+    opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  }
+  .card .eyebrow { margin: 0 0 0.6rem; }
+  .card h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); color: var(--c); }
+  .role { margin: 0.3rem 0 0; font-weight: 600; letter-spacing: 0.04em; }
+  .line { margin: 0.6rem 0 0; color: #c9c4b8; font-size: 0.95rem; line-height: 1.45; }
+  .meter { margin-top: 0.9rem; height: 4px; background: #1d2238; border-radius: 2px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--c); transform: scaleX(0.04); transform-origin: left; }
+  .list { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.7rem; }
+  .list li { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.6rem; align-items: baseline; }
+  .list time { font: 600 0.8rem/1.2 var(--font); color: var(--muted); letter-spacing: 0.06em; }
+  .list small { color: var(--muted); }
+  .btn {
+    display: inline-block; margin-top: 1rem; padding: 0.7rem 1.1rem; border-radius: 999px;
+    border: 1px solid var(--c); color: var(--c); text-decoration: none; font-weight: 600;
+  }
+  .btn.big { display: block; text-align: center; font-size: 1.15rem; padding: 1rem; background: var(--c); color: #0b0e1c; }
+</style>

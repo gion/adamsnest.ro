@@ -1,0 +1,98 @@
+---
+// Placeholder "photo" background: dark club stage, warm haze and spotlights,
+// with a soft colored backlight behind each member's spot.
+import { MEMBER_INFO } from '../../../scripts/band';
+import { SHOTS, ORDER } from './shots';
+const lights = ORDER.map((id) => {
+  const s = SHOTS[id];
+  return { id, color: MEMBER_INFO[id].color, cx: (s.box.x + s.box.w / 2) * 1600, cy: (s.box.y + s.box.h * 0.35) * 1000 };
+});
+---
+<svg class="pz-bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="pz-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d150e" />
+      <stop offset="0.75" stop-color="#110d0a" />
+      <stop offset="1" stop-color="#0d0b09" />
+    </linearGradient>
+    <radialGradient id="pz-haze" cx="0.5" cy="0.32" r="0.55">
+      <stop offset="0" stop-color="#f0c27a" stop-opacity="0.32" />
+      <stop offset="0.5" stop-color="#d2863a" stop-opacity="0.1" />
+      <stop offset="1" stop-color="#d2863a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="pz-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2a8" stop-opacity="0.42" />
+      <stop offset="0.7" stop-color="#ffcf80" stop-opacity="0.06" />
+      <stop offset="1" stop-color="#ffcf80" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="pz-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1d12" />
+      <stop offset="1" stop-color="#0d0c0b" />
+    </linearGradient>
+    <radialGradient id="pz-vig" cx="0.5" cy="0.5" r="0.62">
+      <stop offset="0.55" stop-color="#0d0d0c" stop-opacity="0" />
+      <stop offset="1" stop-color="#0d0d0c" stop-opacity="1" />
+    </radialGradient>
+    <linearGradient id="pz-edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d0d0c" stop-opacity="1" />
+      <stop offset="0.14" stop-color="#0d0d0c" stop-opacity="0" />
+      <stop offset="0.86" stop-color="#0d0d0c" stop-opacity="0" />
+      <stop offset="1" stop-color="#0d0d0c" stop-opacity="1" />
+    </linearGradient>
+    {lights.map((l) => (
+      <radialGradient id={`pz-back-${l.id}`}>
+        <stop offset="0" stop-color={l.color} stop-opacity="0.34" />
+        <stop offset="1" stop-color={l.color} stop-opacity="0" />
+      </radialGradient>
+    ))}
+    <pattern id="pz-grille" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10 L10 0" stroke="#2a2118" stroke-width="1.4" />
+    </pattern>
+    <filter id="pz-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#pz-wall)" />
+  <rect width="1600" height="1000" fill="url(#pz-haze)" />
+
+  <!-- truss + lamps -->
+  <rect x="120" y="70" width="1360" height="10" fill="#1a1510" />
+  {[300, 560, 800, 1040, 1300].map((x) => (
+    <g>
+      <rect x={x - 16} y="80" width="32" height="26" rx="4" fill="#0f0c09" />
+      <ellipse cx={x} cy="108" rx="13" ry="5" fill="#ffe7b8" opacity="0.95" />
+    </g>
+  ))}
+  <!-- spotlight beams -->
+  <polygon points="288,108 312,108 520,880 120,880" fill="url(#pz-beam)" />
+  <polygon points="788,108 812,108 1010,780 590,780" fill="url(#pz-beam)" opacity="0.8" />
+  <polygon points="1288,108 1312,108 1480,880 1080,880" fill="url(#pz-beam)" />
+  <polygon points="548,108 572,108 700,880 380,880" fill="url(#pz-beam)" opacity="0.5" />
+  <polygon points="1028,108 1052,108 1220,880 900,880" fill="url(#pz-beam)" opacity="0.5" />
+
+  {lights.map((l) => (
+    <ellipse cx={l.cx} cy={l.cy} rx="260" ry="300" fill={`url(#pz-back-${l.id})`} />
+  ))}
+
+  <!-- amps -->
+  <rect x="40" y="560" width="190" height="300" rx="6" fill="#100d0a" />
+  <rect x="54" y="574" width="162" height="272" fill="url(#pz-grille)" />
+  <rect x="1360" y="600" width="200" height="260" rx="6" fill="#100d0a" />
+  <rect x="1374" y="614" width="172" height="232" fill="url(#pz-grille)" />
+  <rect x="980" y="680" width="150" height="180" rx="6" fill="#100d0a" />
+  <rect x="992" y="692" width="126" height="156" fill="url(#pz-grille)" />
+  <!-- drum riser -->
+  <rect x="540" y="735" width="520" height="60" fill="#17110c" />
+  <rect x="540" y="735" width="520" height="3" fill="#e8c26a" opacity="0.25" />
+
+  <!-- floor -->
+  <rect x="0" y="860" width="1600" height="140" fill="url(#pz-floor)" />
+  <rect x="0" y="860" width="1600" height="2" fill="#f0c27a" opacity="0.28" />
+  <ellipse cx="800" cy="905" rx="620" ry="50" fill="#f0c27a" opacity="0.07" />
+
+  <rect width="1600" height="1000" filter="url(#pz-grain)" opacity="0.07" />
+  <rect width="1600" height="1000" fill="url(#pz-vig)" />
+  <rect width="1600" height="1000" fill="url(#pz-edge)" />
+</svg>

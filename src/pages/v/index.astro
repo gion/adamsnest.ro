@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+const protos = [
+  { href: '/v/poza/', title: 'Poza care prinde viață', desc: 'Zoom pe fiecare membru din poza de grup, piesa se construiește, la final un mixer.' },
+  { href: '/v/drum/', title: 'Plecări: drumul', desc: 'Drum noaptea prin Iași. Scroll-ul e banda: te oprești, se oprește și piesa.' },
+  { href: '/v/album/', title: 'Albumul foto', desc: 'Flipbook de polaroide. Întoarce poza unui membru și cântă la instrumentul lui.' },
+  { href: '/v/camera/', title: 'Camera de repetiții', desc: 'Camera trece pe la fiecare instrument; atingi unul ca să-l asculți solo.' },
+];
+---
+<Base title="Prototipuri · Adam's Nest">
+  <main class="idx">
+    <p class="eyebrow">Adam's Nest · prototipuri home page</p>
+    <h1>Alege un <em>cuib.</em></h1>
+    <p class="note">Sunetul e o piesă de test sintetizată (Am F C G), câte un strat pentru fiecare membru. Pozele sunt placeholder.</p>
+    <ol>
+      {protos.map((p) => (
+        <li><a href={p.href}><strong>{p.title}</strong><span>{p.desc}</span></a></li>
+      ))}
+    </ol>
+    <a href="/">← varianta inițială</a>
+  </main>
+</Base>
+
+<style>
+  .idx { padding: 14vh 6vw 10vh; max-width: 40rem; margin: 0 auto; display: grid; gap: 1.25rem; }
+  .note { color: var(--muted); margin: 0; }
+  ol { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.9rem; }
+  li a { display: grid; gap: 0.3rem; padding: 1.1rem 1.2rem; border: 1px solid #2a2926; border-radius: 14px; color: var(--fg); text-decoration: none; }
+  li a:hover { border-color: var(--accent); }
+  li span { color: var(--muted); font-size: 0.92rem; }
+</style>

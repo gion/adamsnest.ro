@@ -1,0 +1,32 @@
+<div class="tape" data-tape data-state="stopped" role="status" aria-live="polite">
+  <svg viewBox="0 0 64 34" width="64" height="34" aria-hidden="true">
+    <rect x="1" y="1" width="62" height="32" rx="4" fill="#15182a" stroke="#3a4060"/>
+    <rect x="10" y="8" width="44" height="14" rx="7" fill="#0b0d18"/>
+    <g data-reel><circle cx="21" cy="15" r="5.5" fill="#e8c26a"/><path d="M21 10.5 V19.5 M16.5 15 H25.5" stroke="#0b0d18" stroke-width="1.6"/></g>
+    <g data-reel><circle cx="43" cy="15" r="5.5" fill="#e8c26a"/><path d="M43 10.5 V19.5 M38.5 15 H47.5" stroke="#0b0d18" stroke-width="1.6"/></g>
+    <path d="M14 33 L18 26 H46 L50 33" fill="none" stroke="#3a4060"/>
+  </svg>
+  <div class="read">
+    <span class="count" data-count>000</span>
+    <span class="state" data-state-label>■ oprit</span>
+  </div>
+  <span class="bpm" data-bpm>—</span>
+</div>
+
+<style>
+  .tape {
+    position: fixed; z-index: 30; top: calc(0.6rem + env(safe-area-inset-top)); right: 0.7rem;
+    display: flex; align-items: center; gap: 0.55rem;
+    padding: 0.35rem 0.7rem 0.35rem 0.4rem; border-radius: 10px;
+    background: color-mix(in srgb, #0b0d18 85%, transparent); border: 1px solid #262c45;
+    backdrop-filter: blur(6px); font: 600 0.72rem/1.15 var(--font);
+  }
+  .tape svg { display: block; }
+  [data-reel] { transform-box: fill-box; transform-origin: center; }
+  .read { display: grid; gap: 0.15rem; min-width: 6.4rem; }
+  .count { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.2em; color: var(--fg); }
+  .state { color: var(--muted); }
+  .bpm { font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); min-width: 3.4rem; text-align: right; }
+  .tape[data-state='playing'] .state { color: #9fc27a; }
+  .tape[data-state='slowing'] .state { color: var(--accent); }
+</style>

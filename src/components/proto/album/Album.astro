@@ -1,0 +1,173 @@
+---
+// "Albumul foto": a pinned stack of polaroids you flip through by scrolling.
+import { MEMBER_INFO } from '../../../scripts/band';
+import { PHOTOS } from './photos';
+import Scene from './Scene.astro';
+import Instrument from './Instrument.astro';
+
+const n = PHOTOS.length;
+---
+<div class="album" style={`--n:${n}`}>
+  <section class="album__track" data-album>
+    <div class="album__stage">
+      <header class="album__head">
+        <p class="eyebrow">rock alternativ · Iași</p>
+        <h1>Adam's Nest</h1>
+      </header>
+
+      <div class="stack" data-stack>
+        {PHOTOS.map((p, i) => (
+          <article
+            class="card"
+            data-card
+            data-member={p.memberId}
+            style={`--tilt:${p.tilt}deg; z-index:${n - i}`}
+            aria-label={p.caption}
+          >
+            <div class="tilt">
+              <div class="flipper">
+                {p.memberId ? (
+                  <button type="button" class="face front" data-flip aria-label={`${p.caption}: întoarce poza ca să cânți ca ${MEMBER_INFO[p.memberId].short}`}>
+                    <span class="photo">
+                      {p.src ? <img src={p.src} alt={p.alt} loading={i < 2 ? 'eager' : 'lazy'} /> : <Scene uid={`p${i}`} memberId={p.memberId} variant={i} />}
+                      <span class="flash" style={`--c:${MEMBER_INFO[p.memberId].color}`} data-flash></span>
+                      <span class="grain"></span>
+                    </span>
+                    <span class="caption">{p.caption}</span>
+                    <span class="corner">întoarce ↻</span>
+                  </button>
+                ) : (
+                  <div class="face front">
+                    <span class="photo" role="img" aria-label={p.alt}>
+                      {p.src ? <img src={p.src} alt={p.alt} loading={i < 2 ? 'eager' : 'lazy'} /> : <Scene uid={`p${i}`} variant={i} />}
+                      <span class="flash" style="--c:#e8c26a" data-flash></span>
+                      <span class="grain"></span>
+                    </span>
+                    <span class="caption">{p.caption}</span>
+                  </div>
+                )}
+                {p.memberId && (
+                  <div class="face back">
+                    <Instrument memberId={p.memberId} />
+                    <button type="button" class="back__close" data-unflip aria-label="Întoarce poza înapoi">↺</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="album__foot">
+        <span class="album__count" data-count>1 / {n}</span>
+        <span class="album__tip" data-tip>dă scroll ca să răsfoiești</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="album__end">
+    <h2>Restul albumului<br /><em>se scrie live.</em></h2>
+    <p>Ne vedem la următorul concert. Adu-ți aparatul foto.</p>
+  </section>
+</div>
+
+<style>
+  .album {
+    --hand: 'Segoe Print', 'Bradley Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+    --cw: min(78vw, 340px);
+    background:
+      radial-gradient(120% 60% at 50% 0%, #1d1812 0%, transparent 60%),
+      var(--bg);
+  }
+  .album__track { position: relative; height: calc(var(--n) * 70svh + 100svh); }
+  .album__stage {
+    position: sticky; top: 0; height: 100svh; overflow: hidden;
+    display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
+    padding: calc(3.2rem + env(safe-area-inset-top)) 1rem calc(4.2rem + env(safe-area-inset-bottom));
+  }
+  .album__head { text-align: center; }
+  .album__head h1 { font-size: clamp(2.2rem, 11vw, 4.5rem); }
+  .album__head .eyebrow { margin: 0 0 0.4rem; }
+
+  .stack {
+    position: relative; align-self: center;
+    width: var(--cw); height: calc(var(--cw) * 1.2);
+  }
+  .card {
+    position: absolute; inset: 0; will-change: transform, opacity;
+    pointer-events: none;
+  }
+  .card.is-top { pointer-events: auto; }
+  .tilt {
+    width: 100%; height: 100%; perspective: 1200px;
+    transform: rotate(var(--tilt));
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card.is-flipped .tilt { transform: none; }
+  .flipper {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .card.is-flipped .flipper { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: #f3eee2; border-radius: 3px;
+    box-shadow: 0 1px 0 #fffaf0 inset, 0 18px 40px -12px rgb(0 0 0 / 0.75), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
+  .front {
+    display: flex; flex-direction: column; padding: 4.5% 4.5% 0;
+    border: 0; color: #1b1814; cursor: default; text-align: center;
+  }
+  button.front { cursor: pointer; }
+  .card.is-flipped .front { pointer-events: none; }
+  .back { transform: rotateY(180deg); overflow: hidden; }
+  .card:not(.is-flipped) .back { pointer-events: none; }
+
+  .photo {
+    position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden;
+    background: #100d0b;
+  }
+  .photo :global(svg), .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .flash {
+    position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(80% 60% at 50% 20%, color-mix(in srgb, var(--c) 55%, transparent), transparent 70%);
+  }
+  .grain {
+    position: absolute; inset: 0; opacity: 0.4; mix-blend-mode: overlay;
+    background:
+      radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.55)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .caption {
+    flex: 1; display: grid; place-items: center;
+    font: 700 clamp(1.15rem, 5.6vw, 1.5rem)/1 var(--hand); color: #24201b;
+    transform: rotate(-1.5deg);
+  }
+  .corner {
+    position: absolute; right: 0.5rem; bottom: 0.35rem;
+    font: 0.68rem var(--font); color: #8d887d; letter-spacing: 0.04em;
+  }
+  .back__close {
+    position: absolute; top: 0.6rem; right: 0.6rem; width: 2.2rem; height: 2.2rem; padding: 0;
+    border-color: #1b1814; color: #1b1814; font-size: 1.1rem; line-height: 1;
+  }
+
+  .album__foot {
+    margin: 0; display: flex; gap: 0.8rem; align-items: center; justify-content: center;
+    font-size: 0.8rem; color: var(--muted); min-height: 1.5rem;
+  }
+  .album__count { font-variant-numeric: tabular-nums; color: var(--fg); }
+  .album__tip { transition: opacity 0.3s; }
+
+  .album__end {
+    min-height: 80svh; padding: 18vh 8vw; text-align: center;
+    display: grid; place-content: center; gap: 1rem;
+  }
+  .album__end p { color: var(--muted); margin: 0; }
+</style>
+
+<script>
+  import './album';
+</script>

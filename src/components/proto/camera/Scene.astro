@@ -1,0 +1,251 @@
+---
+// "Camera de repetiții": the whole rehearsal room as one 1200x1200 SVG.
+// Stations carry data-member; camera.ts moves the camera between them.
+import Guitar from './Guitar.astro';
+import { MEMBER_INFO } from '../../../scripts/band';
+
+const C = Object.fromEntries(Object.entries(MEMBER_INFO).map(([k, v]) => [k, v.color])) as Record<string, string>;
+
+// Seeded PRNG so the cable nest is the same on every build.
+let seed = 7;
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const NX = 600, NY = 790;
+const nestCols = ['#1a120d', '#2b1f17', '#3d2c20', '#5a4030', '#20160f', C['razvan-m'], C.vlad, '#2b1f17', C.gion, '#3d2c20'];
+const nest = Array.from({ length: 22 }, (_, k) => {
+  const rx = 38 + rnd() * 62, ry = 20 + rnd() * 30, a = rnd() * Math.PI;
+  const pts = Array.from({ length: 4 }, (_, i) => {
+    const t = (i / 4) * Math.PI * 2 + rnd() * 0.4;
+    const j = 0.8 + rnd() * 0.4;
+    const px = Math.cos(t) * rx * j, py = Math.sin(t) * ry * j;
+    return [NX + px * Math.cos(a) - py * Math.sin(a), NY + px * Math.sin(a) + py * Math.cos(a)];
+  });
+  const k1 = 0.55;
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < 4; i++) {
+    const p = pts[i], q = pts[(i + 1) % 4];
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    const ox = (mx - NX) * k1, oy = (my - NY) * k1;
+    d += ` Q${(mx + ox).toFixed(1)},${(my + oy).toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+  }
+  return { d, c: nestCols[k % nestCols.length], w: 3 + rnd() * 2.5 };
+});
+const pick = 'M0,-13 C11,-13 14,-4 10,4 C7,10 3,14 0,14 C-3,14 -7,10 -10,4 C-14,-4 -11,-13 0,-13Z';
+const planks = Array.from({ length: 19 }, (_, i) => 330 + i * 48);
+const whites = Array.from({ length: 15 }, (_, i) => i);
+const blacks = [0, 1, 3, 4, 5, 7, 8, 10, 11, 12];
+const pedals = [C.vlad, C['andrei'], C['razvan-r'], C['razvan-m']];
+---
+<svg class="room" viewBox="0 0 1200 1200" width="1200" height="1200" xmlns="http://www.w3.org/2000/svg" aria-label="Camera de repetiții Adam's Nest">
+  <defs>
+    <linearGradient id="cam-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1410" />
+      <stop offset="1" stop-color="#33241b" />
+    </linearGradient>
+    <linearGradient id="cam-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2619" />
+      <stop offset="1" stop-color="#22160f" />
+    </linearGradient>
+    <radialGradient id="cam-glow">
+      <stop offset="0" stop-color="#ffd08a" stop-opacity="0.5" />
+      <stop offset="0.45" stop-color="#e8954a" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#e8954a" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="cam-foam" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#2a2421" />
+      <path d="M0 0L20 20M20 0L0 20" stroke="#1a1614" stroke-width="3" />
+    </pattern>
+  </defs>
+
+  <!-- Back wall -->
+  <rect width="1200" height="300" fill="url(#cam-wall)" />
+  <g transform="rotate(-3 155 150)">
+    <rect x="90" y="55" width="130" height="180" fill={C.andrei} />
+    <text x="155" y="105" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="26" fill="#f1ede4">ADAM'S</text>
+    <text x="155" y="135" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="26" fill="#f1ede4">NEST</text>
+    <circle cx="155" cy="185" r="26" fill="none" stroke="#f1ede4" stroke-width="3" stroke-dasharray="14 6" />
+    <circle cx="155" cy="187" r="7" fill="#f1ede4" />
+  </g>
+  <g transform="rotate(2 335 160)">
+    <rect x="280" y="90" width="110" height="140" fill={C['razvan-r']} />
+    <text x="335" y="150" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="30" fill="#1c1410">IAȘI</text>
+    <text x="335" y="180" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" letter-spacing="3" fill="#1c1410">LIVE</text>
+    <rect x="296" y="196" width="78" height="4" fill="#1c1410" />
+  </g>
+  <rect x="470" y="140" width="260" height="120" fill="url(#cam-foam)" rx="4" />
+  <g>
+    <rect x="770" y="45" width="150" height="130" fill="#141c33" stroke="#4a3426" stroke-width="10" />
+    <circle cx="880" cy="80" r="16" fill="#efe6d6" />
+    <circle cx="887" cy="75" r="14" fill="#141c33" />
+    <circle cx="800" cy="70" r="1.6" fill="#efe6d6" /><circle cx="830" cy="130" r="1.3" fill="#efe6d6" /><circle cx="900" cy="140" r="1.5" fill="#efe6d6" />
+    <path d="M845 45V175M770 110H920" stroke="#4a3426" stroke-width="6" />
+  </g>
+  <g transform="rotate(4 1030 150)">
+    <rect x="970" y="70" width="120" height="160" fill={C['razvan-m']} />
+    <text x="1030" y="120" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="20" fill="#1c1410">LOUD</text>
+    <text x="1030" y="148" text-anchor="middle" font-family="sans-serif" font-weight="400" font-size="15" fill="#1c1410">quiet</text>
+    <text x="1030" y="182" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="20" fill="#1c1410">LOUD</text>
+  </g>
+  <rect y="292" width="1200" height="12" fill="#140e0a" />
+
+  <!-- Floor + rug -->
+  <rect y="304" width="1200" height="896" fill="url(#cam-floor)" />
+  {planks.map((y) => <line x1="0" x2="1200" y1={y} y2={y} stroke="#000" stroke-opacity="0.22" stroke-width="2" />)}
+  <ellipse cx="600" cy="790" rx="480" ry="260" fill="#4a2420" />
+  <ellipse cx="600" cy="790" rx="440" ry="228" fill="none" stroke="#c79a5a" stroke-opacity="0.4" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" />
+  <ellipse cx="600" cy="790" rx="380" ry="192" fill="none" stroke="#6e3329" stroke-width="18" />
+
+  <!-- Lamp + its light -->
+  <circle class="lamp-glow" cx="600" cy="560" r="720" fill="url(#cam-glow)" />
+  <line x1="600" y1="0" x2="600" y2="150" stroke="#0b0807" stroke-width="3" />
+  <path d="M560 150H640L662 186H538Z" fill="#3b2b1f" />
+  <ellipse cx="600" cy="189" rx="16" ry="7" fill="#ffe2a8" />
+
+  <!-- Station spots (member-colored pools of light) -->
+  <ellipse class="spot" data-spot="andrei" cx="600" cy="490" rx="210" ry="80" fill={C.andrei} />
+  <ellipse class="spot" data-spot="razvan-m" cx="235" cy="700" rx="160" ry="60" fill={C['razvan-m']} />
+  <ellipse class="spot" data-spot="razvan-r" cx="980" cy="700" rx="170" ry="60" fill={C['razvan-r']} />
+  <ellipse class="spot" data-spot="vlad" cx="400" cy="1050" rx="190" ry="60" fill={C.vlad} />
+  <ellipse class="spot" data-spot="gion" cx="870" cy="1060" rx="180" ry="60" fill={C.gion} />
+
+  <!-- Cables running into the nest -->
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-opacity="0.75">
+    <path d="M270 700C400 770 480 690 560 780" stroke={C['razvan-m']} />
+    <path d="M990 690C850 720 720 830 640 785" stroke={C['razvan-r']} />
+    <path d="M870 700C820 760 700 760 630 800" stroke="#2b1f17" stroke-width="5" />
+    <path d="M580 1040C620 960 520 880 590 805" stroke={C.vlad} />
+    <path d="M720 990C680 900 700 830 620 795" stroke={C.gion} />
+    <path d="M320 1012C345 1060 365 1050 386 1044" stroke="#1a120d" stroke-width="5" />
+  </g>
+
+  <!-- The nest -->
+  <g class="nest" fill="none" stroke-linecap="round">
+    {nest.map((n) => <path d={n.d} stroke={n.c} stroke-width={n.w.toFixed(1)} />)}
+    <path transform="translate(588 786) rotate(-20)" d={pick} fill="#f1ede4" />
+    <path transform="translate(610 780) rotate(25)" d={pick} fill={C['razvan-r']} />
+    <path transform="translate(601 800) rotate(170)" d={pick} fill={C.andrei} />
+  </g>
+
+  <!-- Floor clutter -->
+  <g transform="rotate(-8 600 1120)">
+    <rect x="565" y="1075" width="70" height="92" fill="#efe6d6" />
+    <text x="600" y="1095" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#1c1410">SETLIST</text>
+    <path d="M575 1108H625M575 1120H615M575 1132H622M575 1144H610M575 1156H618" stroke="#1c1410" stroke-width="2" />
+  </g>
+  <g transform="translate(140 1110)">
+    <ellipse cx="0" cy="22" rx="20" ry="6" fill="#000" opacity="0.3" />
+    <rect x="-16" y="-14" width="32" height="36" rx="4" fill="#c9562f" />
+    <ellipse cx="0" cy="-14" rx="16" ry="5" fill="#2a1a12" />
+    <path d="M16 -6C28 -6 28 12 16 12" fill="none" stroke="#c9562f" stroke-width="5" />
+  </g>
+
+  <!-- ANDREI: drums -->
+  <g class="station" data-member="andrei">
+    <rect class="hit" x="380" y="310" width="440" height="270" fill="transparent" />
+    <line x1="520" y1="340" x2="500" y2="560" stroke="#5c5650" stroke-width="3" />
+    <line x1="705" y1="350" x2="735" y2="560" stroke="#5c5650" stroke-width="3" />
+    <line x1="430" y1="420" x2="430" y2="565" stroke="#5c5650" stroke-width="3" />
+    <line x1="488" y1="490" x2="488" y2="565" stroke="#5c5650" stroke-width="3" />
+    <g class="cym"><ellipse cx="520" cy="335" rx="50" ry="10" fill="#c9a24a" stroke="#8a6a25" stroke-width="2" /></g>
+    <g class="cym"><ellipse cx="705" cy="345" rx="56" ry="11" fill="#c9a24a" stroke="#8a6a25" stroke-width="2" /></g>
+    <g class="cym hat">
+      <ellipse cx="430" cy="424" rx="36" ry="7" fill="#b48f3e" />
+      <ellipse cx="430" cy="417" rx="36" ry="7" fill="#c9a24a" stroke="#8a6a25" stroke-width="1.5" />
+    </g>
+    <g class="head" data-drum="tom">
+      <rect x="525" y="392" width="60" height="36" rx="3" fill={C.andrei} />
+      <ellipse cx="555" cy="392" rx="30" ry="10" fill="#efe6d6" stroke="#8d887d" stroke-width="2" />
+    </g>
+    <g class="head" data-drum="tom">
+      <rect x="615" y="392" width="60" height="36" rx="3" fill={C.andrei} />
+      <ellipse cx="645" cy="392" rx="30" ry="10" fill="#efe6d6" stroke="#8d887d" stroke-width="2" />
+    </g>
+    <g class="head" data-drum="kick">
+      <circle cx="600" cy="480" r="68" fill="#1d1512" stroke={C.andrei} stroke-width="9" />
+      <circle cx="600" cy="480" r="56" fill="#efe6d6" />
+      <circle cx="600" cy="480" r="30" fill="none" stroke={C.andrei} stroke-width="3" />
+      <text x="600" y="485" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="13" fill="#1c1410">ADAM'S NEST</text>
+    </g>
+    <g class="head" data-drum="snare">
+      <rect x="452" y="470" width="72" height="24" rx="3" fill="#b9b2a6" />
+      <ellipse cx="488" cy="470" rx="36" ry="11" fill="#efe6d6" stroke="#8d887d" stroke-width="2" />
+    </g>
+    <line x1="684" y1="550" x2="680" y2="570" stroke="#5c5650" stroke-width="3" />
+    <line x1="740" y1="550" x2="744" y2="570" stroke="#5c5650" stroke-width="3" />
+    <g class="head" data-drum="floor">
+      <rect x="672" y="490" width="80" height="62" rx="3" fill={C.andrei} />
+      <ellipse cx="712" cy="490" rx="40" ry="12" fill="#efe6d6" stroke="#8d887d" stroke-width="2" />
+    </g>
+    <text class="tag" x="600" y="610" text-anchor="middle" fill={C.andrei}>Andrei</text>
+  </g>
+
+  <!-- RĂZVAN M.: bass + stack -->
+  <g class="station" data-member="razvan-m">
+    <rect class="hit" x="100" y="400" width="300" height="350" fill="transparent" />
+    <rect x="120" y="488" width="150" height="36" rx="4" fill="#151110" />
+    {[0, 1, 2, 3, 4].map((i) => <circle cx={140 + i * 20} cy="506" r="4" fill="#c8c0b0" />)}
+    <circle class="led" cx="252" cy="506" r="5" fill={C['razvan-m']} />
+    <rect x="120" y="524" width="150" height="210" rx="6" fill="#1b1512" />
+    <rect x="130" y="534" width="130" height="190" fill="#2a211c" />
+    <circle cx="195" cy="582" r="40" fill="#0e0b09" />
+    <circle cx="195" cy="672" r="40" fill="#0e0b09" />
+    <g class="cone"><circle cx="195" cy="582" r="34" fill="#3a2e26" /><circle cx="195" cy="582" r="21" fill="#2e241e" stroke="#4a3b30" stroke-width="2" /><circle cx="195" cy="582" r="9" fill="#5a4a3e" /></g>
+    <g class="cone"><circle cx="195" cy="672" r="34" fill="#3a2e26" /><circle cx="195" cy="672" r="21" fill="#2e241e" stroke="#4a3b30" stroke-width="2" /><circle cx="195" cy="672" r="9" fill="#5a4a3e" /></g>
+    <path d="M300 712L340 660L380 712" fill="none" stroke="#333" stroke-width="4" />
+    <Guitar x={335} y={672} rot={-80} scale={1.05} body={C['razvan-m']} guard="#1c1410" strings={4} neck={230} />
+    <text class="tag" x="250" y="780" text-anchor="middle" fill={C['razvan-m']}>Răzvan M.</text>
+  </g>
+
+  <!-- RĂZVAN R.: guitar + combo + mic -->
+  <g class="station" data-member="razvan-r">
+    <rect class="hit" x="820" y="380" width="340" height="360" fill="transparent" />
+    <line x1="880" y1="720" x2="860" y2="420" stroke="#4a4540" stroke-width="4" />
+    <path d="M850 722L880 720L912 726" fill="none" stroke="#4a4540" stroke-width="4" />
+    <ellipse cx="858" cy="408" rx="9" ry="15" fill="#2e2b28" stroke="#8d887d" stroke-width="2" />
+    <rect x="990" y="560" width="150" height="150" rx="8" fill="#1b1512" />
+    <rect x="990" y="560" width="150" height="32" rx="6" fill="#e8dcc4" />
+    {[0, 1, 2, 3, 4].map((i) => <circle cx={1008 + i * 20} cy="576" r="5" fill="#1b1512" />)}
+    <circle class="led" cx="1122" cy="576" r="5" fill="#d2563a" />
+    <rect x="1002" y="600" width="126" height="100" fill="#3a2a22" />
+    <circle cx="1065" cy="650" r="44" fill="#0e0b09" />
+    <g class="cone"><circle cx="1065" cy="650" r="38" fill="#3a2e26" /><circle cx="1065" cy="650" r="23" fill="#2e241e" stroke="#4a3b30" stroke-width="2" /><circle cx="1065" cy="650" r="10" fill="#5a4a3e" /></g>
+    <path d="M900 712L935 660L968 712" fill="none" stroke="#333" stroke-width="4" />
+    <Guitar x={935} y={668} rot={-98} scale={1.05} body={C['razvan-r']} guard="#1c1410" strings={6} neck={190} />
+    <text class="tag" x="980" y="780" text-anchor="middle" fill={C['razvan-r']}>Răzvan R.</text>
+  </g>
+
+  <!-- VLAD: guitar + pedalboard -->
+  <g class="station" data-member="vlad">
+    <rect class="hit" x="220" y="760" width="380" height="340" fill="transparent" />
+    <Guitar x={300} y={990} rot={-70} scale={1.05} body={C.vlad} strings={6} neck={190} />
+    <rect x="380" y="1010" width="200" height="72" rx="6" fill="#1a1512" stroke="#3a332e" stroke-width="2" />
+    {pedals.map((col, i) => (
+      <g>
+        <rect x={392 + i * 47} y="1019" width="38" height="54" rx="4" fill={col} />
+        <circle cx={398 + i * 47} cy="1028" r="3" fill="#1c1410" />
+        <circle cx={424 + i * 47} cy="1028" r="3" fill="#1c1410" />
+        <circle class="pled" cx={411 + i * 47} cy="1036" r="3.5" fill="#ff5a3a" />
+        <circle cx={411 + i * 47} cy="1060" r="7" fill="#d8d2c6" stroke="#1c1410" stroke-width="1.5" />
+      </g>
+    ))}
+    <text class="tag" x="430" y="1128" text-anchor="middle" fill={C.vlad}>Vlad</text>
+  </g>
+
+  <!-- GION: keys -->
+  <g class="station" data-member="gion">
+    <rect class="hit" x="700" y="880" width="340" height="230" fill="transparent" />
+    <path d="M760 1090L980 990M760 990L980 1090" stroke="#2e2a27" stroke-width="7" stroke-linecap="round" />
+    <rect x="718" y="926" width="304" height="76" rx="8" fill="#1d1715" stroke={C.gion} stroke-width="2.5" />
+    <rect class="screen" x="736" y="932" width="56" height="14" rx="2" fill={C.gion} />
+    {[0, 1, 2, 3, 4, 5].map((i) => <circle cx={820 + i * 22} cy="939" r="5" fill="#c8c0b0" />)}
+    <rect x="958" y="934" width="50" height="10" rx="5" fill="#3a332e" />
+    {whites.map((i) => <rect x={720 + i * 20} y="954" width="19" height="44" rx="2" fill="#efe6d6" />)}
+    {whites.map((i) => <rect class="kglow" x={720 + i * 20} y="954" width="19" height="44" rx="2" fill={C.gion} />)}
+    {blacks.map((i) => <rect x={720 + (i + 1) * 20 - 6} y="954" width="12" height="27" rx="1.5" fill="#141110" />)}
+    <text class="tag" x="870" y="1128" text-anchor="middle" fill={C.gion}>gion</text>
+  </g>
+</svg>

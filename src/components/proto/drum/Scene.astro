@@ -1,0 +1,152 @@
+---
+// Layered night scene: sky, moon, hills, Iași skyline, tram poles, road, car, lamps.
+// Every moving layer is a repeat-x strip translated by drum.ts (transform only).
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+// Distant hills (Copou / Repedea feel), tile 1400 wide, edges match.
+const hills = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="160" viewBox="0 0 1400 160">
+<path d="M0 110 C120 70 220 60 330 90 S520 40 640 70 S860 120 980 80 S1220 50 1400 110 V160 H0Z" fill="#161a2b"/>
+<path d="M0 130 C160 110 260 100 380 118 S640 96 760 112 S1060 130 1180 108 S1320 118 1400 130 V160 H0Z" fill="#12152199"/></svg>`);
+
+// City tile with blocks, Palatul Culturii and Mitropolia silhouettes.
+const CW = 1200, CH = 230;
+let city = '';
+let win = '';
+let x = 0;
+const block = (bx: number, w: number, h: number) => {
+  city += `<rect x="${bx}" y="${CH - h}" width="${w}" height="${h}"/>`;
+  for (let wy = CH - h + 8; wy < CH - 8; wy += 11)
+    for (let wx = bx + 6; wx < bx + w - 6; wx += 10)
+      if (rnd() < 0.17) win += `<rect x="${wx}" y="${wy}" width="4" height="5"/>`;
+};
+while (x < 360) { const w = 46 + rnd() * 60; block(x, w, 60 + rnd() * 80); x += w + 4 + rnd() * 16; }
+// Palatul Culturii
+city += `<rect x="400" y="${CH - 72}" width="200" height="72"/>
+<rect x="487" y="${CH - 150}" width="26" height="150"/><path d="M484 ${CH - 150} L500 ${CH - 205} L516 ${CH - 150}Z"/>
+<rect x="404" y="${CH - 96}" width="12" height="96"/><path d="M402 ${CH - 96} L410 ${CH - 116} L418 ${CH - 96}Z"/>
+<rect x="584" y="${CH - 96}" width="12" height="96"/><path d="M582 ${CH - 96} L590 ${CH - 116} L598 ${CH - 96}Z"/>
+<path d="M440 ${CH - 72} L452 ${CH - 88} L464 ${CH - 72}Z M536 ${CH - 72} L548 ${CH - 88} L560 ${CH - 72}Z"/>`;
+win += `<rect x="496" y="${CH - 130}" width="8" height="10" opacity=".9"/>`;
+for (let i = 0; i < 9; i++) win += `<rect x="${420 + i * 19}" y="${CH - 52}" width="5" height="12" opacity="${0.4 + rnd() * 0.6}"/>`;
+x = 640;
+while (x < 790) { const w = 40 + rnd() * 50; block(x, w, 50 + rnd() * 70); x += w + 6 + rnd() * 12; }
+// Mitropolia
+city += `<rect x="820" y="${CH - 66}" width="130" height="66"/>
+<rect x="826" y="${CH - 120}" width="20" height="120"/><circle cx="836" cy="${CH - 124}" r="12"/><rect x="834" y="${CH - 150}" width="4" height="18"/>
+<rect x="924" y="${CH - 120}" width="20" height="120"/><circle cx="934" cy="${CH - 124}" r="12"/><rect x="932" y="${CH - 150}" width="4" height="18"/>
+<circle cx="885" cy="${CH - 80}" r="22"/><rect x="883" y="${CH - 116}" width="4" height="16"/>`;
+x = 980;
+while (x < CW - 30) { const w = 40 + rnd() * 60; block(x, Math.min(w, CW - x - 4), 60 + rnd() * 90); x += w + 6 + rnd() * 14; }
+const skyline = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}"><g fill="#0b0d16">${city}</g><g fill="#e8c26a" opacity=".75">${win}</g></svg>`);
+
+// Tram poles (far side), tile 300.
+const poles = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+<rect x="20" y="10" width="4" height="190" fill="#1d1f2a"/><rect x="20" y="22" width="44" height="2" fill="#1d1f2a"/></svg>`);
+
+// Street lamps (near side), tile 240.
+const lamps = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="340" viewBox="0 0 240 340">
+<rect x="28" y="40" width="6" height="300" fill="#08080b"/>
+<path d="M31 44 C31 26 52 22 80 26" stroke="#08080b" stroke-width="5" fill="none"/>
+<path d="M66 24 H96 L90 34 H72Z" fill="#08080b"/><rect x="74" y="33" width="14" height="3" rx="1.5" fill="#ffe2a3"/></svg>`);
+
+// Stars, static.
+const stars = Array.from({ length: 70 }, () => ({ x: rnd() * 100, y: rnd() * 55, s: rnd() < 0.15 ? 2 : 1, o: 0.3 + rnd() * 0.7 }));
+---
+<div class="scene" data-scene aria-hidden="true">
+  <div class="sky"></div>
+  <div class="stars">
+    {stars.map((s) => <i style={`left:${s.x}%;top:${s.y}%;width:${s.s}px;height:${s.s}px;opacity:${s.o.toFixed(2)}`} />)}
+  </div>
+  <div class="moon" data-moon></div>
+
+  <div class="strip hills" data-layer data-factor="0.04" data-tile="1400" style={`background-image:${hills};width:calc(100% + 1400px)`}></div>
+  <div class="strip city" data-layer data-factor="0.12" data-tile={CW} style={`background-image:${skyline};width:calc(100% + ${CW}px)`}></div>
+  <div class="haze"></div>
+
+  <div class="far-walk"></div>
+  <div class="wire"></div>
+  <div class="strip poles" data-layer data-factor="0.7" data-tile="300" style={`background-image:${poles};width:calc(100% + 300px)`}></div>
+
+  <slot name="signs" />
+
+  <div class="road">
+    <div class="rail r1"></div><div class="rail r2"></div>
+    <div class="strip dashes" data-layer data-factor="1" data-tile="120"></div>
+  </div>
+
+  <div class="car" data-car>
+    <div class="beam"></div>
+    <svg viewBox="0 0 160 60" width="160" height="60">
+      <path d="M6 42 C6 34 12 30 22 29 L44 27 L60 12 C64 9 70 8 76 8 H108 C116 8 120 11 124 16 L134 28 L148 31 C154 32 156 36 156 42 V46 H6Z" fill="#06060a"/>
+      <path d="M64 14 H90 V27 H52Z M95 14 H112 L124 27 H95Z" fill="#2a2d44" opacity=".9"/>
+      <rect x="150" y="34" width="6" height="4" rx="2" fill="#fff2c8"/>
+      <rect x="4" y="34" width="5" height="4" rx="2" fill="#d2563a"/>
+      <g class="wheel" data-wheel><circle cx="36" cy="46" r="11" fill="#0c0c10" stroke="#2c2c36" stroke-width="2"/><path d="M36 37 V55 M27 46 H45" stroke="#3a3a46" stroke-width="2"/></g>
+      <g class="wheel" data-wheel><circle cx="126" cy="46" r="11" fill="#0c0c10" stroke="#2c2c36" stroke-width="2"/><path d="M126 37 V55 M117 46 H135" stroke="#3a3a46" stroke-width="2"/></g>
+    </svg>
+  </div>
+
+  <div class="near-walk"></div>
+  <div class="strip glow" data-layer data-factor="1.35" data-tile="240" data-glow></div>
+  <div class="strip lamps" data-layer data-factor="1.35" data-tile="240" style={`background-image:${lamps};width:calc(100% + 240px)`}></div>
+</div>
+
+<style>
+  .scene {
+    --road: max(110px, 15svh);
+    --walk: max(28px, 4svh);
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; contain: strict;
+    pointer-events: none;
+  }
+  .sky { position: absolute; inset: 0; background: linear-gradient(#05060d 0%, #0b1024 45%, #1b1a33 72%, #2b1f2c 100%); }
+  .stars i { position: absolute; background: #f1ede4; border-radius: 50%; }
+  .moon {
+    position: absolute; top: 46svh; right: 16vw; width: 54px; height: 54px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #fbf4dc, #d9cfae 70%);
+    box-shadow: 0 0 40px 10px rgba(240, 228, 190, 0.18), 0 0 120px 40px rgba(240, 228, 190, 0.06);
+    will-change: transform;
+  }
+  .strip {
+    position: absolute; left: 0; background-repeat: repeat-x; background-position: left bottom;
+    will-change: transform;
+  }
+  .hills { bottom: calc(var(--road) + var(--walk) * 2 + 60px); height: 160px; }
+  .city { bottom: calc(var(--road) + var(--walk) * 2); height: 230px; }
+  .haze {
+    position: absolute; left: 0; right: 0; bottom: calc(var(--road) + var(--walk) * 2); height: 120px;
+    background: linear-gradient(transparent, rgba(210, 86, 58, 0.10));
+  }
+  .far-walk { position: absolute; left: 0; right: 0; bottom: calc(var(--road) + var(--walk)); height: var(--walk); background: #101118; border-top: 1px solid #1f2130; }
+  .wire { position: absolute; left: 0; right: 0; bottom: calc(var(--road) + var(--walk) + 176px); height: 1px; background: #262838; }
+  .poles { bottom: calc(var(--road) + var(--walk)); height: 200px; }
+  .road { position: absolute; left: 0; right: 0; bottom: var(--walk); height: var(--road); background: linear-gradient(#17171e, #121217); overflow: hidden; }
+  .rail { position: absolute; left: 0; right: 0; height: 2px; background: #2c2c35; }
+  .r1 { top: 22%; } .r2 { top: 32%; }
+  .dashes {
+    top: 62%; height: 5px; width: calc(100% + 120px);
+    background-image: linear-gradient(90deg, #d9cfa8 0 48px, transparent 48px);
+    background-size: 120px 5px; opacity: 0.75;
+  }
+  .car { position: absolute; left: 6vw; bottom: calc(var(--walk) + var(--road) * 0.28); width: 160px; height: 60px; will-change: transform; }
+  .car svg { position: relative; display: block; }
+  .beam {
+    position: absolute; left: 150px; top: 18px; width: 70vw; height: 60px;
+    background: linear-gradient(90deg, rgba(255, 240, 200, 0.32), rgba(255, 240, 200, 0));
+    clip-path: polygon(0 32%, 100% 0, 100% 100%, 0 44%);
+  }
+  .wheel { transform-box: fill-box; transform-origin: center; }
+  .near-walk { position: absolute; left: 0; right: 0; bottom: 0; height: var(--walk); background: #0b0b0f; border-top: 1px solid #22222c; }
+  .lamps { bottom: 4px; height: 340px; }
+  .glow {
+    bottom: 4px; height: 340px; width: calc(100% + 240px);
+    background-image:
+      radial-gradient(ellipse 60px 34px at 81px 40px, rgba(255, 226, 163, 0.55), transparent 70%),
+      radial-gradient(ellipse 80px 230px at 81px 330px, rgba(255, 226, 163, 0.09), transparent 70%);
+    background-size: 240px 340px, 240px 340px;
+  }
+  @media (min-width: 900px) {
+    .moon { width: 70px; height: 70px; }
+  }
+</style>

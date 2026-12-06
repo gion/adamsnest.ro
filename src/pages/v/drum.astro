@@ -1,0 +1,43 @@
+---
+import Proto from '../../layouts/Proto.astro';
+import Scene from '../../components/proto/drum/Scene.astro';
+import Signs from '../../components/proto/drum/Signs.astro';
+import Cards from '../../components/proto/drum/Cards.astro';
+import Cassette from '../../components/proto/drum/Cassette.astro';
+---
+<Proto title="Plecări — drumul">
+  <Scene><Signs slot="signs" /></Scene>
+
+  <header class="intro" data-intro>
+    <p class="eyebrow">Adam's Nest · rock alternativ din Iași</p>
+    <h1>Plecări</h1>
+    <p class="sub">Un drum de noapte prin Iași. Dă scroll și banda pornește; oprește-te și caseta se oprește odată cu tine.</p>
+    <p class="hint" aria-hidden="true">dă scroll ↓</p>
+  </header>
+
+  <Cassette />
+
+  <main class="track" data-track style="height: 960svh">
+    <h2 class="sr-only">Stațiile drumului</h2>
+    <Cards />
+  </main>
+</Proto>
+
+<style>
+  .intro {
+    position: fixed; z-index: 4; left: 0; right: 0; top: 0;
+    padding: calc(5.2rem + env(safe-area-inset-top)) 1.4rem 0;
+    max-width: 34rem; pointer-events: none;
+  }
+  .intro h1 { margin-top: 0.6rem; color: var(--fg); text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); }
+  .sub { margin: 1rem 0 0; max-width: 22rem; color: #c9c4b8; line-height: 1.5; }
+  .hint { margin-top: 1.4rem; color: var(--accent); font-size: 0.85rem; letter-spacing: 0.12em; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(6px); } }
+  .track { position: relative; z-index: 1; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 900px) { .intro { padding-left: 6vw; } }
+</style>
+
+<script>
+  import '../../components/proto/drum/drum';
+</script>

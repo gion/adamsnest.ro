@@ -1,0 +1,97 @@
+---
+// Placeholder "cut-out" of one member: a backlit silhouette with their
+// instrument. Rim light = member color. Replace with <img> via shot.cutout.
+import type { Kind } from './shots';
+interface Props { id: string; kind: Kind }
+const { id, kind } = Astro.props;
+const sil = `pz-sil-${id}`;
+const view = kind === 'drums' ? '0 0 320 300' : kind === 'keys' ? '0 0 220 400' : '0 0 200 440';
+---
+<svg class="pz-sil" viewBox={view} aria-hidden="true" focusable="false">
+  <defs>
+    <g id={sil}>
+      {(kind === 'guitar' || kind === 'guitar-vox' || kind === 'bass') && (
+        <>
+          <circle cx="104" cy="50" r="23" />
+          {kind === 'bass'
+            ? <path d="M80 52 Q78 20 104 22 Q132 22 130 54 L134 92 Q124 78 124 58 Q104 46 86 60 L82 92 Q76 74 80 52 Z" />
+            : <path d="M82 46 Q86 24 106 25 Q126 26 127 46 Q114 36 100 40 Q90 42 82 46 Z" />}
+          <rect x="96" y="68" width="16" height="18" />
+          <path d="M70 92 Q104 78 138 92 Q150 98 150 112 L142 200 Q140 236 136 252 L72 252 Q66 230 64 200 L58 112 Q58 98 70 92 Z" />
+          <path d="M74 248 L64 340 L54 426 Q66 434 82 430 L92 340 L102 268 L108 268 L118 340 L128 430 Q144 434 156 426 L142 340 L134 248 Z" />
+          <path d="M60 100 L78 106 L64 162 L52 178 L36 172 L46 156 Z" />
+          <path d="M132 100 L150 98 L164 168 L138 222 L120 214 L144 166 Z" />
+          {kind === 'bass' ? (
+            <>
+              <path d="M96 192 Q118 174 142 188 Q166 182 172 204 Q178 236 154 252 Q132 268 106 258 Q82 250 84 228 Q86 206 96 192 Z" />
+              <path d="M102 206 L6 132 L2 140 L98 214 Z" />
+              <path d="M8 130 L-4 118 L-8 128 L4 140 Z" />
+            </>
+          ) : (
+            <>
+              <path d="M100 196 Q118 180 140 192 Q160 186 166 204 Q172 230 150 246 Q132 262 108 252 Q86 246 88 226 Q90 208 100 196 Z" />
+              <path d="M104 204 L20 148 L16 155 L100 212 Z" />
+              <path d="M22 146 L6 136 L2 145 L18 155 Z" />
+            </>
+          )}
+          {kind === 'guitar-vox' && (
+            <>
+              <path d="M174 432 L181 432 L170 122 L165 122 Z" />
+              <path d="M168 120 L132 74 L128 77 L164 124 Z" />
+              <path d="M124 64 L136 72 L130 82 L118 74 Z" />
+              <path d="M156 434 L200 434 L178 420 Z" />
+            </>
+          )}
+        </>
+      )}
+      {kind === 'keys' && (
+        <>
+          <circle cx="110" cy="52" r="22" />
+          <path d="M88 46 Q92 26 112 27 Q130 28 132 48 L130 40 Q112 32 94 44 Z" />
+          <rect x="102" y="70" width="16" height="16" />
+          <path d="M76 92 Q110 78 144 92 Q156 98 156 112 L150 200 Q148 226 146 240 L76 240 Q72 226 70 200 L64 112 Q64 98 76 92 Z" />
+          <path d="M66 102 L84 108 L74 176 L62 222 L44 220 L56 172 Z" />
+          <path d="M138 102 L156 104 L170 172 L176 218 L158 222 L150 176 Z" />
+          <path d="M84 238 L80 396 L104 396 L110 260 L116 396 L140 396 L138 238 Z" />
+          <path d="M4 222 L216 212 L218 236 L6 246 Z" />
+          <path d="M40 244 L172 396 L184 392 L54 242 Z" />
+          <path d="M172 236 L38 396 L26 392 L158 238 Z" />
+        </>
+      )}
+      {kind === 'drums' && (
+        <>
+          <circle cx="160" cy="44" r="20" />
+          <rect x="153" y="60" width="14" height="14" />
+          <path d="M128 80 Q160 68 192 80 Q202 86 200 100 L194 176 L126 176 L120 100 Q118 86 128 80 Z" />
+          <path d="M126 84 L142 92 L112 122 L94 118 Z" />
+          <path d="M194 84 L178 92 L212 112 L228 104 Z" />
+          <path d="M96 116 L50 98 L48 102 L94 121 Z" />
+          <path d="M224 104 L280 74 L282 78 L227 108 Z" />
+          <rect x="58" y="136" width="5" height="124" />
+          <ellipse cx="60" cy="134" rx="36" ry="6" />
+          <rect x="259" y="92" width="5" height="168" />
+          <ellipse cx="262" cy="90" rx="44" ry="7" transform="rotate(-8 262 90)" />
+          <ellipse cx="104" cy="176" rx="36" ry="9" />
+          <rect x="68" y="176" width="72" height="20" />
+          <ellipse cx="132" cy="150" rx="24" ry="8" />
+          <rect x="108" y="150" width="48" height="26" />
+          <ellipse cx="192" cy="150" rx="24" ry="8" />
+          <rect x="168" y="150" width="48" height="26" />
+          <ellipse cx="238" cy="188" rx="28" ry="8" />
+          <rect x="210" y="188" width="56" height="70" />
+          <circle cx="160" cy="236" r="60" />
+        </>
+      )}
+    </g>
+  </defs>
+  <use href={`#${sil}`} class="pz-sil__rim" />
+  <use href={`#${sil}`} class="pz-sil__body" />
+  {kind === 'drums' && (
+    <g class="pz-sil__detail">
+      <circle cx="160" cy="236" r="52" fill="#15110d" />
+      <circle cx="160" cy="236" r="52" fill="none" stroke="var(--c)" stroke-opacity="0.35" stroke-width="2" />
+      <text x="160" y="241" text-anchor="middle">ADAM'S NEST</text>
+    </g>
+  )}
+  {kind === 'keys' && <path class="pz-sil__detail" d="M10 226 L212 216" stroke="var(--c)" stroke-opacity="0.7" stroke-width="2" fill="none" />}
+</svg>

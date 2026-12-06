@@ -1,0 +1,144 @@
+---
+// Back of a member's polaroid: a tiny playable instrument (wired up in album.ts).
+import { MEMBER_INFO, type MemberId } from '../../../scripts/band';
+
+interface Props { memberId: MemberId }
+const { memberId } = Astro.props;
+const info = MEMBER_INFO[memberId];
+
+const GUITAR: Record<string, { chord: string; notes: string[] }> = {
+  'razvan-r': { chord: 'La minor', notes: ['E4', 'C4', 'A3', 'E3', 'A2', 'E2'] },
+  vlad: { chord: 'Fa major', notes: ['F4', 'C4', 'A3', 'F3', 'C3', 'F2'] },
+};
+const kind = memberId === 'andrei' ? 'drums' : memberId === 'razvan-m' ? 'bass' : memberId === 'gion' ? 'keys' : 'guitar';
+const hint = {
+  drums: 'lovește pad-urile',
+  bass: 'ciupește sau trage peste corzi',
+  guitar: 'trage cu degetul peste corzi',
+  keys: 'cântă pe clape (poți și glisa)',
+}[kind];
+
+const BASS = [
+  { note: 'G2', label: 'Sol' },
+  { note: 'D2', label: 'Re' },
+  { note: 'A1', label: 'La' },
+  { note: 'E1', label: 'Mi' },
+];
+const WHITE = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+const WHITE_RO = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si', 'do'];
+// Black keys sit after white key index i.
+const BLACK = [
+  { note: 'C#4', after: 0 }, { note: 'D#4', after: 1 }, { note: 'F#4', after: 3 }, { note: 'G#4', after: 4 }, { note: 'A#4', after: 5 },
+];
+---
+<div class="inst" style={`--c:${info.color}`}>
+  <p class="inst__who">{info.short} · {info.role}</p>
+  <p class="inst__hint">{hint}{kind === 'guitar' ? ` · acord: ${GUITAR[memberId].chord}` : ''}</p>
+
+  {kind === 'drums' && (
+    <div class="pads" data-instrument="drums" data-member={memberId}>
+      <button type="button" class="pad" data-pad="hat">hi-hat</button>
+      <button type="button" class="pad" data-pad="snare">toba mică</button>
+      <button type="button" class="pad pad--kick" data-pad="kick">toba mare</button>
+    </div>
+  )}
+
+  {(kind === 'bass' || kind === 'guitar') && (
+    <div class:list={['strings', kind === 'bass' && 'strings--bass']} data-instrument={kind} data-member={memberId}>
+      {(kind === 'bass' ? BASS.map((b) => b.note) : GUITAR[memberId].notes).map((note, i, all) => (
+        <div class="string" data-string={note} style={`--w:${kind === 'bass' ? 2.5 + i * 1.1 : 1 + i * 0.45}px`}>
+          <span class="string__line"></span>
+          {kind === 'bass' && <span class="string__label">{BASS[i].label}</span>}
+          {kind === 'guitar' && i === all.length - 1 && <span class="string__label">↕</span>}
+        </div>
+      ))}
+    </div>
+  )}
+
+  {kind === 'keys' && (
+    <div class="keys" data-instrument="keys" data-member={memberId}>
+      {WHITE.map((note, i) => (
+        <div class="key key--white" data-key={note}><span>{WHITE_RO[i]}</span></div>
+      ))}
+      {BLACK.map((b) => (
+        <div class="key key--black" data-key={b.note} style={`--i:${b.after}`}></div>
+      ))}
+    </div>
+  )}
+
+  <button type="button" class="inst__sound" data-enable-sound>🔇 pornește sunetul</button>
+</div>
+
+<style>
+  .inst {
+    display: flex; flex-direction: column; gap: 0.5rem; height: 100%;
+    padding: 0.9rem 0.9rem 0.6rem;
+  }
+  .inst__who { margin: 0; padding-right: 2.6rem; font: 700 1.35rem/1 var(--hand); color: #1b1814; }
+  .inst__hint { margin: 0; font-size: 0.72rem; color: #6b6458; }
+  .inst__sound {
+    align-self: center; font-size: 0.75rem; padding: 0.35rem 0.8rem;
+    color: #1b1814; border-color: #1b1814;
+  }
+  :global(html[data-sound='on']) .inst__sound { display: none; }
+
+  /* Drums */
+  .pads {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.3fr; gap: 0.5rem;
+    touch-action: none;
+  }
+  .pad {
+    border-radius: 12px; border: 0; padding: 0;
+    background: #24201b; color: #f1ede4; font-size: 0.8rem; letter-spacing: 0.04em;
+    box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.35);
+    transition: transform 0.08s, background-color 0.25s;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .pad--kick { grid-column: 1 / -1; border-radius: 50% / 40%; }
+  .pad.is-hit { background: var(--c); color: #1b1814; transform: scale(0.96); transition: none; }
+
+  /* Strings */
+  .strings {
+    flex: 1; position: relative; display: flex; flex-direction: column; justify-content: space-around;
+    background: linear-gradient(90deg, #3a2a1c, #4b3523 40%, #3a2a1c);
+    border-radius: 6px; padding: 0.4rem 0; touch-action: none; user-select: none; -webkit-user-select: none;
+    box-shadow: inset 0 0 0 3px #2a1e14;
+  }
+  .strings::before, .strings::after { /* frets */
+    content: ''; position: absolute; top: 0; bottom: 0; width: 3px; background: #b9b2a2; opacity: 0.6;
+  }
+  .strings::before { left: 18%; }
+  .strings::after { left: 62%; }
+  .string { position: relative; height: 18px; display: flex; align-items: center; }
+  .string__line {
+    display: block; width: 100%; height: var(--w);
+    background: linear-gradient(180deg, #f4ecd8, #a59c87);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+  .string.is-hit .string__line { animation: wobble 0.45s linear; background: var(--c); }
+  .string__label {
+    position: absolute; right: 0.35rem; top: -0.1rem; font-size: 0.6rem; color: #e8dcc0; opacity: 0.8;
+  }
+  @keyframes wobble {
+    0% { transform: scaleY(3); } 15% { transform: translateY(-2px) scaleY(2); } 30% { transform: translateY(2px) scaleY(1.6); }
+    45% { transform: translateY(-1px) scaleY(1.3); } 60% { transform: translateY(1px); } 100% { transform: none; }
+  }
+
+  /* Keys */
+  .keys {
+    flex: 1; position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    background: #1b1814; padding: 2px; border-radius: 6px;
+  }
+  .key { border-radius: 0 0 5px 5px; }
+  .key--white {
+    background: #f6f1e6; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.3rem;
+    font: 0.62rem var(--font); color: #8d887d;
+  }
+  .key--black {
+    position: absolute; top: 2px; height: 58%; width: calc((100% - 4px) / 8 * 0.62);
+    left: calc(2px + (100% - 4px) / 8 * (var(--i) + 1) - (100% - 4px) / 8 * 0.31);
+    background: #121010; z-index: 1;
+  }
+  .key.is-hit { background: var(--c); }
+</style>

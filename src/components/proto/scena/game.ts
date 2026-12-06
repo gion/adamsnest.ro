@@ -103,18 +103,21 @@ export function initScena(): void {
     v.currentTime = 0;
     void v.play().catch(() => {});
   }
-  // Keep a synced video within ~0.25 s of the audio loop; seek only on drift.
+  // The audio clock drives the video: nudge playbackRate for small drift,
+  // seek only for large drift (seeks stutter on phones).
   function syncVideo(dt: number) {
     syncT += dt;
-    if (syncT < 1 || !song.videoSync) return;
+    if (syncT < 0.25 || !song.videoSync) return;
     syncT = 0;
     const v = videos.get(song.id);
     const pos = audio.position();
-    if (!v || pos === null || v.readyState < 2 || !v.duration) return;
+    if (!v || pos === null || v.readyState < 2 || !v.duration || v.paused) return;
     let d = v.currentTime - pos;
     if (d > v.duration / 2) d -= v.duration;
     if (d < -v.duration / 2) d += v.duration;
-    if (Math.abs(d) > 0.25) v.currentTime = Math.min(v.duration - 0.05, pos + 0.05);
+    if (Math.abs(d) > 0.4) { v.currentTime = Math.min(v.duration - 0.05, pos + 0.08); v.playbackRate = 1; }
+    else if (Math.abs(d) > 0.03) v.playbackRate = d > 0 ? 0.94 : 1.06;
+    else v.playbackRate = 1;
   }
   SONGS.forEach(prepare);
 

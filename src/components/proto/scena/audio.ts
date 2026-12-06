@@ -132,7 +132,10 @@ export function createStageAudio(prefetch: string): StageAudio {
     },
     position() {
       if (!ctx || !loopLen || ctx.currentTime < startedAt) return null;
-      return (ctx.currentTime - startedAt) % loopLen;
+      // What's audible now lags currentTime by the output latency.
+      const lat = (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0;
+      const t = ctx.currentTime - startedAt - lat;
+      return t < 0 ? null : t % loopLen;
     },
     setMuted(m) {
       api.muted = m;

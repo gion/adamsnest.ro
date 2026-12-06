@@ -28,8 +28,6 @@ export const SONGS: Song[] = [
     title: 'Viktoria',
     venue: 'live la TVR Iași',
     photo: '/media/viktoria/wide.jpg',
-    // The only frontal wide shot in the TVR edit is 4 s, so it loops on its own.
-    video: '/media/viktoria/wide.mp4',
     aspect: 464 / 1280,
     audio: 'scena',
     gain: { gion: 1.25 },

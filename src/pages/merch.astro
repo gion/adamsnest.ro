@@ -48,7 +48,6 @@ import { CONTEST } from '../components/proto/joc/contest';
             <p class="vk-mono">{p.kind}</p>
             <h2 class="vk-serif">{p.name}</h2>
             <p class="shop__desc">{p.description}</p>
-            <p class="shop__price">{p.price !== null ? `${p.price} lei` : 'Preț în curând'}{!p.confirmed && <span class="vk-mono shop__draft">schiță</span>}</p>
             {p.sizes && (
               <fieldset class="shop__opts" data-sizes>
                 <legend class="vk-mono">Mărime</legend>
@@ -94,7 +93,7 @@ import { CONTEST } from '../components/proto/joc/contest';
       <ol>
         <li>Alegi mărimea, culoarea sau modelul și apeși „Comandă pe Instagram”.</li>
         <li>Mesajul comenzii se copiază, iar Instagram se deschide în conversația cu @{ORDER.instagram}.</li>
-        <li>Lipești mesajul și îl trimiți. Îți răspundem cu prețul final și cum plătești.</li>
+        <li>Lipești mesajul și îl trimiți. Îți răspundem cu prețul și cum plătești.</li>
         <li>Ridici comanda {ORDER.pickup.charAt(0).toLowerCase() + ORDER.pickup.slice(1)}, sau stabilim livrarea.</li>
       </ol>
     </section>
@@ -164,8 +163,6 @@ import { CONTEST } from '../components/proto/joc/contest';
   .shop__info { display: grid; gap: 0.8rem; align-content: start; justify-items: start; }
   .shop__info h2 { font-size: clamp(2.2rem, 9vw, 3.2rem); }
   .shop__desc { margin: 0; color: #cfcec8; line-height: 1.5; }
-  .shop__price { margin: 0; font-family: var(--serif); font-size: 1.6rem; display: flex; align-items: center; gap: 0.8rem; }
-  .shop__draft { color: var(--red); border: 1px solid var(--red); padding: 0.15rem 0.4rem; }
   .shop__opts { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .shop__opts legend { margin-bottom: 0.5rem; }
   .shop__opts input { position: absolute; opacity: 0; pointer-events: none; }

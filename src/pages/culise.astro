@@ -14,8 +14,8 @@ import { ZONES } from '../components/culise/maze';
     </div>
 
     <p class="legend vk-mono" aria-hidden="true">
-      <span><img data-sprite="gion" alt="" />Tu</span>
-      <span><img data-sprite="tech0" alt="" />Gabi</span>
+      <span><img class="photo" src={u('/media/culise/gion-face.jpg')} alt="" />Tu</span>
+      <span><img class="photo gabi" src={u('/media/culise/gabi.jpg')} alt="" />Gabi</span>
       <span><img data-sprite="tech1" alt="" /><img data-sprite="tech2" alt="" />Tehnicieni</span>
       <span><i class="pick"></i>Pene</span>
     </p>
@@ -41,8 +41,8 @@ import { ZONES } from '../components/culise/maze';
       <div class="panel__bottom">
         <h1 class="vk-serif">Prin <em>culise</em></h1>
         <ul class="rules">
-          <li><span class="who"><img data-sprite="gion" alt="" /></span><span><b>Tu ești Gion.</b> Strânge penele trupei prin culise. Săgeți, WASD sau glisează.</span></li>
-          <li><span class="who"><img data-sprite="tech0" alt="" /><img data-sprite="tech1" alt="" /><img data-sprite="tech2" alt="" /></span><span><b>Ei sunt tehnicienii de sunet.</b> Gabi, fostul basist al trupei, acum la sunet, e cel mai rapid.</span></li>
+          <li><span class="who"><img class="photo" src={u('/media/culise/gion-face.jpg')} alt="" /><img data-sprite="gion" alt="" /></span><span><b>Tu ești Gion.</b> Strânge penele trupei prin culise. Săgeți, WASD sau glisează.</span></li>
+          <li><span class="who"><img class="photo gabi" src={u('/media/culise/gabi.jpg')} alt="" /><img data-sprite="tech0" alt="" /><img data-sprite="tech1" alt="" /><img data-sprite="tech2" alt="" /></span><span><b>Ei sunt tehnicienii de sunet.</b> Gabi, fostul basist al trupei, acum la sunet, e cel mai rapid.</span></li>
           <li><span class="who"><i class="pick"></i></span><span><b>Muzica: „Mai mult”, live la TVR Iași.</b> Fiecare zonă e a unui membru. Cu fiecare pană îl auzi mai tare; când o golești, intră de tot.</span></li>
           <li><span class="who"><i class="sheet"></i></span><span><b>Foaia cu setlistul</b> îi trimite la proba de sunet. Prinzi unul: membrul următor îți cântă un solo.</span></li>
           <li><span class="who red">■</span><span><b>Te prind:</b> banda se oprește ca o casetă trasă și pierzi o viață.</span></li>
@@ -83,7 +83,7 @@ import { ZONES } from '../components/culise/maze';
   .count .vk-mono { color: var(--red); letter-spacing: 0.3em; }
 
   .stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 0 3vw; }
-  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  canvas { display: block; }
 
   .msg { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); width: max-content; max-width: 86vw; box-sizing: border-box; padding: 0.9rem 1.2rem; background: rgba(11,11,10,.88); border: 1px solid var(--line); display: grid; gap: 0.4rem; justify-items: center; text-align: center; pointer-events: none; }
   .msg[hidden] { display: none; }
@@ -126,10 +126,13 @@ import { ZONES } from '../components/culise/maze';
   .pick { width: 0.7rem; height: 0.55rem; clip-path: polygon(0 0, 100% 0, 50% 100%); }
   .sheet { width: 0.8rem; height: 1rem; background: repeating-linear-gradient(180deg, var(--paper) 0 2px, #55544f 2px 3px); border-bottom: 2px solid var(--red); }
   .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; max-width: 40rem; }
-  .rules li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.8rem; align-items: center; font-size: 0.9rem; line-height: 1.35; color: #cfcec8; }
+  .rules li { display: grid; grid-template-columns: 6.4rem 1fr; gap: 0.8rem; align-items: center; font-size: 0.9rem; line-height: 1.35; color: #cfcec8; }
   .rules b { color: var(--paper); font-weight: 500; }
   .who { display: flex; gap: 0.15rem; justify-content: flex-end; align-items: center; }
   .who img { height: 1.6rem; image-rendering: pixelated; }
+  img.photo { width: 1.6rem; height: 1.6rem; object-fit: cover; image-rendering: auto; filter: grayscale(1); border: 1px solid var(--red); }
+  .legend img.photo { width: 1.5rem; height: 1.5rem; }
+  img.photo.gabi { border-color: var(--paper); }
   .who .pick { width: 1rem; height: 0.8rem; }
   .who .sheet { width: 1.1rem; height: 1.4rem; }
   .who.red { color: var(--red); font-size: 1.2rem; }

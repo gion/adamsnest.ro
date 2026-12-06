@@ -33,7 +33,7 @@ interface Tech extends Mover {
   releaseAt: number;
   start: { x: number; y: number };
   releaseDelay: number;
-  sprite: HTMLCanvasElement;
+  sprite: Sprite;
   kind: 0 | 1 | 2;
 }
 
@@ -116,39 +116,35 @@ const TECH_ROWS: Record<0 | 1 | 2, string[]> = {
 
 const techSprite = (kind: 0 | 1 | 2) => fromRows(TECH_ROWS[kind]);
 
-/** Pixelates a face out of a real photo into n×n with four grays. */
-function faceSprite(img: HTMLImageElement, crop: [number, number, number, number], frame: string, n = 18): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = n;
-  c.height = n;
-  const g = c.getContext('2d', { willReadFrequently: true })!;
+/** Canvas pixels per art pixel. Pixel art stays blocky; real faces get the extra detail. */
+const HD = 4;
+type Sprite = HTMLCanvasElement & { hd?: number };
+const sw = (c: Sprite) => c.width / (c.hd ?? 1);
+const sh = (c: Sprite) => c.height / (c.hd ?? 1);
+
+/** A real face, black and white, n art pixels square, drawn at full detail. */
+function faceSprite(img: HTMLImageElement, crop: [number, number, number, number], frame: string, n = 18): Sprite {
+  const c: Sprite = document.createElement('canvas');
+  c.hd = HD;
+  c.width = c.height = n * HD;
+  const g = c.getContext('2d')!;
   const [cx, cy, cw, ch] = crop;
-  g.imageSmoothingEnabled = true;
-  g.drawImage(img, cx * img.naturalWidth, cy * img.naturalHeight, cw * img.naturalWidth, ch * img.naturalHeight, 1, 1, n - 2, n - 2);
-  const d = g.getImageData(0, 0, n, n);
-  const levels = [[11, 11, 10], [85, 84, 79], [169, 168, 162], [236, 235, 230]];
-  const bayer = [[0, 2], [3, 1]];
-  const lum = (i: number) => 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2];
-  let lo = 255, hi = 0;
-  for (let i = 0; i < d.data.length; i += 4) { lo = Math.min(lo, lum(i)); hi = Math.max(hi, lum(i)); }
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const i = (y * n + x) * 4;
-    const k = Math.min(3, Math.max(0, Math.floor(((lum(i) - lo) / Math.max(1, hi - lo)) * 3 + (bayer[y % 2][x % 2] + 0.5) / 4)));
-    d.data.set([...levels[k], 255], i);
-  }
-  g.putImageData(d, 0, 0);
   g.fillStyle = frame;
-  g.fillRect(0, 0, n, 1); g.fillRect(0, n - 1, n, 1); g.fillRect(0, 0, 1, n); g.fillRect(n - 1, 0, 1, n);
+  g.fillRect(0, 0, c.width, c.height);
+  g.filter = 'grayscale(1) contrast(1.15)';
+  g.drawImage(img, cx * img.naturalWidth, cy * img.naturalHeight, cw * img.naturalWidth, ch * img.naturalHeight, HD, HD, (n - 2) * HD, (n - 2) * HD);
   return c;
 }
 
-/** Headphone band and cups drawn over a face sprite. */
-function withHeadphones(face: HTMLCanvasElement, color: string): HTMLCanvasElement {
-  const n = face.width;
-  const c = document.createElement('canvas');
-  c.width = n + 4; c.height = n + 3;
+/** Headphone band and cups (in art pixels) around a face. */
+function withHeadphones(face: Sprite, color: string): Sprite {
+  const n = sw(face);
+  const c: Sprite = document.createElement('canvas');
+  c.hd = HD;
+  c.width = (n + 4) * HD; c.height = (n + 3) * HD;
   const g = c.getContext('2d')!;
-  g.drawImage(face, 2, 3);
+  g.drawImage(face, 2 * HD, 3 * HD);
+  g.scale(HD, HD);
   g.fillStyle = color;
   g.fillRect(4, 0, n - 4, 1); g.fillRect(3, 1, 1, 1); g.fillRect(n, 1, 1, 1);
   g.fillRect(2, 2, 1, 4); g.fillRect(n + 1, 2, 1, 4);
@@ -163,20 +159,6 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
     i.onerror = () => res(null);
     i.src = src;
   });
-}
-
-/** Hollow version of a sprite: techs on their way to soundcheck. */
-function outline(sprite: HTMLCanvasElement, color: string): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = sprite.width; c.height = sprite.height;
-  const g = c.getContext('2d')!;
-  const src = sprite.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < c.width && y < c.height && src[(y * c.width + x) * 4 + 3] > 0;
-  g.fillStyle = color;
-  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
-    if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) g.fillRect(x, y, 1, 1);
-  }
-  return c;
 }
 
 // 3×5 pixel letters for the name tags above the sprites.
@@ -205,8 +187,8 @@ export function initCulise(): void {
   const root = document.querySelector<HTMLElement>('.culise')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
   const ctx = canvas.getContext('2d')!;
-  canvas.width = BW;
-  canvas.height = BH;
+  canvas.width = BW * HD;
+  canvas.height = BH * HD;
   const $ = <E extends HTMLElement>(s: string) => root.querySelector<E>(s)!;
   const intro = $('[data-intro]');
   const done = $('[data-done]');
@@ -221,13 +203,12 @@ export function initCulise(): void {
   const audio = createCuliseAudio();
 
   // Sprites: Gion from his band photo, Gabi from his photo when we have one.
-  let playerSprite: HTMLCanvasElement = fromRows(Array(18).fill('r'.repeat(18)));
+  let playerSprite: Sprite = fromRows(Array(20).fill('r'.repeat(20)));
   const techs: Tech[] = [
     { name: 'Gabi', line: 'Gabi te-a prins lângă pupitru.', kind: 0, start: { ...DESK_EXIT }, releaseDelay: 0 },
     { name: 'omul de la monitoare', line: 'Te-a prins omul de la monitoare: „Pe cine vrei mai tare în căști?”', kind: 1, start: { x: 9, y: 10 }, releaseDelay: 3 },
     { name: 'omul cu cablurile', line: 'Te-a prins omul cu cablurile: „Ai călcat pe XLR.”', kind: 2, start: { x: 11, y: 10 }, releaseDelay: 7 },
   ].map((t) => ({ ...t, x: t.start.x, y: t.start.y, dir: null, p: 0, mode: 'wait' as Mode, releaseAt: 0, sprite: techSprite(t.kind as 0 | 1 | 2) })) as Tech[];
-  let scaredSprites = techs.map((t) => outline(t.sprite, LIGHT));
 
   // The same sprites in the intro legend and the top bar.
   function showSprites() {
@@ -238,14 +219,13 @@ export function initCulise(): void {
   showSprites();
 
   void loadImg(u('/media/band/gion.jpg')).then((img) => {
-    if (img) playerSprite = faceSprite(img, [0.542, 0.158, 0.219, 0.175], RED);
+    if (img) playerSprite = faceSprite(img, [0.555, 0.175, 0.185, 0.148], RED, 20);
     showSprites();
   });
   void loadImg(u('/media/culise/gabi.jpg')).then((img) => {
     // gabi.jpg is a square crop of his face.
     if (!img) return;
-    techs[0].sprite = withHeadphones(faceSprite(img, [0, 0, 1, 1], PAPER, 16), RED);
-    scaredSprites = techs.map((t) => outline(t.sprite, LIGHT));
+    techs[0].sprite = withHeadphones(faceSprite(img, [0.1, 0.06, 0.8, 0.8], PAPER, 18), RED);
     showSprites();
   });
 
@@ -372,6 +352,7 @@ export function initCulise(): void {
   });
 
   function draw() {
+    ctx.setTransform(HD, 0, 0, HD, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(wallLayer, 0, 0);
     // Picks: a tiny plectrum shape.
@@ -409,25 +390,28 @@ export function initCulise(): void {
     // Techs.
     techs.forEach((t, i) => {
       const p = pos(t);
-      let sprite = t.sprite;
-      if (t.mode === 'scared') {
-        const left = scaredUntil - now;
-        sprite = left < 2 && Math.floor(now * 6) % 2 === 0 ? t.sprite : scaredSprites[i];
-      } else if (t.mode === 'home') {
-        sprite = scaredSprites[i];
-        if (Math.floor(now * 10) % 2) return;
-      }
+      const sprite: Sprite = t.sprite;
+      // Off to soundcheck: faded, blinking back in the last two seconds.
+      let alpha = 1;
+      if (t.mode === 'scared') alpha = scaredUntil - now < 2 && Math.floor(now * 6) % 2 === 0 ? 1 : 0.3;
+      else if (t.mode === 'home') { if (Math.floor(now * 10) % 2) return; alpha = 0.3; }
       const bob = t.mode === 'wait' ? Math.round(Math.sin(now * 5 + i) * 1) : 0;
-      const sx = Math.round(p.x * T + T / 2 - sprite.width / 2), sy = Math.round(p.y * T + T / 2 - sprite.height / 2) + bob;
-      ctx.drawImage(sprite, sx, sy);
-      if (t.kind === 0 && (t.mode === 'chase' || t.mode === 'exit')) tag(ctx, 'GABI', sx + sprite.width / 2, sy - 7, RED);
+      const sx = Math.round(p.x * T + T / 2 - sw(sprite) / 2), sy = Math.round(p.y * T + T / 2 - sh(sprite) / 2) + bob;
+      ctx.globalAlpha = alpha;
+      ctx.imageSmoothingEnabled = !!sprite.hd;
+      ctx.drawImage(sprite, sx, sy, sw(sprite), sh(sprite));
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = 1;
+      if (t.kind === 0 && (t.mode === 'chase' || t.mode === 'exit')) tag(ctx, 'GABI', sx + sw(sprite) / 2, sy - 7, RED);
     });
     // Gion.
     const p = pos(player);
     const blink = state === 'caught' && Math.floor(now * 8) % 2 === 0;
-    const px = Math.round(p.x * T + T / 2 - playerSprite.width / 2), py = Math.round(p.y * T + T / 2 - playerSprite.height / 2);
-    if (!blink) ctx.drawImage(playerSprite, px, py);
-    if (state === 'ready' || (state === 'play' && now - startedAt < 4)) tag(ctx, 'TU', px + playerSprite.width / 2, py - 7, PAPER);
+    const px = Math.round(p.x * T + T / 2 - sw(playerSprite) / 2), py = Math.round(p.y * T + T / 2 - sh(playerSprite) / 2);
+    ctx.imageSmoothingEnabled = !!playerSprite.hd;
+    if (!blink) ctx.drawImage(playerSprite, px, py, sw(playerSprite), sh(playerSprite));
+    ctx.imageSmoothingEnabled = false;
+    if (state === 'ready' || (state === 'play' && now - startedAt < 4)) tag(ctx, 'TU', px + sw(playerSprite) / 2, py - 7, PAPER);
   }
 
   // ---------- movement ----------

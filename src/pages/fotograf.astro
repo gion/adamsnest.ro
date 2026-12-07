@@ -34,7 +34,7 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
     </div>
 
     <section class="panel" data-intro>
-      <img class="panel__img" src={u('/media/band/wall.jpg')} alt="Adam's Nest la zid, alb-negru" />
+      <img class="panel__img phope" src={u('/media/fotograf/phope.jpg')} alt="Andrei Popa, The Phope, la Electric Castle" />
       <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · Poza perfectă</span></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Poza <em>perfectă</em></h1>
@@ -55,7 +55,7 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
           <div><dt class="vk-mono">Timp</dt><dd class="vk-serif" data-done-time></dd></div>
         </dl>
         <div class="album" data-album></div>
-        <p class="vk-mono credit">Fotograful adevărat: <a class="ig" href="https://www.instagram.com/the_phope/" target="_blank" rel="noopener">Andrei Popa · @the_phope</a></p>
+        <p class="vk-mono credit"><img src={u('/media/fotograf/phope.jpg')} alt="" />Fotograful adevărat: <a class="ig" href="https://www.instagram.com/the_phope/" target="_blank" rel="noopener">Andrei Popa · @the_phope</a></p>
         <div class="save"><button class="vk-btn" type="button" data-save><span class="dot"></span>Salvează albumul</button><span class="vk-mono">Pe iPhone: Salvează imaginea → ajunge în Poze</span></div>
         <EndCta />
       </div>
@@ -205,7 +205,9 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
   .press img { max-width: 100%; max-height: 72vh; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
   .press .vk-mono { color: var(--paper); margin: 0; text-align: center; }
   .ig { color: var(--paper); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 0.2em; }
-  .credit { margin: 0; }
+  .credit { margin: 0; display: flex; align-items: center; gap: 0.8rem; }
+  .credit img { width: 3rem; height: 3rem; object-fit: cover; object-position: 55% 30%; border-radius: 50%; }
+  .panel__img.phope { object-position: 55% 30%; height: 72%; }
   .save { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
   .album :global(figure) { margin: 0; display: grid; gap: 0.35rem; }

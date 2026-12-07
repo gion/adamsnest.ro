@@ -101,8 +101,6 @@ export const SECTIONS: { from: number; name: string }[] = [
   { from: SOLO[1], name: 'Înapoi în buclă' },
   { from: 134, name: 'Final' },
 ];
-/** Lyric line over a bar (bar index → text). Empty until Gion sends the lyrics. */
-export const LYRICS: Record<number, string> = {};
 export const sectionAt = (i: number) => [...SECTIONS].reverse().find((s) => i >= s.from)!.name;
 
 export const SONG = {

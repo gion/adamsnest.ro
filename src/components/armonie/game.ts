@@ -1,6 +1,6 @@
 import { say } from '../../scripts/device';
 import { createSongAudio, type Strike } from './audio';
-import { BAR_COUNT, CUES, END, IN_KEY, LABEL, LICKS, LYRICS, NAME, OUT_KEY, barAt, barStart, sectionAt, type Chord, type Cue } from './chart';
+import { BAR_COUNT, CUES, END, IN_KEY, LABEL, LICKS, NAME, OUT_KEY, barAt, barStart, sectionAt, type Chord, type Cue } from './chart';
 import { createKeys } from './keys';
 
 const LATE = 0.32; // s after the change a pick still counts (late)
@@ -30,7 +30,6 @@ export function initGame(root: HTMLElement) {
   const scoreEl = $(root, '[data-score]');
   const streakEl = $(root, '[data-streak]');
   const sectionEl = $(root, '[data-section]');
-  const lyricEl = $(root, '[data-lyric]');
   const verdictEl = $(root, '[data-verdict]');
   const countEl = $(root, '[data-count]');
   const intro = $(root, '[data-intro]');
@@ -75,7 +74,7 @@ export function initGame(root: HTMLElement) {
     plays = CUES.filter((c) => c.end > from + 1).map((c) => ({ ...c, opts: options(c), pick: null, at: 0, strike: null, result: null, sounded: false, released: false }));
     active = 0; streak = 0; best = 0; licks = 0; lastSection = ''; optsKey = '';
     scoreEl.textContent = '100'; streakEl.textContent = '';
-    verdictEl.textContent = ''; lyricEl.textContent = '';
+    verdictEl.textContent = '';
     keys.release();
     showOptions(0);
   }
@@ -174,7 +173,6 @@ export function initGame(root: HTMLElement) {
     const curBar = barAt(Math.max(0, t));
     const sec = sectionAt(curBar);
     if (sec !== lastSection) { lastSection = sec; sectionEl.textContent = sec; }
-    lyricEl.textContent = LYRICS[curBar] || '';
     // countdown: beats left until the next change, shown in its last bar
     const next = plays[active];
     if (next && !next.solo) {

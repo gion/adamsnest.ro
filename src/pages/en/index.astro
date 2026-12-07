@@ -1,0 +1,74 @@
+---
+// Short English page about the band, for international search and AI answers.
+import { u } from '../../scripts/url';
+import Base from '../../layouts/Base.astro';
+import band from '../../data/band.json';
+import '../../components/viktoria/viktoria.css';
+import '../../components/info/info.css';
+import { upcoming, fmtDateEn, fmtTime, address } from '../../data/concerts';
+
+const ROLE_EN: Record<string, string> = {
+  'voce, chitară': 'vocals, guitar', 'chitară, voce': 'guitar, vocals', bas: 'bass', tobe: 'drums', clape: 'keys',
+};
+const next = upcoming();
+const first = next[0];
+const summary = first
+  ? `Next concert: ${first.name}, ${fmtDateEn(first.start)}, ${fmtTime(first.start)}, at ${address(first)}.`
+  : 'No shows announced right now. Follow @adams.nest on Instagram for new dates.';
+---
+<Base
+  lang="en"
+  title="Adam's Nest · alternative rock band from Iași, Romania"
+  description={`Adam's Nest is an alternative rock band from Iași, Romania, formed in 2017. ${summary}`}
+>
+  <main class="vk info">
+    <nav class="info__top">
+      <a class="vk-mono" href={u('/')} hreflang="ro" lang="ro">← Adam's Nest (română)</a>
+      <a class="vk-mono" href={u('/concerte/')} hreflang="ro" lang="ro">Concerte</a>
+    </nav>
+
+    <header>
+      <p class="vk-mono">About</p>
+      <h1 class="vk-serif">Adam's <em>Nest</em></h1>
+    </header>
+
+    <p class="info__lead">Adam's Nest is an alternative rock band from Iași, Romania, formed in 2017. They sing in Romanian.</p>
+
+    <section>
+      <h2>Concerts</h2>
+      <p>{summary}</p>
+      {next.map((c) => (
+        <div class="info__event">
+          <h3>{c.name}</h3>
+          <dl>
+            <dt class="vk-mono">Date</dt><dd><time datetime={c.start}>{fmtDateEn(c.start)}</time></dd>
+            <dt class="vk-mono">Time</dt><dd>{c.doors && <>doors {fmtTime(c.doors)}, </>}music {fmtTime(c.start)}</dd>
+            <dt class="vk-mono">Venue</dt><dd>{address(c)}</dd>
+            {c.tickets && <><dt class="vk-mono">Tickets</dt><dd><a href={c.tickets} target="_blank" rel="noopener">iabilet.ro ↗</a></dd></>}
+          </dl>
+          <p>{c.en}</p>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2>Line-up</h2>
+      <ul>{band.members.map((m) => <li>{m.name}: {ROLE_EN[m.role] ?? m.role}</li>)}</ul>
+    </section>
+
+    <section>
+      <h2>Releases</h2>
+      <ul>
+        <li><em lang="ro">Plecări</em> (LP, 2025)</li>
+        <li><em lang="ro">Irezistibil</em> (LP, 2020)</li>
+        <li><em>Adam's Nest</em> (EP, 2018)</li>
+      </ul>
+      <div class="info__links">
+        <a class="vk-btn" href={band.links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
+        <a class="vk-btn" href={band.links.bandcamp} target="_blank" rel="noopener">Bandcamp ↗</a>
+        <a class="vk-btn" href={band.links.instagram} target="_blank" rel="noopener">Instagram ↗</a>
+        <a class="vk-btn" href={band.links.facebook} target="_blank" rel="noopener">Facebook ↗</a>
+      </div>
+    </section>
+  </main>
+</Base>

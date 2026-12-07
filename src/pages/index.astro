@@ -4,9 +4,12 @@ import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import { CHAPTERS } from '../components/viktoria/data';
 import band from '../data/band.json';
+import { upcoming, fmtDateRo, fmtTime } from '../data/concerts';
+const next = upcoming();
+const nextLine = next[0] ? ` Următorul concert: ${fmtDateRo(next[0].start)}, ${fmtTime(next[0].start)}, ${next[0].venue.name}, ${next[0].venue.city}.` : '';
 import '../components/viktoria/viktoria.css';
 ---
-<Base title="Adam's Nest · Viktoria (live)" description="Adam's Nest, rock alternativ din Iași. Ascultă «Viktoria» live, instrument cu instrument." image={u("/og.png")}>
+<Base title="Adam's Nest · Viktoria (live)" description={`Adam's Nest, rock alternativ din Iași. Ascultă «Viktoria» live, instrument cu instrument.${nextLine}`} image={u("/og.png")}>
   <div class="vk">
     <header class="vk-hero" data-hero>
       <Photo class="vk-hero__img" src="band/street" alt="Adam's Nest, noaptea, pe o stradă din Iași" loading="eager" fetchpriority="high" />
@@ -80,8 +83,12 @@ import '../components/viktoria/viktoria.css';
         <section>
           <h3>Concerte</h3>
           <ul>
-            <li><span>13 dec 2026 · Day Concert, Acaju Cafe, Iași</span><a class="vk-mono" href="https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/" target="_blank" rel="noopener">bilete ↗</a></li>
+            {next.map((c) => (
+              <li><span><time datetime={c.start}>{fmtDateRo(c.start)}, {fmtTime(c.start)}</time> · {c.name}, {c.venue.name}, {c.venue.city}</span>{c.tickets && <a class="vk-mono" href={c.tickets} target="_blank" rel="noopener">bilete ↗</a>}</li>
+            ))}
+            {next.length === 0 && <li><span>Nicio dată anunțată acum. Urmărește-ne pe Instagram.</span></li>}
           </ul>
+          <div><a class="vk-btn" href={u("/concerte/")}>Toate concertele</a></div>
         </section>
         <section>
           <h3>Discografie</h3>
@@ -129,7 +136,7 @@ import '../components/viktoria/viktoria.css';
 
       <footer class="vk-foot">
         <span class="vk-mono">© {new Date().getFullYear()} Adam's Nest · Iași</span>
-        <span><a class="vk-mono" href={u("/concurs-bilete-13-decembrie-acaju-iasi/")}>concurs</a> · <a class="vk-mono" href={u("/angry-manifest/")}>angry manifest</a> · <a class="vk-mono" href={u("/setlist/")}>spre scenă</a> · <a class="vk-mono" href={u("/mai-mult/")}>mai mult</a> · <a class="vk-mono" href={u("/soundcheck/")}>soundcheck</a> · <a class="vk-mono" href={u("/paduri/")}>păduri</a> · <a class="vk-mono" href={u("/fotograf/")}>poza perfectă</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
+        <span><a class="vk-mono" href={u("/concerte/")}>concerte</a> · <a class="vk-mono" href={u("/en/")} hreflang="en">english</a> · <a class="vk-mono" href={u("/concurs-bilete-13-decembrie-acaju-iasi/")}>concurs</a> · <a class="vk-mono" href={u("/angry-manifest/")}>angry manifest</a> · <a class="vk-mono" href={u("/setlist/")}>spre scenă</a> · <a class="vk-mono" href={u("/mai-mult/")}>mai mult</a> · <a class="vk-mono" href={u("/soundcheck/")}>soundcheck</a> · <a class="vk-mono" href={u("/paduri/")}>păduri</a> · <a class="vk-mono" href={u("/fotograf/")}>poza perfectă</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
       </footer>
     </section>
 

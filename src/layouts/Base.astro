@@ -2,24 +2,76 @@
 import { u } from '../scripts/url';
 import '../styles/global.css';
 import band from '../data/band.json';
+import { upcoming, musicEvent } from '../data/concerts';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Keep the page out of search results (prototypes, redirects). */
+  noindex?: boolean;
+  lang?: 'ro' | 'en';
 }
 
 const {
   title = `${band.name} · ${band.tagline}`,
   description = `${band.name}, trupă de rock alternativ din Iași. Muzică, concerte și un cuib în care fiecare instrument prinde viață când dai scroll.`,
   image = u('/og.png'),
+  noindex = Astro.url.pathname.startsWith(u('/v/')),
+  lang = 'ro',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
+const home = new URL(u('/'), Astro.site).href;
+const bandId = `${new URL('/', Astro.site)}#band`;
+const concertsUrl = new URL(u('/concerte/'), Astro.site).href;
+
+// Structured data for search engines and AI answer engines: who the band is,
+// who plays what, the releases, and the next concerts (MusicEvent).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#site`,
+      url: home,
+      name: band.name,
+      inLanguage: ['ro', 'en'],
+      publisher: { '@id': bandId },
+    },
+    {
+      '@type': 'MusicGroup',
+      '@id': bandId,
+      name: band.name,
+      alternateName: ['Adams Nest', 'Addams Nest', 'Adam’s Nest'],
+      url: home,
+      logo: new URL(u('/favicon.svg'), Astro.site).href,
+      image: ogImage.href,
+      description: "Adam's Nest este o trupă de rock alternativ din Iași, România, formată în 2017. Alternative rock band from Iași, Romania, formed in 2017.",
+      genre: ['Alternative rock', 'Indie rock'],
+      foundingDate: '2017',
+      foundingLocation: { '@type': 'Place', name: 'Iași, România' },
+      location: { '@type': 'Place', name: 'Iași, România' },
+      sameAs: Object.values(band.links),
+      member: band.members.map((m) => ({
+        '@type': 'OrganizationRole',
+        roleName: m.role,
+        member: { '@type': 'Person', name: m.name, ...(m.id === 'gion' ? { url: 'https://gion.here' } : {}) },
+      })),
+      album: [
+        { '@type': 'MusicAlbum', name: 'Plecări', datePublished: '2025', albumProductionType: 'https://schema.org/StudioAlbum' },
+        { '@type': 'MusicAlbum', name: 'Irezistibil', datePublished: '2020', albumProductionType: 'https://schema.org/StudioAlbum' },
+        { '@type': 'MusicAlbum', name: "Adam's Nest", datePublished: '2018', albumReleaseType: 'https://schema.org/EPRelease' },
+      ],
+      event: upcoming().map((c) => ({ '@id': `${concertsUrl}#${c.id}` })),
+    },
+    ...upcoming().map((c) => musicEvent(c, Astro.site!, concertsUrl, ogImage.href)),
+  ],
+};
 ---
 <!doctype html>
-<html lang="ro">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -27,13 +79,17 @@ const ogImage = new URL(image, Astro.site);
     <script is:inline>if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.documentElement.classList.add('is-desk');</script>
     <link rel="icon" type="image/svg+xml" href={u("/favicon.svg")} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="alternate" type="text/plain" title="llms.txt" href={u('/llms.txt')} />
+    <link rel="sitemap" type="application/xml" href={u('/sitemap.xml')} />
     <title>{title}</title>
     <meta name="description" content={description} />
 
     <!-- Open Graph / share previews (WhatsApp, Facebook, Instagram DM) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={band.name} />
-    <meta property="og:locale" content="ro_RO" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'ro_RO'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'ro_RO' : 'en_GB'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -43,16 +99,7 @@ const ogImage = new URL(image, Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <script type="application/ld+json" set:html={JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'MusicGroup',
-      name: band.name,
-      url: Astro.site,
-      genre: 'Alternative rock',
-      foundingLocation: 'Iași, România',
-      sameAs: Object.values(band.links),
-      member: band.members.map((m) => ({ '@type': 'Person', name: m.name })),
-    })} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <slot />

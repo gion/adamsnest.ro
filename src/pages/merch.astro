@@ -108,6 +108,7 @@ import { CONTEST } from '../components/proto/joc/contest';
 <script>
   import { ORDER } from '../data/merch';
   import { setupShirtPreview } from '../scripts/shirt-preview';
+  import { track } from '../scripts/analytics';
   document.querySelectorAll<HTMLElement>('[data-product]').forEach((card) => {
     const btn = card.querySelector<HTMLButtonElement>('[data-order]');
     if (!btn) return;
@@ -125,6 +126,7 @@ import { CONTEST } from '../components/proto/joc/contest';
     updatePreview();
 
     btn.addEventListener('click', async () => {
+      track('merch_order_clicked', { product: btn.dataset.order! });
       const size = card.querySelector<HTMLInputElement>('[data-sizes] input:checked')?.value;
       const parts = [btn.dataset.name, size && `mărimea ${size}`, selectedVariant()?.dataset.orderOption].filter(Boolean);
       const text = `Salut! Aș vrea să comand: ${parts.join(', ')}. (de pe adamsnest.ro)`;

@@ -12,7 +12,7 @@ import '../components/viktoria/viktoria.css';
 ---
 <Base title="Adam's Nest · Viktoria (live)" description={`Adam's Nest, rock alternativ din Iași. Ascultă «Viktoria» live, instrument cu instrument.${nextLine}`} image={u("/og.png")}>
   <div class="vk">
-    <header class="vk-hero" data-hero>
+    <header class="vk-hero" data-hero data-analytics-section="hero">
       <Photo class="vk-hero__img" src="band/street" alt="Adam's Nest, noaptea, pe o stradă din Iași" loading="eager" fetchpriority="high" />
       <div class="vk-hero__top">
         <a class="vk-mono" href={u("/")}>Adam's Nest</a>
@@ -27,7 +27,7 @@ import '../components/viktoria/viktoria.css';
       </div>
     </header>
 
-    <section class="vk-intro">
+    <section class="vk-intro" data-analytics-section="intro">
       <p class="vk-mono">01 · Viktoria (live, TVR Iași)</p>
       <p class="vk-serif vk-intro__statement">O piesă cântată de cinci oameni. <em>Ascultă-i pe rând.</em></p>
       <figure class="vk-wide">
@@ -37,7 +37,7 @@ import '../components/viktoria/viktoria.css';
     </section>
 
     {CHAPTERS.map((c, i) => (
-      <section class="vk-ch" data-ch={c.id}>
+      <section class="vk-ch" data-ch={c.id} data-analytics-section={`member-${c.id}`}>
         <div class="vk-ch__pin">
           <div class="vk-ch__media">
             <Photo class="vk-ch__photo" src={`band/${c.id}`} alt={`${c.name}, ${c.role.toLowerCase()}`} sizes="(min-width: 900px) 53vw, 100vw" />
@@ -62,7 +62,7 @@ import '../components/viktoria/viktoria.css';
       </section>
     ))}
 
-    <section class="vk-final" data-final>
+    <section class="vk-final" data-final data-analytics-section="full-band">
       <div class="vk-final__head">
         <p class="vk-mono">06 · Toată trupa</p>
         <h2 class="vk-serif">Împreună.</h2>
@@ -81,7 +81,7 @@ import '../components/viktoria/viktoria.css';
       </div>
 
       <div class="vk-info">
-        <section>
+        <section data-analytics-section="concerts">
           <h3>Concerte</h3>
           <ul>
             {next.map((c) => (
@@ -91,7 +91,7 @@ import '../components/viktoria/viktoria.css';
           </ul>
           <div><a class="vk-btn" href={u("/concerte/")}>Toate concertele</a></div>
         </section>
-        <section>
+        <section data-analytics-section="discography">
           <h3>Discografie</h3>
           <ul>
             <li><span>Plecări</span><span class="vk-mono">LP · 2025</span></li>
@@ -99,7 +99,7 @@ import '../components/viktoria/viktoria.css';
             <li><span>Adam's Nest</span><span class="vk-mono">EP · 2018</span></li>
           </ul>
         </section>
-        <section>
+        <section data-analytics-section="games">
           <h3><a href={u("/cuibul-de-joaca/")}>Cuibul de joacă</a></h3>
           <p class="vk-ch__line"><strong>{GAMES[0].title}.</strong> {GAMES[0].contest?.line}</p>
           <div class="vk-links"><a class="vk-btn" href={u(GAMES[0].path)}><span class="dot"></span>{GAMES[0].cta}</a><a class="vk-btn" href={u(GAMES[0].contest!.path)}>Cum participi</a></div>
@@ -110,7 +110,7 @@ import '../components/viktoria/viktoria.css';
           </ul>
           <div><a class="vk-btn" href={u("/cuibul-de-joaca/")}>Toate jocurile</a></div>
         </section>
-        <section>
+        <section data-analytics-section="merch">
           <h3>Magazin</h3>
           <p class="vk-ch__line">Tricouri, tote bags, magneți, brelocuri și pene de chitară. Comanzi pe Instagram, ridici la concert.</p>
           <div><a class="vk-btn" href={u("/merch/")}><span class="dot"></span>Vezi magazinul</a></div>

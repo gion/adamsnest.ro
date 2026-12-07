@@ -3,5 +3,6 @@ dist/
 .astro/
 .env
 .env.*
+!.env.example
 .DS_Store
 public/audio/

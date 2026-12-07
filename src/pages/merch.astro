@@ -126,8 +126,12 @@ import { CONTEST } from '../components/proto/joc/contest';
     updatePreview();
 
     btn.addEventListener('click', async () => {
-      track('merch_order_clicked', { product: btn.dataset.order! });
       const size = card.querySelector<HTMLInputElement>('[data-sizes] input:checked')?.value;
+      track('merch_order_started', {
+        product_id: card.dataset.product!,
+        has_size: Boolean(size),
+        has_variant: Boolean(selectedVariant()),
+      });
       const parts = [btn.dataset.name, size && `mărimea ${size}`, selectedVariant()?.dataset.orderOption].filter(Boolean);
       const text = `Salut! Aș vrea să comand: ${parts.join(', ')}. (de pe adamsnest.ro)`;
       try { await navigator.clipboard.writeText(text); } catch { /* clipboard blocked; DM still opens */ }

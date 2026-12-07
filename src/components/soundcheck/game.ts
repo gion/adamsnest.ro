@@ -5,6 +5,7 @@
 // averaged over the song.
 import { CHANNELS, type Channel } from './channels';
 import { createMixAudio } from './audio';
+import { track } from '../../scripts/analytics';
 
 const ZONE = 0.075; // half-height of the OK zone
 const DB_RANGE = 34; // dB per full fader travel around the target
@@ -372,6 +373,7 @@ export function initSoundcheck(): void {
     audio.stop();
     video.pause();
     const pct = Math.round((score / Math.max(1, scored)) * 100);
+    track('soundcheck_game_completed', { score_percent: pct });
     $('[data-done-score]').textContent = `${pct}%`;
     $('[data-done-title]').innerHTML = pct >= 90 ? 'Sunet de <em>album</em>' : pct >= 75 ? 'Sala a <em>plecat fericită</em>' : pct >= 55 ? 'S-a auzit <em>trupa</em>' : 'Seară <em>grea</em> la pupitru';
     $('[data-done-line]').textContent = `„Mai mult” s-a auzit ${pct}% cum trebuie. Vântul, veverița și berea n-au avut nicio șansă${pct >= 75 ? '' : ' (aproape)'}.`;
@@ -404,6 +406,7 @@ export function initSoundcheck(): void {
     video.currentTime = 0;
     void video.play().catch(() => {});
     playing = true;
+    track('soundcheck_game_started');
     say('Soundcheck', 'Ridică fiecare canal în zona lui. Trupa începe.');
   }
 

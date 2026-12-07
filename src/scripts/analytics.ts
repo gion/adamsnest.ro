@@ -1,6 +1,7 @@
 import type { PostHog } from 'posthog-js/dist/module.slim';
+import { CONCERTS } from '../data/concerts';
 
-const key = import.meta.env.PUBLIC_POSTHOG_KEY?.trim();
+const key = import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN?.trim() || import.meta.env.PUBLIC_POSTHOG_KEY?.trim();
 const host = import.meta.env.PUBLIC_POSTHOG_HOST?.trim() || 'https://eu.i.posthog.com';
 const enabled = import.meta.env.PROD && Boolean(key);
 let client: Promise<PostHog | null> | undefined;
@@ -8,6 +9,7 @@ let installed = false;
 
 function allowed(): boolean {
   return enabled && typeof window !== 'undefined'
+    && !new URLSearchParams(location.search).has('autopilot')
     && navigator.doNotTrack !== '1' && navigator.doNotTrack !== 'yes'
     && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
 }
@@ -66,6 +68,12 @@ export function initAnalytics(): void {
       destination_path: url.pathname,
       placement: anchor.closest('[data-analytics-section]')?.getAttribute('data-analytics-section') || 'page',
     });
+    const show = CONCERTS.find((concert) => {
+      if (!concert.tickets) return false;
+      const tickets = new URL(concert.tickets);
+      return tickets.origin === url.origin && tickets.pathname === url.pathname;
+    });
+    if (show) track('ticket_link_followed', { show_id: show.id });
   };
   document.addEventListener('click', outbound);
   document.addEventListener('auxclick', outbound);

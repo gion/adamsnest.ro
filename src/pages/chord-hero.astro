@@ -1,0 +1,179 @@
+---
+import Photo from '../components/Photo.astro';
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import '../components/viktoria/viktoria.css';
+import EndCta from '../components/end-cta/EndCta.astro';
+---
+<Base title="Găsește armonia · ajută-l pe Gion la clape · Adam's Nest" description="Joc pe „Viktoria” de la Adam's Nest. Trupa cântă fără clape; tu alegi ce acord apasă Gion la fiecare măsură. Dacă sună bine, ai găsit armonia." image={u('/media/viktoria/keys.jpg')}>
+  <div class="vk ch" data-game>
+    <div class="top">
+      <a class="vk-mono home" href={u('/')}>← Adam's Nest</a>
+      <div class="count"><span class="vk-serif"><span data-score>100</span><small>%</small></span><span class="vk-mono">armonie</span></div>
+      <button class="vk-mono" type="button" data-mute>Sunet on</button>
+    </div>
+    <div class="bar"><span data-progress></span></div>
+
+    <main class="stage">
+      <p class="vk-mono sec" data-section>Intro</p>
+      <canvas class="lane" data-lane aria-hidden="true"></canvas>
+      <div class="cue">
+        <div class="beats" data-count data-left="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="verdict vk-mono" data-verdict aria-live="polite"></p>
+      </div>
+      <p class="lyric vk-serif" data-lyric></p>
+      <div class="opts" role="group" aria-label="Alege acordul pentru măsura următoare">
+        {[0, 1, 2].map((i) => (
+          <button class="opt" type="button" data-opt={i} disabled>
+            <span class="opt__label vk-serif" data-label>·</span>
+            <span class="opt__meta vk-mono"><span data-name></span><kbd class="t-desk">{i + 1}</kbd></span>
+          </button>
+        ))}
+      </div>
+      <p class="vk-mono hint"><span data-hint></span> · <span data-streak></span></p>
+    </main>
+
+    <div class="keys" data-keys aria-label="Clapele lui Gion, văzute de sus">
+      <canvas></canvas>
+    </div>
+
+    <section class="panel" data-intro>
+      <Photo class="panel__img" src="band/gion" alt="Gion la clape" loading="eager" />
+      <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · Viktoria</span></div>
+      <div class="panel__bottom">
+        <h1 class="vk-serif">Găsește <em>armonia</em></h1>
+        <p class="lead">El e Gion, la clape. Trupa a pornit „Viktoria” fără el, iar Gion caută acordurile din mers. Ajută-l: la fiecare măsură alegi ce acord apasă. Dacă sună bine, ai găsit armonia. Dacă nu, o să se audă.</p>
+        <p class="vk-mono">Cu sunet · un acord pe măsură · alegi înainte de linie<span class="t-desk"> · tastatură: 1 2 3</span></p>
+        <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Pornește piesa</button></div>
+      </div>
+    </section>
+
+    <p class="vk-mono loading" data-loading hidden></p>
+
+    <section class="panel done" data-done hidden>
+      <div class="done__in">
+        <div class="panel__top static"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Final · Găsește armonia</span></div>
+        <p class="vk-serif big" data-done-score>0%</p>
+        <p class="lead" data-done-line></p>
+        <dl class="stats">
+          <div><dt class="vk-mono">Acorduri bune</dt><dd class="vk-serif" data-done-right></dd></div>
+          <div><dt class="vk-mono">Serie maximă</dt><dd class="vk-serif" data-done-streak></dd></div>
+        </dl>
+        <p class="vk-mono credit">Gion e clăparul Adam's Nest. Alte experimente muzicale de-ale lui: <a href="https://gion.here" target="_blank" rel="noopener">gion.here ↗</a></p>
+        <EndCta />
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  :global(html), :global(body) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .ch {
+    --keys-h: clamp(110px, 24vh, 240px);
+    position: fixed; inset: 0; background: var(--ink); color: var(--paper);
+    touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .top {
+    position: absolute; z-index: 3; left: 5vw; right: 5vw; top: calc(1rem + env(safe-area-inset-top));
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
+  }
+  .top a, .top button { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .top button { justify-self: end; background: none; border: 0; padding: 0; cursor: pointer; }
+  .count { display: grid; justify-items: center; gap: 0.25rem; }
+  .count .vk-serif { font-size: 2.2rem; line-height: 0.85; font-variant-numeric: tabular-nums; }
+  .count small { font-size: 0.5em; margin-left: 0.1em; }
+  .bar { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2px; background: var(--line); }
+  .bar span { display: block; height: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); }
+
+  /* landscape / desktop: keyboard fixed at the bottom */
+  .stage {
+    position: absolute; left: 0; right: 0; top: calc(4.4rem + env(safe-area-inset-top)); bottom: var(--keys-h);
+    display: grid; grid-template-rows: auto clamp(80px, 20vh, 170px) auto auto auto auto; align-content: center; gap: 0.7rem;
+    padding: 0 5vw 0.8rem;
+  }
+  .keys { position: absolute; left: 0; right: 0; bottom: 0; height: var(--keys-h); background: #000; overflow: hidden; border-top: 1px solid var(--line); }
+  .keys canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .keys :global(.keys__video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: grayscale(1) contrast(1.08); transition: opacity 0.08s; }
+  .keys :global(.keys__video.on) { opacity: 1; }
+  .keys::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 var(--red); transition: box-shadow 0.15s; }
+  .keys:global(.is-bad)::after { box-shadow: inset 0 0 0 3px var(--red); }
+
+  /* phone, portrait: keyboard fixed on the right side, turned 90° */
+  @media (orientation: portrait) {
+    .ch { --keys-w: clamp(96px, 30vw, 180px); }
+    .stage { right: var(--keys-w); bottom: 0; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)) 5vw; }
+    .keys { left: auto; top: calc(4.4rem + env(safe-area-inset-top)); width: var(--keys-w); height: auto; border-top: 0; border-left: 1px solid var(--line); }
+    /* a landscape top-down clip, rotated so the low notes sit at the bottom */
+    .keys :global(.keys__video) {
+      inset: auto; left: 50%; top: 50%; width: calc(100vh - 4.4rem); height: var(--keys-w);
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+  }
+
+  .sec { margin: 0; color: var(--paper); opacity: 0.75; }
+  .lane { width: 100%; height: 100%; display: block; }
+  .cue { display: flex; align-items: center; gap: 1rem; min-height: 1.4rem; }
+  .beats { display: flex; gap: 0.4rem; }
+  .beats i { width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1px solid var(--dim); }
+  .beats[data-left='1'] i:nth-child(-n+1), .beats[data-left='2'] i:nth-child(-n+2),
+  .beats[data-left='3'] i:nth-child(-n+3), .beats[data-left='4'] i:nth-child(-n+4) { background: var(--paper); border-color: var(--paper); }
+  .beats[data-left='1'] i:first-child { background: var(--red); border-color: var(--red); }
+  .verdict { margin: 0; color: var(--paper); }
+  .verdict.is-near, .verdict.is-late { color: var(--dim); }
+  .verdict.is-wrong, .verdict.is-none { color: var(--red); }
+  .lyric { margin: 0; font-size: clamp(1.4rem, 5vw, 2.4rem); min-height: 1em; font-style: italic; color: #cfcec8; }
+
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+  .opt {
+    display: grid; justify-items: start; gap: 0.35rem; padding: 0.8rem 1rem 0.7rem; text-align: left;
+    background: none; color: var(--paper); border: 1px solid var(--paper); border-radius: 0; cursor: pointer;
+    touch-action: manipulation; transition: background 0.12s, color 0.12s;
+  }
+  .opt:disabled { opacity: 0.3; cursor: default; }
+  .opt__label { font-size: clamp(2rem, 7vw, 3.2rem); line-height: 0.9; }
+  .opt__meta { display: flex; gap: 0.6rem; align-items: center; width: 100%; justify-content: space-between; }
+  .opt kbd { font: inherit; border: 1px solid var(--line); padding: 0 0.35rem; }
+  .opt:global(.is-picked) { background: var(--paper); color: var(--ink); }
+  .opt:global(.is-picked) .vk-mono { color: var(--ink); }
+  @media (hover: hover) { .opt:not(:disabled):hover { background: #1b1b19; } .opt:global(.is-picked):hover { background: var(--paper); } }
+  @media (orientation: portrait) { .opts { grid-template-columns: 1fr; } .opt { grid-template-columns: 1fr auto; align-items: end; } }
+  .hint { margin: 0; }
+  .hint [data-streak] { color: var(--red); }
+
+  .loading { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; margin: 0; color: var(--paper); background: var(--ink); }
+  .loading[hidden] { display: none; }
+
+  .panel { position: absolute; inset: 0; z-index: 4; background: var(--ink); overflow: hidden; }
+  .panel[hidden] { display: none; }
+  .panel__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .panel::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(11,11,10,.6) 0%, rgba(11,11,10,.1) 30%, rgba(11,11,10,.5) 50%, rgba(11,11,10,.97) 78%); }
+  @media (min-aspect-ratio: 1 / 1) {
+    .panel__img { width: 55%; left: auto; right: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+    .panel::before { background: linear-gradient(90deg, rgba(11,11,10,.95) 0%, rgba(11,11,10,.6) 45%, rgba(11,11,10,.1) 100%); }
+  }
+  .panel__top { position: absolute; z-index: 2; top: calc(1.1rem + env(safe-area-inset-top)); left: 5vw; right: 5vw; display: flex; justify-content: space-between; }
+  .panel__top .vk-mono { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .panel__top.static { position: static; margin-bottom: 1rem; }
+  .panel__bottom { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(2.2rem + env(safe-area-inset-bottom)); display: grid; gap: 1.2rem; max-width: 46rem; }
+  .panel h1 { font-size: clamp(3.6rem, 16vw, 9rem); }
+  .panel h1 :global(em) { font-style: italic; }
+  .lead { margin: 0; font-size: 1rem; line-height: 1.45; color: #cfcec8; max-width: 40ch; }
+
+  .done { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; user-select: text; }
+  .done::before { display: none; }
+  .done__in {
+    position: relative; z-index: 2; display: grid; gap: 1.3rem; max-width: 46rem; margin: 0 auto;
+    padding: calc(1.1rem + env(safe-area-inset-top)) 5vw calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  .done .big { font-size: clamp(4.5rem, 24vw, 11rem); font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 1.6rem; margin: 0; }
+  .stats dt { margin-bottom: 0.3rem; }
+  .stats dd { margin: 0; font-size: 2.2rem; }
+  .credit { margin: 0; }
+  .credit a { color: var(--paper); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 0.2em; }
+</style>
+
+<script>
+  import { initGame } from '../components/armonie/game';
+  initGame(document.querySelector<HTMLElement>('[data-game]')!);
+</script>

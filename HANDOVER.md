@@ -119,7 +119,7 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 
 - Concertele au o singură sursă: `src/data/concerts.ts`. De acolo se generează `/concerte/` (text simplu + FAQ), `/en/`, JSON-LD (`MusicGroup` + `MusicEvent`, în `Base.astro`), `llms.txt`, descrierea home page-ului și lista „Concerte” de pe home. **Concert nou = un obiect nou în `CONCERTS`.**
 - `sitemap.xml`, `robots.txt` (permite explicit GPTBot, ClaudeBot, PerplexityBot etc.) și `llms.txt` sunt endpoint-uri în `src/pages/`. Lista de pagini vine din `src/scripts/pages.ts` (glob pe `src/pages`, fără redirect-uri și fără `/v/`). `/v/*` are `noindex`.
-- Datele „următorul concert” se calculează la build: după un concert, site-ul trebuie reconstruit (un push pe `main` sau rulare manuală a workflow-ului).
+- Datele „următorul concert” se calculează la build. Workflow-ul de deploy rulează și zilnic (cron 03:17 UTC), ca un concert trecut să dispară singur.
 - Pe `gion.github.io/adamsnest.ro`, `robots.txt` nu e la rădăcina domeniului, deci crawlerii nu-l citesc; contează abia pe adamsnest.ro. Sitemap-ul se poate trimite manual în Google Search Console.
 
 ## 8. Publicare (GitHub Pages)

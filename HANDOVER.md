@@ -98,6 +98,7 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - **Limite anti-trișat:** totul rulează în browser, deci cine modifică JS-ul poate falsifica scorul. Dovada reală e clipul: jocul arată continuu de la 00 (dacă runda e sub 45 s), cu data arsă în imagine. Câștigătorii se verifică manual. Un server cu validarea rundei ar fi pasul următor, dacă premiul o cere.
 
 - **Joc ritmic „Mai mult” (`/mai-mult/`)**: cinci benzi, câte una pe membru, în ordinea de pe scenă (gion, Vlad, Andrei, Răzvan R., Răzvan M.). Atingi banda când nota trece linia (tastatură D F G J K); dacă ratezi, pista membrului tace până îi prinzi nota următoare. Fundalul e clipul live de la TVR Iași, alb-negru, fără logo-uri (`public/media/mai-mult/`). Stem-urile Demucs sunt comise în `public/audio/mai-mult/`: drums→Andrei, bass→Răzvan M., vocals→Răzvan R., guitar (ambele chitări)→Vlad, piano+other→gion. Pe Mac, sursa și separarea sunt în `adamsnest-media/mai-mult/`. Notele (`src/components/mai-mult/chart.json`) se generează cu `tools/mai-mult-chart.py`. Cu `?autopilot` jocul merge singur.
+- **Joc „Poza perfectă” (`/fotograf/`)**: jucătorul e Andrei Popa, fotograful trupei. Rolă de 10 cadre, 5 poze perfecte pentru album: 2 portrete alese la întâmplare, apoi trei poze de grup (zid, stradă, platoul TVR, `public/media/band/tvr.jpg` = selfie-ul lui Gion din platou, alb-negru). Membrii „clipesc”, „se scarpină”, „se uită în altă parte”, „vorbesc”, „strănută”: ramă roșie de autofocus + o copie fantomă a feței (motion blur), fără desene. Cadrul e perfect doar dacă toate ramele sunt albe. Fețele sunt cercuri în `src/components/fotograf/scenes.ts`. La final: albumul și „Salvează albumul” (JPEG 1080×1180 cu share pe telefon). `?autopilot` = demo.
 ### Final de joc comun (`EndCta`)
 
 Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru concert, „Joacă din nou” și „← Înapoi acasă”.
@@ -105,7 +106,7 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 - Componenta: `src/components/end-cta/EndCta.astro`. O pui în panoul de final al jocului: `<EndCta />`.
 - „Joacă din nou” e un `<button data-again>`, deci handler-ul de restart al jocului îl prinde singur. Dacă jocul repornește prin reîncărcare, folosește `<EndCta againHref={u('/pagina/')} />`.
 - Fraza mare se schimbă de fiecare dată când apare finalul, prin rotație în `localStorage`, comună tuturor jocurilor. Frazele și datele concertului sunt în `src/components/end-cta/lines.ts` (`CTA_LINES`, `CONCERT`).
-- E folosită în `/concurs-bilete-13-decembrie-acaju-iasi`, `/angry-manifest` și `/mai-mult`.
+- E folosită în `/concurs-bilete-13-decembrie-acaju-iasi`, `/angry-manifest`, `/mai-mult` și `/fotograf`.
 
 ## 8. Publicare (GitHub Pages)
 

@@ -98,6 +98,13 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - **Limite anti-trișat:** totul rulează în browser, deci cine modifică JS-ul poate falsifica scorul. Dovada reală e clipul: jocul arată continuu de la 00 (dacă runda e sub 45 s), cu data arsă în imagine. Câștigătorii se verifică manual. Un server cu validarea rundei ar fi pasul următor, dacă premiul o cere.
 
 - **Joc ritmic „Mai mult” (`/mai-mult/`)**: cinci benzi, câte una pe membru, în ordinea de pe scenă (gion, Vlad, Andrei, Răzvan R., Răzvan M.). Atingi banda când nota trece linia (tastatură D F G J K); dacă ratezi, pista membrului tace până îi prinzi nota următoare. Fundalul e clipul live de la TVR Iași, alb-negru, fără logo-uri (`public/media/mai-mult/`). Stem-urile Demucs sunt comise în `public/audio/mai-mult/`: drums→Andrei, bass→Răzvan M., vocals→Răzvan R., guitar (ambele chitări)→Vlad, piano+other→gion. Pe Mac, sursa și separarea sunt în `adamsnest-media/mai-mult/`. Notele (`src/components/mai-mult/chart.json`) se generează cu `tools/mai-mult-chart.py`. Cu `?autopilot` jocul merge singur.
+- **„Păduri” (`/paduri/`)**: piesa ca bandă de casetă. Poziția de scroll e poziția în piesă, viteza de scroll e viteza de redare: încetinești, încetinește (tonul coboară, ca o bandă); te oprești, se oprește; dai înapoi, merge pe dos. Aproape de viteza normală, banda se „agață” exact la 1×, ca să sune corect.
+  - Cod: `src/components/paduri/{lyrics.ts,tape.ts,scenes.ts,paduri.ts,paduri.css}`, AudioWorklet în `public/paduri/tape-worklet.js`.
+  - Versurile sunt sincronizate pe frazele vocii, scoase cu Demucs `htdemucs_6s` pe Mac (`adamsnest-media/paduri/`). Ordinea: strofele 1–5 (12.9–77.5 s), instrumental (77.5–108 s), strofa 5 din nou (108–132 s). Piesa are 2:20.
+  - Scene abstracte, alb-negru: spumă (toamnă), curbe de nivel cu granița roșie care dispare (pace), chiciură și „vara” ca lumină albă, harpa cu corzi care se rup și ploaie, noapte. În instrumental e mini-jocul: atingi ecranul și arunci bulgări, apoi, când se termină zăpada, pietre care crapă geamul; fiecare atingere împinge și banda.
+  - Audio-ul `public/audio/paduri/paduri.mp3` e comis forțat (gion a aprobat pe 7 dec că piesa poate fi publică).
+  - AudioWorklet merge doar în context securizat (https sau localhost). Pe preview-ul din LAN (`http://192.168…`) pagina cade automat pe `AudioBufferSourceNode` cu o copie inversată a piesei pentru mersul înapoi (`sourceEngine` în `tape.ts`).
+
 ### Final de joc comun (`EndCta`)
 
 Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru concert, „Joacă din nou” și „← Înapoi acasă”.

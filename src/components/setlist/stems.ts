@@ -8,9 +8,7 @@ export interface Song { base: string; stems: Record<MemberId, string[]>; gainDb?
 
 export const VIKTORIA: Song = {
   base: u('/audio/viktoria/'),
-  stems: { 'razvan-r': ['guitar'], 'razvan-m': ['bass'], andrei: ['drums'], vlad: ['vocals'], gion: ['piano', 'other'] },
-  // Keys come out of Demucs ~9 dB quieter than the rest (same as band.ts).
-  gainDb: { piano: 9, other: 6 },
+  stems: { 'razvan-r': ['guitar'], 'razvan-m': ['bass'], andrei: ['drums'], vlad: ['vocals'], gion: ['keys'] },
 };
 const OFF = 0.0001;
 

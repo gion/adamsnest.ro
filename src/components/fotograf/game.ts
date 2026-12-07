@@ -1,5 +1,6 @@
 import { u } from '../../scripts/url';
 import { isDesk } from '../../scripts/device';
+import { track } from '../../scripts/analytics';
 import { ALBUM, BAD, NAMES, ROLL, pickScenes, type Bad, type Scene } from './scenes';
 
 // Calm window (everyone ready) per shot: gets shorter as the album fills.
@@ -286,6 +287,7 @@ export function initGame(root: HTMLElement) {
     const secs = Math.round((performance.now() - startedAt) / 1000);
     const won = album.length >= ALBUM;
     const used = ROLL - frames;
+    track('photo_game_completed', { completed_album: won, perfect_shots: album.length, frames_used: used, duration_seconds: secs });
     $(done, '[data-done-title]').innerHTML = won ? 'Albumul <em>e gata</em>' : 'S-a terminat <em>filmul</em>';
     $(done, '[data-done-line]').textContent = won
       ? (used === ALBUM
@@ -396,6 +398,7 @@ export function initGame(root: HTMLElement) {
     frozen = false;
     t0 = performance.now();
     startedAt = t0;
+    track('photo_game_started');
     musicStart();
     if (!running) { running = true; requestAnimationFrame(tick); }
     buildScene();

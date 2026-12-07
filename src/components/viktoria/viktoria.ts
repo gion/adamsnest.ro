@@ -1,6 +1,7 @@
 import { withBand, getBand, playSong, MEMBER_IDS, type MemberId, type Band } from '../../scripts/band';
 import { gsap, ScrollTrigger, reducedMotion } from '../../scripts/scroll';
 import { CHAPTERS } from './data';
+import { track } from '../../scripts/analytics';
 
 const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
@@ -35,12 +36,14 @@ function applyMix(b: Band | null = getBand()) {
 // ---------------- play / pause ----------------
 let playing = false;
 function setPlaying(p: boolean) {
+  const changed = playing !== p;
   playing = p;
   toggleBtn.dataset.state = p ? 'pause' : 'play';
   toggleBtn.setAttribute('aria-label', p ? 'Pauză' : 'Redă');
   const b = getBand();
   if (!b) return;
   if (p) b.start(); else b.stop();
+  if (changed) track('music_playback_changed', { song: 'viktoria', playing: p });
 }
 
 function startListening() {
@@ -125,6 +128,7 @@ soloBtns.forEach((btn) => btn.addEventListener('click', () => {
   const id = btn.dataset.solo as MemberId;
   if (!getBand()) startListening();
   solo = solo === id ? null : id;
+  track('instrument_solo_changed', { member: id, enabled: solo === id });
   // Jump to where this instrument is most audible, unless we're already near it.
   const hl = CHAPTERS.find((c) => c.id === id)?.highlight;
   if (solo && hl !== undefined) withBand((b) => {
@@ -141,9 +145,14 @@ $$<HTMLInputElement>('[data-fader]').forEach((input) => input.addEventListener('
   if (!getBand()) startListening();
   applyMix();
 }));
+// Capture the committed value, rather than every slider movement.
+$$<HTMLInputElement>('[data-fader]').forEach((input) => input.addEventListener('change', () => {
+  track('mixer_level_changed', { member: input.dataset.fader!, level: Number(input.value) });
+}));
 $$<HTMLButtonElement>('[data-mute]').forEach((btn) => btn.addEventListener('click', () => {
   const id = btn.dataset.mute as MemberId;
   if (muted.has(id)) muted.delete(id); else muted.add(id);
+  track('instrument_mute_changed', { member: id, muted: muted.has(id) });
   btn.setAttribute('aria-pressed', String(muted.has(id)));
   if (!getBand()) startListening();
   applyMix();

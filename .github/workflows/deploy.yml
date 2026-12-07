@@ -33,6 +33,8 @@ jobs:
         env:
           # Custom domain (DNS on Cloudflare, GitHub Pages custom domain = adamsnest.ro).
           SITE_URL: https://adamsnest.ro
+          PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.PUBLIC_POSTHOG_PROJECT_TOKEN || vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

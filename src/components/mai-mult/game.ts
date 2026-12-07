@@ -5,6 +5,7 @@ import { MEMBER_INFO, type MemberId } from '../../scripts/band';
 import { createSongAudio, LANE_IDS } from './audio';
 import chart from './chart.json';
 import { isDesk } from '../../scripts/device';
+import { track } from '../../scripts/analytics';
 
 const LEAD = 2.0; // seconds a note is visible before the line
 const PERFECT = 0.1;
@@ -251,6 +252,7 @@ export function initMaiMult() {
     video.pause();
     audio.start();
     running = true;
+    track('rhythm_game_started');
     root.classList.add('playing');
     requestAnimationFrame(frame);
   }
@@ -265,6 +267,7 @@ export function initMaiMult() {
     const good = notes.filter((n) => n.state === 2).length;
     const acc = Math.round(((perfect + good * 0.6) / total) * 100);
     const band = Math.round((fullBand / audio.duration) * 100);
+    track('rhythm_game_completed', { accuracy_percent: acc, full_band_percent: band, score, best_combo: best });
     $('[data-done-score]', done).textContent = String(score);
     $('[data-done-acc]', done).textContent = `${acc}%`;
     $('[data-done-band]', done).textContent = `${band}%`;

@@ -1,4 +1,5 @@
 import { u } from '../../scripts/url';
+import { isDesk } from '../../scripts/device';
 import { ALBUM, BAD, NAMES, ROLL, pickScenes, type Bad, type Scene } from './scenes';
 
 // Calm window (everyone ready) per shot: gets shorter as the album fills.
@@ -357,7 +358,9 @@ export function initGame(root: HTMLElement) {
   function save() {
     const file = albumFile;
     if (!file) { void sheet().then((b) => { if (b) { albumFile = new File([b], 'adams-nest-album.jpg', { type: 'image/jpeg' }); save(); } }); return; }
-    // Share sheet first: on iPhone it has „Salvează imaginea” → Poze.
+    // Desktop: plain download (the OS share panel there doesn't save the file).
+    if (isDesk()) return download(file);
+    // Phones: share sheet first; on iPhone it has „Salvează imaginea” → Poze.
     if (navigator.canShare?.({ files: [file] })) {
       navigator.share({ files: [file] }).catch((e: Error) => { if (e.name !== 'AbortError') download(file); });
       return;
@@ -366,7 +369,7 @@ export function initGame(root: HTMLElement) {
   }
   function download(file: File) {
     // phones: show the image so a long-press can add it to Photos (a download lands in Files)
-    if (matchMedia('(pointer: coarse)').matches) {
+    if (!isDesk()) {
       const box = $(root, '[data-press]');
       const img = $<HTMLImageElement>(box, 'img');
       if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);

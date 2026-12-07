@@ -365,6 +365,15 @@ export function initGame(root: HTMLElement) {
     download(file);
   }
   function download(file: File) {
+    // phones: show the image so a long-press can add it to Photos (a download lands in Files)
+    if (matchMedia('(pointer: coarse)').matches) {
+      const box = $(root, '[data-press]');
+      const img = $<HTMLImageElement>(box, 'img');
+      if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(file);
+      box.hidden = false;
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
     a.download = file.name;
@@ -393,6 +402,7 @@ export function initGame(root: HTMLElement) {
   $(root, '[data-start]').addEventListener('click', start);
   root.querySelectorAll('[data-again]').forEach((b) => b.addEventListener('click', start));
   $(root, '[data-save]').addEventListener('click', save);
+  $(root, '[data-press-close]').addEventListener('click', () => { $(root, '[data-press]').hidden = true; });
   shutter.addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); });
   vf.addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); });
   addEventListener('keydown', (e) => {

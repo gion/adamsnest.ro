@@ -58,6 +58,11 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
         <div class="save"><button class="vk-btn" type="button" data-save><span class="dot"></span>Salvează albumul</button><span class="vk-mono">Pe iPhone: Salvează imaginea → ajunge în Poze</span></div>
         <EndCta />
       </div>
+      <div class="press" data-press hidden>
+        <img alt="Albumul Adam's Nest" />
+        <p class="vk-mono">Ține apăsat pe poză → Adaugă la Poze</p>
+        <button class="vk-btn" type="button" data-press-close>Gata</button>
+      </div>
     </section>
   </div>
 </Base>
@@ -191,6 +196,13 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
   .stats { display: flex; gap: 1.6rem; margin: 0; }
   .stats dt { margin-bottom: 0.3rem; }
   .stats dd { margin: 0; font-size: 2.2rem; }
+  .press {
+    position: fixed; inset: 0; z-index: 6; background: rgba(11, 11, 10, 0.96); display: grid; place-content: center; justify-items: center;
+    gap: 1rem; padding: calc(1rem + env(safe-area-inset-top)) 5vw calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .press[hidden] { display: none; }
+  .press img { max-width: 100%; max-height: 72vh; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+  .press .vk-mono { color: var(--paper); margin: 0; text-align: center; }
   .save { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
   .album :global(figure) { margin: 0; display: grid; gap: 0.35rem; }

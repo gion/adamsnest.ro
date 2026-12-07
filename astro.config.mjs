@@ -1,9 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages serves the site at https://gion.github.io/adamsnest.ro/ until the
-// adamsnest.ro domain is connected. The deploy workflow sets SITE_URL and
-// BASE_PATH; locally (and on the real domain) the base is "/".
+// Served at https://adamsnest.ro (GitHub Pages + custom domain). BASE_PATH is
+// only needed for a sub-path deploy such as https://gion.github.io/adamsnest.ro/.
 export default defineConfig({
   site: process.env.SITE_URL || 'https://adamsnest.ro',
   base: process.env.BASE_PATH || '/',

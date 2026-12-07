@@ -63,3 +63,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Touch vs mouse-and-keyboard wording: <span class="t-touch">Atinge</span><span class="t-desk">Click</span> */
+.t-desk { display: none; }
+:root.is-desk .t-desk { display: inline; }
+:root.is-desk .t-touch { display: none; }

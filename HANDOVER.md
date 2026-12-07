@@ -118,11 +118,9 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 ## 8. Publicare (GitHub Pages)
 
 - Workflow-ul `.github/workflows/deploy.yml` construiește și publică la fiecare push pe `main`.
-- Până se conectează domeniul, site-ul e la https://gion.github.io/adamsnest.ro/ (`BASE_PATH=/adamsnest.ro`). Toate căile interne trec prin `u()` din `src/scripts/url.ts`, ca să respecte acest prefix.
-- Pentru adamsnest.ro:
-  1. Adaugă `public/CNAME` cu `adamsnest.ro`.
-  2. Scoate `BASE_PATH` și pune `SITE_URL: https://adamsnest.ro` în workflow.
-  3. Configurează DNS-ul la registrar (A/AAAA către GitHub Pages sau CNAME pentru `www`).
+- Site-ul e la **https://adamsnest.ro** (domeniu cumpărat de gion pe 7 dec 2026, DNS pe Cloudflare). `public/CNAME` = `adamsnest.ro`; workflow-ul pune `SITE_URL: https://adamsnest.ro`, fără `BASE_PATH`. Adresele vechi de pe gion.github.io/adamsnest.ro redirecționează singure spre domeniu.
+- Toate căile interne trec prin `u()` din `src/scripts/url.ts`, ca site-ul să meargă și sub un prefix (`BASE_PATH`), dacă e nevoie.
+- DNS în Cloudflare, toate pe **DNS only** (norul gri), altfel GitHub nu poate emite certificatul HTTPS: 4 × A `@` → 185.199.108.153, .109.153, .110.153, .111.153; 4 × AAAA `@` → 2606:50c0:8000::153, 8001::153, 8002::153, 8003::153; CNAME `www` → `gion.github.io`. În Settings → Pages: Custom domain `adamsnest.ro`, apoi Enforce HTTPS.
 - Stem-urile nu sunt în repo, așa că pe Pages pagina Viktoria cântă mixul complet (`public/audio/viktoria.mp3`) pe toate canalele. Butoanele „Doar …” nu izolează instrumentele până nu se publică stem-urile; asta cere acordul lui gion.
 - Repo-ul e **public**, deci și pozele, clipurile TVR și mp3-ul sunt publice.
 

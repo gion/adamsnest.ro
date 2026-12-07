@@ -1,4 +1,5 @@
 ---
+import Photo from '../components/Photo.astro';
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
@@ -26,7 +27,7 @@ import EndCta from '../components/end-cta/EndCta.astro';
     <div class="card" data-card hidden role="status"></div>
 
     <section class="panel intro" data-intro>
-      <img class="panel__img" src={u("/media/band/street.jpg")} alt="" />
+      <Photo class="panel__img" src="band/street" alt="" loading="eager" />
       <div class="panel__bottom">
         <p class="vk-mono kicker">Setlist runner · Adam's Nest</p>
         <h1 class="vk-serif">Spre <em>scenă</em></h1>

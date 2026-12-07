@@ -1,4 +1,5 @@
 ---
+import Photo from '../../components/Photo.astro';
 import { u } from '../../scripts/url';
 import Base from '../../layouts/Base.astro';
 import '../../components/viktoria/viktoria.css';
@@ -22,7 +23,7 @@ import EndCta from '../../components/end-cta/EndCta.astro';
     <div class="card" data-card hidden role="status"></div>
 
     <section class="panel intro" data-intro>
-      <img class="panel__img" src={u("/media/band/street.jpg")} alt="" />
+      <Photo class="panel__img" src="band/street" alt="" loading="eager" />
       <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><a class="vk-mono" href={u(CONTEST.rulesPath)}>Cum participi</a></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Viktoria, <em>în zbor</em></h1>
@@ -33,7 +34,7 @@ import EndCta from '../../components/end-cta/EndCta.astro';
     </section>
 
     <section class="panel over" data-over hidden>
-      <img class="panel__img" src={u("/media/band/wall.jpg")} alt="" />
+      <Photo class="panel__img" src="band/wall" alt="" />
       <div class="panel__top"><span class="vk-mono" data-over-kicker>Sfârșitul rolei</span><span class="vk-mono" data-over-best></span></div>
       <div class="panel__bottom">
         <p class="vk-serif big" data-over-score>00</p>

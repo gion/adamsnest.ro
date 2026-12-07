@@ -1,4 +1,5 @@
 ---
+import Photo from '../components/Photo.astro';
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
@@ -27,7 +28,7 @@ const sung = SECTIONS.filter((s) => s.lines.length && s.scene !== 'final');
     </div>
 
     <section class="pd-intro" data-intro>
-      <img class="pd-intro__img" src={u('/media/band/street.jpg')} alt="Adam's Nest, noaptea, pe stradă" />
+      <Photo class="pd-intro__img" src="band/street" alt="Adam's Nest, noaptea, pe stradă" loading="eager" />
       <div class="pd-intro__body">
         <p class="vk-mono">Adam's Nest · piesă de dat scroll</p>
         <h1 class="vk-serif">Pă<em>duri</em></h1>

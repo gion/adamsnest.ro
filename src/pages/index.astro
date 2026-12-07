@@ -1,4 +1,5 @@
 ---
+import Photo from '../components/Photo.astro';
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import { CHAPTERS } from '../components/viktoria/data';
@@ -8,7 +9,7 @@ import '../components/viktoria/viktoria.css';
 <Base title="Adam's Nest · Viktoria (live)" description="Adam's Nest, rock alternativ din Iași. Ascultă «Viktoria» live, instrument cu instrument." image={u("/og.png")}>
   <div class="vk">
     <header class="vk-hero" data-hero>
-      <img class="vk-hero__img" src={u("/media/band/street.jpg")} alt="Adam's Nest, noaptea, pe o stradă din Iași" fetchpriority="high" />
+      <Photo class="vk-hero__img" src="band/street" alt="Adam's Nest, noaptea, pe o stradă din Iași" loading="eager" fetchpriority="high" />
       <div class="vk-hero__top">
         <a class="vk-mono" href={u("/")}>Adam's Nest</a>
         <a class="vk-mono" href="https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/" target="_blank" rel="noopener">13 dec · bilete ↗</a>
@@ -35,7 +36,7 @@ import '../components/viktoria/viktoria.css';
       <section class="vk-ch" data-ch={c.id}>
         <div class="vk-ch__pin">
           <div class="vk-ch__media">
-            <img class="vk-ch__photo" src={c.photo} alt={`${c.name}, ${c.role.toLowerCase()}`} loading="lazy" />
+            <Photo class="vk-ch__photo" src={`band/${c.id}`} alt={`${c.name}, ${c.role.toLowerCase()}`} sizes="(min-width: 900px) 53vw, 100vw" />
             <span class="vk-mono vk-ch__idx">{String(i + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}</span>
           </div>
           <div class="vk-ch__text">
@@ -62,7 +63,7 @@ import '../components/viktoria/viktoria.css';
         <p class="vk-mono">06 · Toată trupa</p>
         <h2 class="vk-serif">Împreună.</h2>
       </div>
-      <img class="vk-final__photo" src={u("/media/band/wall.jpg")} alt="Adam's Nest, cei cinci membri sprijiniți de un zid" loading="lazy" />
+      <Photo class="vk-final__photo" src="band/wall" alt="Adam's Nest, cei cinci membri sprijiniți de un zid" />
 
       <div class="vk-mix" aria-label="Mixer">
         <p class="vk-mono">Mixează tu piesa</p>

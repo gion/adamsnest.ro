@@ -77,7 +77,10 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0d0d0c" />
     <script is:inline>if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.documentElement.classList.add('is-desk');</script>
+    <link rel="icon" href={u("/favicon.ico")} sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={u("/favicon.svg")} />
+    <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
+    <link rel="manifest" href={u("/site.webmanifest")} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="alternate" type="text/plain" title="llms.txt" href={u('/llms.txt')} />

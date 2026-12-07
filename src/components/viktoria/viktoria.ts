@@ -1,5 +1,4 @@
-import { enableSound } from '../../scripts/audio';
-import { withBand, getBand, MEMBER_IDS, type MemberId, type Band } from '../../scripts/band';
+import { withBand, getBand, playSong, MEMBER_IDS, type MemberId, type Band } from '../../scripts/band';
 import { gsap, ScrollTrigger, reducedMotion } from '../../scripts/scroll';
 import { CHAPTERS } from './data';
 
@@ -45,7 +44,7 @@ function setPlaying(p: boolean) {
 }
 
 function startListening() {
-  void enableSound();
+  playSong();
   player.classList.add('is-on');
   document.documentElement.dataset.player = 'on';
   nowEl.textContent = 'Se încarcă piesa…';

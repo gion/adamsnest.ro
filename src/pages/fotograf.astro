@@ -5,7 +5,7 @@ import '../components/viktoria/viktoria.css';
 import EndCta from '../components/end-cta/EndCta.astro';
 import { ALBUM, ROLL } from '../components/fotograf/scenes';
 ---
-<Base title="Poza perfectă · fă albumul Adam's Nest" description="Ești fotograful trupei. Băieții clipesc, se scarpină și se uită în altă parte. Prinde momentul și fă cinci poze perfecte pentru album." image={u('/media/band/wall.jpg')}>
+<Base title="Poza perfectă · fă albumul Adam's Nest" description="Ajută-l pe Andrei, fotograful trupei. Băieții clipesc, se scarpină și se uită în altă parte. Prinde momentul și fă cinci poze perfecte pentru album." image={u('/media/band/wall.jpg')}>
   <div class="vk ph" data-game>
     <div class="top">
       <a class="vk-mono home" href={u('/')}>← Adam's Nest</a>
@@ -38,8 +38,8 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
       <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · Poza perfectă</span></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Poza <em>perfectă</em></h1>
-        <p class="lead">Ești Andrei Popa, fotograful trupei. Ai o rolă de {ROLL} cadre și îți trebuie {ALBUM} poze perfecte pentru album. Băieții clipesc, se scarpină, se uită în altă parte. Declanșează doar când toată lumea e gata.</p>
-        <p class="vk-mono">Ramele roșii = cineva nu e gata · apasă oriunde pe vizor sau Space</p>
+        <p class="lead">El e Andrei Popa, fotograful nostru. Din păcate, îi e foarte greu să ne prindă pe toți cinci bine în aceeași poză: unul clipește, altul se scarpină, altul se uită în altă parte. Ajută-l. Are o rolă de {ROLL} cadre și îi trebuie {ALBUM} poze perfecte pentru album.</p>
+        <p class="vk-mono">Cu sunet · ramă roșie = cineva nu e gata · apasă pe vizor sau Space</p>
         <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Încarcă filmul</button></div>
       </div>
     </section>
@@ -55,7 +55,7 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
           <div><dt class="vk-mono">Timp</dt><dd class="vk-serif" data-done-time></dd></div>
         </dl>
         <div class="album" data-album></div>
-        <div><button class="vk-btn" type="button" data-save><span class="dot"></span>Salvează albumul</button></div>
+        <div class="save"><button class="vk-btn" type="button" data-save><span class="dot"></span>Salvează albumul</button><span class="vk-mono">Pe iPhone: Salvează imaginea → ajunge în Poze</span></div>
         <EndCta />
       </div>
     </section>
@@ -191,6 +191,7 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
   .stats { display: flex; gap: 1.6rem; margin: 0; }
   .stats dt { margin-bottom: 0.3rem; }
   .stats dd { margin: 0; font-size: 2.2rem; }
+  .save { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
   .album :global(figure) { margin: 0; display: grid; gap: 0.35rem; }
   .album :global(img) { width: 100%; display: block; }

@@ -51,6 +51,36 @@ export function initGame(root: HTMLElement) {
   let ac: AudioContext | null = null;
   const now = () => (performance.now() - t0) / 1000;
 
+  // ---------- music: Viktoria, soft; muffled while someone isn't ready ----------
+  let music: { el: HTMLAudioElement; lp: BiquadFilterNode; gain: GainNode } | null = null;
+  const MUSIC_VOL = 0.55;
+  function musicStart() {
+    try {
+      ac ??= new AudioContext();
+      if (ac.state === 'suspended') void ac.resume();
+      if (!music) {
+        const el = new Audio(u('/audio/viktoria.mp3'));
+        el.loop = true;
+        el.preload = 'auto';
+        el.setAttribute('playsinline', '');
+        const src = ac.createMediaElementSource(el);
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.5;
+        const gain = ac.createGain();
+        gain.gain.value = muted ? 0 : MUSIC_VOL;
+        src.connect(lp).connect(gain).connect(ac.destination);
+        music = { el, lp, gain };
+      }
+      void music.el.play().catch(() => {});
+    } catch { /* no audio, no problem */ }
+  }
+  let lastReady: boolean | null = null;
+  function musicReady(ready: boolean) {
+    if (!music || !ac || ready === lastReady) return;
+    lastReady = ready;
+    music.lp.frequency.setTargetAtTime(ready ? 16000 : 900, ac.currentTime, ready ? 0.05 : 0.12);
+  }
+
   // ---------- layout ----------
   function layout() {
     const sc = scenes[idx];
@@ -159,7 +189,9 @@ export function initGame(root: HTMLElement) {
         setFace(st, b, t, rand(b.min, b.max));
       }
     }
-    root.classList.toggle('all-ready', faces.every((s) => !s.bad));
+    const ready = faces.every((s) => !s.bad);
+    root.classList.toggle('all-ready', ready);
+    musicReady(ready);
     if (autopilot && phase === 'calm' && t - (phaseEnd - CALM[Math.min(idx, 4)]) > 0.25 && Math.random() < 0.08) shoot();
   }
 
@@ -256,9 +288,9 @@ export function initGame(root: HTMLElement) {
     $(done, '[data-done-title]').innerHTML = won ? 'Albumul <em>e gata</em>' : 'S-a terminat <em>filmul</em>';
     $(done, '[data-done-line]').textContent = won
       ? (used === ALBUM
-        ? `Cinci cadre, cinci poze perfecte. Nimeni n-a clipit când nu trebuia.`
-        : `${ALBUM} poze perfecte din ${used} cadre, în ${secs} secunde. Restul rolei rămâne pentru concert.`)
-      : `Ai ${album.length} din ${ALBUM} poze în album. ${rejects.length ? `Ultima ratată: ${rejects[rejects.length - 1]}.` : ''}`;
+        ? `Cinci cadre, cinci poze perfecte. Andrei nu mai crede că se poate. Nici noi.`
+        : `${ALBUM} poze perfecte din ${used} cadre, în ${secs} secunde. Andrei îți mulțumește. Restul rolei rămâne pentru concert.`)
+      : `Andrei a rămas iar fără film, cu ${album.length} din ${ALBUM} poze în album. ${rejects.length ? `Ultima ratată: ${rejects[rejects.length - 1]}.` : ''} Mai încearcă, el sigur o face.`;
     $(done, '[data-done-frames]').textContent = `${used}/${ROLL}`;
     $(done, '[data-done-album]').textContent = `${album.length}/${ALBUM}`;
     $(done, '[data-done-time]').textContent = `${secs}s`;
@@ -277,6 +309,11 @@ export function initGame(root: HTMLElement) {
     ($(done, '[data-save]') as HTMLElement).hidden = !album.length;
     done.hidden = false;
     done.scrollTop = 0;
+    musicReady(true);
+    // build the album image now, so the share sheet opens straight from the tap
+    // (iOS refuses navigator.share after async work: it would fall back to Files)
+    albumFile = null;
+    if (album.length) void sheet().then((b) => { if (b) albumFile = new File([b], 'adams-nest-album.jpg', { type: 'image/jpeg' }); });
   }
 
   async function sheet(): Promise<Blob | null> {
@@ -316,15 +353,20 @@ export function initGame(root: HTMLElement) {
     return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
   }
 
-  async function save() {
-    const blob = await sheet();
-    if (!blob) return;
-    const file = new File([blob], 'adams-nest-album.jpg', { type: 'image/jpeg' });
+  let albumFile: File | null = null;
+  function save() {
+    const file = albumFile;
+    if (!file) { void sheet().then((b) => { if (b) { albumFile = new File([b], 'adams-nest-album.jpg', { type: 'image/jpeg' }); save(); } }); return; }
+    // Share sheet first: on iPhone it has „Salvează imaginea” → Poze.
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "Albumul Adam's Nest" }); return; } catch { /* cancelled: fall back to download */ }
+      navigator.share({ files: [file] }).catch((e: Error) => { if (e.name !== 'AbortError') download(file); });
+      return;
     }
+    download(file);
+  }
+  function download(file: File) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(file);
     a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -342,6 +384,7 @@ export function initGame(root: HTMLElement) {
     frozen = false;
     t0 = performance.now();
     startedAt = t0;
+    musicStart();
     if (!running) { running = true; requestAnimationFrame(tick); }
     buildScene();
     if (!photo.complete) photo.addEventListener('load', layout, { once: true });
@@ -349,7 +392,7 @@ export function initGame(root: HTMLElement) {
 
   $(root, '[data-start]').addEventListener('click', start);
   root.querySelectorAll('[data-again]').forEach((b) => b.addEventListener('click', start));
-  $(root, '[data-save]').addEventListener('click', () => void save());
+  $(root, '[data-save]').addEventListener('click', save);
   shutter.addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); });
   vf.addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); });
   addEventListener('keydown', (e) => {
@@ -358,6 +401,7 @@ export function initGame(root: HTMLElement) {
   muteBtn.addEventListener('click', () => {
     muted = !muted;
     muteBtn.textContent = muted ? 'Sunet off' : 'Sunet on';
+    if (music && ac) music.gain.gain.setTargetAtTime(muted ? 0 : MUSIC_VOL, ac.currentTime, 0.05);
   });
   addEventListener('resize', layout);
   photo.addEventListener('load', layout);

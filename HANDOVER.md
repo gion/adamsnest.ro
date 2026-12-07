@@ -131,6 +131,13 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 - Fraza mare se schimbă de fiecare dată când apare finalul, prin rotație în `localStorage`, comună tuturor jocurilor. Frazele și datele concertului sunt în `src/components/end-cta/lines.ts` (`CTA_LINES`, `CONCERT`).
 - E folosită în `/concurs-bilete-13-decembrie-acaju-iasi`, `/angry-manifest`, `/mai-mult` și `/fotograf`.
 
+### SEO și AI (concerte)
+
+- Concertele au o singură sursă: `src/data/concerts.ts`. De acolo se generează `/concerte/` (text simplu + FAQ), `/en/`, JSON-LD (`MusicGroup` + `MusicEvent`, în `Base.astro`), `llms.txt`, descrierea home page-ului și lista „Concerte” de pe home. **Concert nou = un obiect nou în `CONCERTS`.**
+- `sitemap.xml`, `robots.txt` (permite explicit GPTBot, ClaudeBot, PerplexityBot etc.) și `llms.txt` sunt endpoint-uri în `src/pages/`. Lista de pagini vine din `src/scripts/pages.ts` (glob pe `src/pages`, fără redirect-uri și fără `/v/`). `/v/*` are `noindex`.
+- Datele „următorul concert” se calculează la build. Workflow-ul de deploy rulează și zilnic (cron 03:17 UTC), ca un concert trecut să dispară singur.
+- `robots.txt` e la rădăcina adamsnest.ro, deci boții îl citesc. Sitemap-ul (`https://adamsnest.ro/sitemap.xml`) se poate trimite manual în Google Search Console și Bing Webmaster Tools.
+
 ## 8. Publicare (GitHub Pages)
 
 - Workflow-ul `.github/workflows/deploy.yml` construiește și publică la fiecare push pe `main`.

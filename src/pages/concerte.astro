@@ -1,0 +1,104 @@
+---
+// Plain, crawlable concerts page. Written for people and for search / AI
+// answer engines ("când e următorul concert Adam's Nest?"). Data: src/data/concerts.ts.
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import band from '../data/band.json';
+import '../components/viktoria/viktoria.css';
+import '../components/info/info.css';
+import { upcoming, past, fmtDateRo, fmtDateEn, fmtTime, address } from '../data/concerts';
+
+const next = upcoming();
+const done = past();
+const first = next[0];
+const summaryRo = first
+  ? `Următorul concert Adam's Nest: ${first.name}, ${fmtDateRo(first.start)}, ora ${fmtTime(first.start)}, la ${address(first)}.`
+  : "Adam's Nest nu are concerte anunțate acum. Noile date apar aici și pe Instagram (@adams.nest).";
+const summaryEn = first
+  ? `Adam's Nest's next concert: ${first.name}, ${fmtDateEn(first.start)}, ${fmtTime(first.start)}, at ${address(first)}.`
+  : "Adam's Nest has no announced shows right now. New dates appear here and on Instagram (@adams.nest).";
+
+const faq = [
+  { q: "Când e următorul concert Adam's Nest?", a: summaryRo + (first?.tickets ? ' Biletele sunt pe iabilet.ro.' : '') },
+  ...(first ? [
+    { q: "Unde cântă Adam's Nest?", a: `La ${address(first)}.` },
+    { q: 'De unde iau bilete?', a: first.tickets ? `De pe iabilet.ro: ${first.tickets}` : 'Detalii pe Instagram, @adams.nest.' },
+  ] : []),
+  { q: "Ce fel de muzică cântă Adam's Nest?", a: "Rock alternativ, în limba română. Trupa e din Iași și cântă din 2017. Albume: Plecări (2025), Irezistibil (2020) și EP-ul Adam's Nest (2018)." },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title={first ? `Concerte Adam's Nest · următorul: ${fmtDateRo(first.start)}, ${first.venue.name}, ${first.venue.city}` : "Concerte Adam's Nest"}
+  description={summaryRo}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  <main class="vk info">
+    <nav class="info__top">
+      <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+      <a class="vk-mono" href={u('/en/')} hreflang="en" lang="en">English</a>
+    </nav>
+
+    <header>
+      <p class="vk-mono">Concerte</p>
+      <h1 class="vk-serif">Unde ne vezi <em>live.</em></h1>
+    </header>
+
+    <p class="info__lead">{summaryRo}</p>
+
+    {next.length > 0 && (
+      <section>
+        <h2>Urmează</h2>
+        {next.map((c) => (
+          <article class="info__event" id={c.id}>
+            <h3>{c.name}</h3>
+            <dl>
+              <dt class="vk-mono">Data</dt><dd><time datetime={c.start}>{fmtDateRo(c.start)}</time></dd>
+              <dt class="vk-mono">Ora</dt><dd>{c.doors && <>acces de la {fmtTime(c.doors)}, </>}concert la {fmtTime(c.start)}</dd>
+              <dt class="vk-mono">Locul</dt><dd>{address(c)}</dd>
+              {c.tickets && <><dt class="vk-mono">Bilete</dt><dd><a href={c.tickets} target="_blank" rel="noopener">iabilet.ro ↗</a></dd></>}
+            </dl>
+            <p>{c.ro}</p>
+            {c.tickets && <div class="info__links"><a class="vk-btn" href={c.tickets} target="_blank" rel="noopener"><span class="dot"></span>Ia bilete</a></div>}
+          </article>
+        ))}
+      </section>
+    )}
+
+    <section>
+      <h2>Întrebări</h2>
+      {faq.map((f) => (<div><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </section>
+
+    {done.length > 0 && (
+      <section>
+        <h2>Au fost</h2>
+        <ul>{done.map((c) => <li><time datetime={c.start}>{fmtDateRo(c.start)}</time> · {c.name}, {c.venue.name}, {c.venue.city}</li>)}</ul>
+      </section>
+    )}
+
+    <section lang="en">
+      <h2>In English</h2>
+      <p>{summaryEn}</p>
+      {next.map((c) => <p>{c.en}</p>)}
+      <p><a href={u('/en/')}>About Adam's Nest in English →</a></p>
+    </section>
+
+    <section>
+      <h2>Despre trupă</h2>
+      <p>Adam's Nest e o trupă de rock alternativ din Iași, formată în 2017. În formula de acum: {band.members.map((m, i) => <>{i > 0 && (i === band.members.length - 1 ? ' și ' : ', ')}{m.name} ({m.role})</>)}.</p>
+      <p>Albume: <em>Plecări</em> (LP, 2025), <em>Irezistibil</em> (LP, 2020), <em>Adam's Nest</em> (EP, 2018).</p>
+      <div class="info__links">
+        <a class="vk-btn" href={band.links.spotify} target="_blank" rel="noopener">Spotify ↗</a>
+        <a class="vk-btn" href={band.links.bandcamp} target="_blank" rel="noopener">Bandcamp ↗</a>
+        <a class="vk-btn" href={band.links.instagram} target="_blank" rel="noopener">Instagram ↗</a>
+        <a class="vk-btn" href={band.links.facebook} target="_blank" rel="noopener">Facebook ↗</a>
+      </div>
+    </section>
+  </main>
+</Base>

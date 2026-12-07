@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild (05:17 Bucharest) so past concerts drop out of /concerte,
+  # the JSON-LD and llms.txt without a manual push.
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read

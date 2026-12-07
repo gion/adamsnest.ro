@@ -7,7 +7,7 @@ import { VOICING, type Chord } from './chart';
 import { CLIPS } from './clips';
 
 const LO = 36; // C2
-const HI = 76; // E5
+const HI = 84; // C6
 const isBlack = (m: number) => [1, 3, 6, 8, 10].includes(m % 12);
 
 export interface KeysView {

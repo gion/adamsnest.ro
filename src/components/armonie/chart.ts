@@ -1,64 +1,113 @@
-// "Viktoria" (live, TVR Iași) as a chord chart, one chord per bar.
-// Bar starts come from beat tracking on the drum stem (≈108 BPM, live, so the
-// bars drift a little); chords from chroma on the keys + bass stems. The song
-// is Am · C · F · Dm over and over, with a G before Am in two places.
-// Gion can correct any bar here: BARS[i] = [start in seconds, chord].
+// "Uită tot ce știi", live at Studioul de Bază, recorded before Gion joined
+// (four of them, no keys). Gion's keys go on top.
+// Bar starts come from beat tracking on the live mix (≈117 BPM, live drift);
+// chords from chroma + bass. Almost the whole song is one 8-bar loop:
+// D (4 bars) · Em (2) · G (1) · A (1). The quiet bridge is free solo time.
+// Gion can correct any of it here.
 
-export type Chord = 'Am' | 'C' | 'F' | 'Dm' | 'G' | 'Bb' | 'Eb' | 'F#';
+export type Chord = 'D' | 'Em' | 'G' | 'A' | 'Eb' | 'Fm' | 'Bb' | 'L1' | 'L2' | 'L3' | 'L4';
 
-/** Chords that belong to the song (A minor). Anything else here sounds off. */
-export const IN_KEY: Chord[] = ['Am', 'C', 'F', 'Dm', 'G'];
+/** Chords that belong to the loop. */
+export const IN_KEY: Chord[] = ['D', 'Em', 'G', 'A'];
 /** Chords that clash on purpose. */
-export const OUT_KEY: Chord[] = ['Bb', 'Eb', 'F#'];
-export const ALL: Chord[] = [...IN_KEY, ...OUT_KEY];
+export const OUT_KEY: Chord[] = ['Eb', 'Fm', 'Bb'];
+/** Solo phrases (D major pentatonic), any of them is right in the bridge. */
+export const LICKS: Chord[] = ['L1', 'L2', 'L3', 'L4'];
 
-/** How each chord is spelled on screen. */
-export const LABEL: Record<Chord, string> = { Am: 'La m', C: 'Do', F: 'Fa', Dm: 'Re m', G: 'Sol', Bb: 'Si♭', Eb: 'Mi♭', 'F#': 'Fa♯' };
-/** Rhodes voicings (MIDI), left hand + right hand, around the middle of the keyboard. */
+/** Big label (Romanian names) and the jazz name under it. */
+export const LABEL: Record<Chord, string> = {
+  D: 'Re', Em: 'Mi m', G: 'Sol', A: 'La', Eb: 'Mi♭', Fm: 'Fa m', Bb: 'Si♭',
+  L1: 'Urcă', L2: 'Coboară', L3: 'Tril', L4: 'Stab',
+};
+export const NAME: Record<Chord, string> = {
+  D: 'Dmaj9', Em: 'Em9', G: 'Gmaj9', A: 'A7sus4', Eb: 'E♭maj7', Fm: 'Fm7', Bb: 'B♭7',
+  L1: 'frază', L2: 'frază', L3: 'frază', L4: 'frază',
+};
+/** Rhodes voicings (MIDI): left hand root + fifth, right hand colours. */
 export const VOICING: Record<Chord, number[]> = {
-  Am: [45, 57, 60, 64, 69],
-  C: [48, 55, 60, 64, 67],
-  F: [41, 57, 60, 65, 69],
-  Dm: [50, 57, 62, 65, 69],
-  G: [43, 55, 59, 62, 67],
-  Bb: [46, 58, 62, 65, 70],
-  Eb: [51, 58, 63, 67, 70],
-  'F#': [42, 54, 58, 61, 66],
+  D: [38, 45, 54, 57, 61, 64],
+  Em: [40, 47, 55, 59, 62, 66],
+  G: [43, 50, 54, 57, 59, 62],
+  A: [45, 52, 55, 59, 62, 64],
+  Eb: [39, 46, 55, 58, 62],
+  Fm: [41, 48, 56, 60, 63],
+  Bb: [46, 53, 56, 62, 65],
+  L1: [62, 64, 66, 69, 71, 74, 76, 78],
+  L2: [81, 78, 76, 74, 71, 69, 66, 64],
+  L3: [76, 78, 76, 78, 76, 78, 74, 71],
+  L4: [66, 69, 73, 76],
+};
+/** Solo phrases: one note per eighth note (L4 = one chord stab). */
+export const PHRASE: Partial<Record<Chord, number[][]>> = {
+  L1: [[62], [64], [66], [69], [71], [74], [76], [78]],
+  L2: [[81], [78], [76], [74], [71], [69], [66], [64]],
+  L3: [[76], [78], [76], [78], [76], [78], [74], [71]],
+  L4: [[66, 69, 73, 76], [], [], [66, 69, 73, 76], [], [], [], []],
 };
 
+// bar starts (s)
 const T = [
-  15.39, 17.76, 19.99, 22.24, 24.47, 26.68, 28.93, 31.16, 33.39, 35.62, 37.85, 40.10, 42.35, 44.61, 46.88, 49.13,
-  51.39, 53.66, 55.91, 58.17, 60.42, 62.72, 64.97, 67.24, 69.52, 71.87, 74.14, 76.44, 78.69, 80.94, 83.22, 85.50,
-  87.77, 90.00, 92.28, 94.51, 96.73, 98.99, 101.22, 103.49, 105.74, 108.02, 110.29, 112.57, 114.82, 117.12, 119.40, 121.67,
-  123.97, 126.29, 128.59, 130.89, 133.17, 135.42, 137.69, 139.95, 142.22, 144.47, 146.75, 149.05, 151.30, 153.55, 155.81, 158.08,
-  160.33, 162.68, 164.93, 167.18, 169.44, 171.69, 173.96, 176.19, 178.45,
+  0.39, 2.39, 4.44, 6.43, 8.45, 10.50, 12.52, 14.56, 16.60, 18.62, 20.67, 22.69, 24.75, 26.75, 28.82, 30.88, 32.93, 34.95, 37.01, 39.06,
+  41.10, 43.17, 45.21, 47.28, 49.37, 51.39, 53.45, 55.47, 57.54, 59.56, 61.63, 63.67, 65.74, 67.76, 69.85, 71.87, 73.93, 75.95, 78.02, 80.06,
+  82.08, 84.15, 86.19, 88.24, 90.26, 92.25, 94.30, 96.32, 98.36, 100.38, 102.45, 104.49, 106.53, 108.62, 110.71, 112.73, 114.80, 116.87, 118.93, 120.98,
+  123.07, 125.11, 127.15, 129.20, 131.24, 133.28, 135.35, 137.37, 139.41, 141.46, 143.50, 145.54, 147.59, 149.65, 151.70, 153.76, 155.83, 157.85, 159.89, 161.96,
+  163.98, 166.02, 168.04, 170.06, 172.08, 174.08, 176.10, 178.12, 180.16, 182.21, 184.23, 186.27, 188.27, 190.33, 192.38, 194.42, 196.42, 198.48, 200.48, 202.52,
+  204.52, 206.52, 208.54, 210.54, 212.58, 214.60, 216.62, 218.62, 220.59, 222.66, 224.61, 226.63, 228.58, 230.62, 232.59, 234.61, 236.59, 238.61, 240.63, 242.65,
+  244.67, 246.67, 248.66, 250.61, 252.61, 254.58, 256.58, 258.58, 260.57, 262.57, 264.61, 266.61, 268.68, 270.81, 272.93, 274.95, 276.99, 279.06, 281.17, 283.31,
+  285.28, 287.25, 289.32,
 ];
-const LOOP: Chord[] = ['Am', 'C', 'F', 'Dm'];
-// Bars where the loop is broken (index → chord).
-const EXCEPT: Record<number, Chord> = { 0: 'F', 1: 'F', 2: 'G', 38: 'G', 44: 'C', 45: 'F', 46: 'G' };
 
-export interface Bar { i: number; t: number; end: number; chord: Chord }
-export const BARS: Bar[] = T.slice(0, -1).map((t, i) => ({
-  i, t, end: T[i + 1], chord: EXCEPT[i] ?? LOOP[(i + 1) % 4],
-}));
+/** Bars 0–3: guitar intro, no keys yet. */
+export const FIRST_BAR = 4;
+/** Bridge (≈3:24–4:00): no chords to guess, free solo. */
+export const SOLO: [number, number] = [100, 118];
+/** End of the song (s). */
+export const END = 289;
 
-/** Gion plays from bar 4; before that only the band. */
-export const FIRST_CUE = 4;
-/** Song length (the last Am rings until here). */
-export const END = 183.5;
+/** Where each chord starts (bar index → chord); it lasts until the next one. */
+const CHANGES: [number, Chord][] = [];
+// loop: D on bars ≡ 2 (mod 8), Em on ≡ 6, G on ≡ 0, A on ≡ 1
+for (let b = FIRST_BAR; b < 138; b++) {
+  if (b >= SOLO[0] && b < SOLO[1]) continue;
+  const m = b % 8;
+  const c: Chord | null = m === 2 ? 'D' : m === 6 ? 'Em' : m === 0 ? 'G' : m === 1 ? 'A' : null;
+  if (b === FIRST_BAR || c) CHANGES.push([b, c ?? 'D']);
+}
+CHANGES.push([138, 'D']); // final D rings out
 
-/** Section names shown over the bars (until we get the lyrics, see LYRICS). */
+export interface Cue { bar: number; bars: number; t: number; end: number; chord: Chord; solo?: boolean }
+
+export const CUES: Cue[] = (() => {
+  const out: Cue[] = [];
+  const marks: [number, Chord | null][] = [...CHANGES, [SOLO[0], null] as [number, null]];
+  marks.sort((a, b) => a[0] - b[0]);
+  marks.forEach(([bar, chord], k) => {
+    const nextBar = marks[k + 1]?.[0] ?? T.length - 1;
+    const end = k + 1 < marks.length ? T[nextBar] : END;
+    out.push({ bar, bars: nextBar - bar, t: T[bar], end, chord: chord ?? 'L1', solo: chord === null });
+  });
+  return out;
+})();
+
+export const barStart = (i: number) => T[Math.max(0, Math.min(T.length - 1, i))];
+export const barAt = (t: number) => { let i = 0; while (i + 1 < T.length && T[i + 1] <= t) i++; return i; };
+export const BAR_COUNT = T.length - 1;
+
+/** Section names shown over the lane. */
 export const SECTIONS: { from: number; name: string }[] = [
   { from: 0, name: 'Intro' },
-  { from: 4, name: 'Intră clapele' },
-  { from: 9, name: 'Strofa 1' },
-  { from: 25, name: 'Instrumental' },
-  { from: 33, name: 'Strofa 2' },
-  { from: 49, name: 'Instrumental' },
-  { from: 57, name: 'Ultima strofă' },
-  { from: 65, name: 'Final' },
+  { from: FIRST_BAR, name: 'Intră clapele' },
+  { from: SOLO[0], name: 'Solo' },
+  { from: SOLO[1], name: 'Înapoi în buclă' },
+  { from: 134, name: 'Final' },
 ];
-/** Lyric line sung over a bar (bar index → text). Empty until Gion sends the lyrics. */
+/** Lyric line over a bar (bar index → text). Empty until Gion sends the lyrics. */
 export const LYRICS: Record<number, string> = {};
-
 export const sectionAt = (i: number) => [...SECTIONS].reverse().find((s) => i >= s.from)!.name;
+
+export const SONG = {
+  title: 'Uită tot ce știi',
+  audio: '/audio/armonie/uita.mp3',
+  video: '/media/armonie/uita.mp4',
+  poster: '/media/armonie/uita.jpg',
+};

@@ -4,8 +4,9 @@ import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
 import EndCta from '../components/end-cta/EndCta.astro';
+import { SONG } from '../components/armonie/chart';
 ---
-<Base title="Găsește armonia · ajută-l pe Gion la clape · Adam's Nest" description="Joc pe „Viktoria” de la Adam's Nest. Trupa cântă fără clape; tu alegi ce acord apasă Gion la fiecare măsură. Dacă sună bine, ai găsit armonia." image={u('/media/viktoria/keys.jpg')}>
+<Base title="Găsește armonia · ajută-l pe Gion la clape · Adam's Nest" description="Joc pe „Uită tot ce știi”, live, de dinainte ca Gion să intre în trupă. Tu alegi ce acord pune Gion peste piesă. Dacă sună bine, ai găsit armonia." image={u('/media/viktoria/keys.jpg')}>
   <div class="vk ch" data-game>
     <div class="top">
       <a class="vk-mono home" href={u('/')}>← Adam's Nest</a>
@@ -13,6 +14,8 @@ import EndCta from '../components/end-cta/EndCta.astro';
       <button class="vk-mono" type="button" data-mute>Sunet on</button>
     </div>
     <div class="bar"><span data-progress></span></div>
+
+    <video class="band" data-video src={u(SONG.video)} poster={u(SONG.poster)} muted playsinline preload="auto" aria-hidden="true"></video>
 
     <main class="stage">
       <p class="vk-mono sec" data-section>Intro</p>
@@ -39,11 +42,11 @@ import EndCta from '../components/end-cta/EndCta.astro';
 
     <section class="panel" data-intro>
       <Photo class="panel__img" src="band/gion" alt="Gion la clape" loading="eager" />
-      <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · Viktoria</span></div>
+      <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · {SONG.title}</span></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Găsește <em>armonia</em></h1>
-        <p class="lead">El e Gion, la clape. Trupa a pornit „Viktoria” fără el, iar Gion caută acordurile din mers. Ajută-l: la fiecare măsură alegi ce acord apasă. Dacă sună bine, ai găsit armonia. Dacă nu, o să se audă.</p>
-        <p class="vk-mono">Cu sunet · un acord pe măsură · alegi înainte de linie<span class="t-desk"> · tastatură: 1 2 3</span></p>
+        <p class="lead">El e Gion, la clape. Când am filmat „Uită tot ce știi” la Studioul de Bază, el încă nu era în trupă: eram doar patru. Acum Gion își caută locul în piesă. Ajută-l: când se schimbă acordul, alegi ce pune peste. Dacă sună bine, ai găsit armonia. La bridge are solo.</p>
+        <p class="vk-mono">Cu sunet · alegi acordul înainte de linia albă<span class="t-desk"> · tastatură: 1 2 3</span></p>
         <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Pornește piesa</button></div>
       </div>
     </section>
@@ -58,6 +61,7 @@ import EndCta from '../components/end-cta/EndCta.astro';
         <dl class="stats">
           <div><dt class="vk-mono">Acorduri bune</dt><dd class="vk-serif" data-done-right></dd></div>
           <div><dt class="vk-mono">Serie maximă</dt><dd class="vk-serif" data-done-streak></dd></div>
+          <div><dt class="vk-mono">Fraze solo</dt><dd class="vk-serif" data-done-solo></dd></div>
         </dl>
         <p class="vk-mono credit">Gion e clăparul Adam's Nest. Alte experimente muzicale de-ale lui: <a href="https://gion.here" target="_blank" rel="noopener">gion.here ↗</a></p>
         <EndCta />
@@ -82,6 +86,9 @@ import EndCta from '../components/end-cta/EndCta.astro';
   .count { display: grid; justify-items: center; gap: 0.25rem; }
   .count .vk-serif { font-size: 2.2rem; line-height: 0.85; font-variant-numeric: tabular-nums; }
   .count small { font-size: 0.5em; margin-left: 0.1em; }
+  .band { position: absolute; left: 0; right: 0; top: 0; bottom: var(--keys-h); width: 100%; height: calc(100% - var(--keys-h)); object-fit: cover; opacity: 0.42; filter: grayscale(1) contrast(1.1); }
+  .ch::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,10,.8) 0%, rgba(11,11,10,.1) 30%, rgba(11,11,10,.55) 60%, rgba(11,11,10,.9) 100%); }
+  .stage, .top, .keys { z-index: 2; }
   .bar { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2px; background: var(--line); }
   .bar span { display: block; height: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); }
 
@@ -101,6 +108,7 @@ import EndCta from '../components/end-cta/EndCta.astro';
   /* phone, portrait: keyboard fixed on the right side, turned 90° */
   @media (orientation: portrait) {
     .ch { --keys-w: clamp(96px, 30vw, 180px); }
+    .band { width: calc(100% - var(--keys-w)); height: 100%; }
     .stage { right: var(--keys-w); bottom: 0; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)) 5vw; }
     .keys { left: auto; top: calc(4.4rem + env(safe-area-inset-top)); width: var(--keys-w); height: auto; border-top: 0; border-left: 1px solid var(--line); }
     /* a landscape top-down clip, rotated so the low notes sit at the bottom */
@@ -137,6 +145,7 @@ import EndCta from '../components/end-cta/EndCta.astro';
   .opt:global(.is-picked) .vk-mono { color: var(--ink); }
   @media (hover: hover) { .opt:not(:disabled):hover { background: #1b1b19; } .opt:global(.is-picked):hover { background: var(--paper); } }
   @media (orientation: portrait) { .opts { grid-template-columns: 1fr; } .opt { grid-template-columns: 1fr auto; align-items: end; } }
+  :global(.is-solo) .opt:not(:disabled) { border-color: var(--red); }
   .hint { margin: 0; }
   .hint [data-streak] { color: var(--red); }
 

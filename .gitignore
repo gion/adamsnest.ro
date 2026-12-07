@@ -5,3 +5,6 @@ dist/
 .env.*
 .DS_Store
 public/audio/
+
+# "Uită tot ce știi" live (Studioul de Bază): not public until gion confirms rights
+public/media/armonie/

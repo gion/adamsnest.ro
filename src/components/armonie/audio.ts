@@ -1,12 +1,11 @@
-// "Viktoria" without the keys (drums, bass, guitars, vocals as Demucs stems),
-// plus Gion's chords on top, scheduled on the same AudioContext clock.
+// The live song (no keys in it) plus Gion's chords on top, scheduled on the
+// same AudioContext clock.
 // Chords come from real Rhodes clips when CLIPS has them, otherwise from a
 // small FM Rhodes synth (placeholder until Gion films the chords).
 import { u } from '../../scripts/url';
-import { VOICING, type Chord } from './chart';
+import { PHRASE, SONG, VOICING, barAt, barStart, type Chord } from './chart';
 import { CLIPS } from './clips';
 
-const STEMS = ['drums', 'bass', 'guitar', 'vocals'] as const;
 const CHORD_GAIN = 0.55;
 
 export interface Strike { stop(at?: number): void }
@@ -14,7 +13,8 @@ export interface Strike { stop(at?: number): void }
 export interface SongAudio {
   unlock(): void;
   load(onProgress?: (done: number, total: number) => void): Promise<void>;
-  start(): void;
+  /** Starts the song, optionally from a position (s). */
+  start(from?: number): void;
   stop(): void;
   /** Seconds into the song, as heard (output latency removed). */
   time(): number;
@@ -37,7 +37,7 @@ export function createSongAudio(): SongAudio {
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
     return r.arrayBuffer();
   });
-  const raw = Promise.all(STEMS.map((s) => get(`/audio/viktoria/${s}.mp3`)));
+  const raw = Promise.all([get(SONG.audio)]);
   raw.catch(() => { /* surfaced in load() */ });
   const clipRaw = Object.entries(CLIPS).map(([c, clip]) => get(clip.audio).then((ab) => [c, ab] as const));
   clipRaw.forEach((p) => p.catch(() => {}));
@@ -60,6 +60,7 @@ export function createSongAudio(): SongAudio {
     const modG = c.createGain();
     const bellG = c.createGain();
     const amp = c.createGain();
+    amp.gain.value = 0;
     // brighter, louder attack that mellows out, like a struck tine
     modG.gain.setValueAtTime(f * 2.4 * vel, t);
     modG.gain.exponentialRampToValueAtTime(f * 0.35, t + 0.9);
@@ -73,11 +74,12 @@ export function createSongAudio(): SongAudio {
     bell.connect(bellG).connect(car.frequency);
     car.connect(amp).connect(out);
     [car, mod, bell].forEach((o) => o.start(t));
-    let stopped = false;
+    let rel = Infinity;
     return (at: number) => {
-      if (stopped) return;
-      stopped = true;
       const s = Math.max(at, c.currentTime);
+      if (s >= rel) return;
+      rel = s;
+      if (s <= t) { [car, mod, bell].forEach((o) => o.stop(s)); return; } // never sounded
       amp.gain.cancelScheduledValues(s);
       amp.gain.setTargetAtTime(0, s, 0.07);
       [car, mod, bell].forEach((o) => o.stop(s + 0.6));
@@ -88,23 +90,41 @@ export function createSongAudio(): SongAudio {
     const c = ctx!;
     const out = c.createGain();
     out.connect(keysBus);
-    // Gion's comping, roughly: chord on 1, softer again on the "and" of 2.
-    const notes = VOICING[ch];
     const offs: ((at: number) => void)[] = [];
-    const beat = length / 4;
-    const hit = (at: number, vel: number) => notes.forEach((m, i) => {
-      offs.push(rhodesNote(m, at + i * 0.006, vel * (i === 0 ? 1 : 0.85), out));
-    });
-    hit(t, 1);
-    const second = t + beat * 1.5;
-    if (second - c.currentTime > 0.02) {
-      // the re-strike first releases the held chord briefly
-      offs.forEach((off) => off(second - 0.02));
-      offs.length = 0;
-      hit(second, 0.7);
-    }
     const end = t + length;
-    offs.forEach((off) => off(end));
+    const song = (x: number) => x - startAt;
+    const phrase = PHRASE[ch];
+    // song-time bar grid from here to the end of the chord
+    const bars: number[] = [t];
+    for (let b = barAt(song(t)) + 1; startAt + barStart(b) < end - 0.05 && b < 400; b++) bars.push(startAt + barStart(b));
+    if (phrase) {
+      // a solo phrase: eighth notes over one bar
+      const bar = (startAt + barStart(barAt(song(t)) + 1)) - (startAt + barStart(barAt(song(t))));
+      const eighth = Math.max(0.2, bar) / 8;
+      phrase.forEach((notes, k) => notes.forEach((m) => {
+        const at = t + k * eighth;
+        if (at >= end) return;
+        const off = rhodesNote(m, at, notes.length > 1 ? 0.8 : 0.95, out);
+        off(at + eighth * (notes.length > 1 ? 1.6 : 0.95));
+        offs.push(off);
+      }));
+    } else {
+      // comping: the chord on each bar, a softer push on the "and" of 2
+      bars.forEach((at, k) => {
+        const nextBar = bars[k + 1] ?? end;
+        const beat = (nextBar - at) / 4;
+        const hit = (when: number, vel: number, until: number) => VOICING[ch].forEach((m, i) => {
+          const off = rhodesNote(m, when + i * 0.006, vel * (i < 2 ? 1 : 0.85), out);
+          off(until);
+          offs.push(off);
+        });
+        const push = at + beat * 1.5;
+        if (push < end - 0.05 && nextBar - at > 1) {
+          hit(at, k === 0 ? 1 : 0.85, push - 0.02);
+          hit(push, 0.65, nextBar);
+        } else hit(at, k === 0 ? 1 : 0.85, nextBar);
+      });
+    }
     return {
       stop(at = c.currentTime) {
         offs.forEach((off) => off(at));
@@ -164,7 +184,7 @@ export function createSongAudio(): SongAudio {
     async load(onProgress) {
       if (buffers.length) return;
       const c = ctx!;
-      const total = STEMS.length + clipRaw.length;
+      const total = 1 + clipRaw.length;
       let done = 0;
       const abs = await raw;
       buffers = await Promise.all(abs.map((ab) => c.decodeAudioData(ab.slice(0)).then((b) => {
@@ -176,15 +196,15 @@ export function createSongAudio(): SongAudio {
       }).catch(() => { /* missing clip: synth fallback */ }).finally(() => onProgress?.(++done, total))));
       api.duration = Math.min(...buffers.map((b) => b.duration));
     },
-    start() {
+    start(from = 0) {
       const c = ctx!;
       api.stop();
-      startAt = c.currentTime + 0.15;
+      startAt = c.currentTime + 0.15 - from;
       for (const b of buffers) {
         const s = c.createBufferSource();
         s.buffer = b;
         s.connect(master);
-        s.start(startAt);
+        s.start(startAt + from, from);
         sources.push(s);
       }
     },

@@ -52,4 +52,9 @@ export const GAMES: Game[] = [
     line: 'Piesa merge doar cât dai scroll.', cta: 'Dă scroll',
     photo: 'band/wall', alt: 'Adam’s Nest, cei cinci membri sprijiniți de un zid',
   },
+  {
+    id: 'chord-hero', path: '/chord-hero/', title: 'Găsește armonia', kind: 'Armonie',
+    line: 'Alege acordurile lui Gion peste piesă.', cta: 'Ajută-l pe Gion',
+    photo: 'armonie/uita', alt: 'Adam’s Nest cântând „Uită tot ce știi” la Studioul de Bază',
+  },
 ];

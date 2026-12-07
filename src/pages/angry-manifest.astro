@@ -1,4 +1,5 @@
 ---
+import Photo from '../components/Photo.astro';
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
@@ -18,7 +19,7 @@ import EndCta from '../components/end-cta/EndCta.astro';
     <div class="queue" data-queue aria-label="Urmează"></div>
 
     <section class="panel" data-intro>
-      <img class="panel__img" src={u(SONGS[0].photo)} alt="" />
+      <Photo class="panel__img" src="manifest/stage" alt="" loading="eager" />
       <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · Angry Manifest</span></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Fiecare la <em>locul lui</em></h1>
@@ -35,7 +36,7 @@ import EndCta from '../components/end-cta/EndCta.astro';
     <p class="vk-mono loading" data-loading hidden>Se încarcă trupa…</p>
 
     <section class="panel done" data-done hidden>
-      <img class="panel__img" src={u(SONGS[0].photo)} alt="" />
+      <Photo class="panel__img" src="manifest/stage" alt="" />
       <div class="panel__top"><span class="vk-mono">Trupa e completă</span><span class="vk-mono">Aruncări</span></div>
       <div class="panel__bottom">
         <p class="vk-serif big" data-done-score>5</p>

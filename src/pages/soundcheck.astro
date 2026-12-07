@@ -1,4 +1,5 @@
 ---
+import Photo from '../components/Photo.astro';
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
@@ -48,7 +49,7 @@ import { CHANNELS } from '../components/soundcheck/channels';
 
     <section class="panel intro" data-intro>
       <div class="hero">
-        <img class="hero__img" src={u('/media/soundcheck/gabi-bg.jpg')} alt="Gabi la pupitru, zâmbind în spatele unui laptop" />
+        <Photo class="hero__img" src="soundcheck/gabi-bg" alt="Gabi la pupitru, zâmbind în spatele unui laptop" loading="eager" />
         <div class="hero__top"><a class="vk-mono" href={u('/')}>← Adam's Nest</a><span class="vk-mono">Joc · Soundcheck</span></div>
         <div class="hero__text">
           <p class="gabi__line vk-serif">El e Gabi. Când se plictisește să facă sunetul la Operă, mai vine pe la concertele noastre și ne face să ne auzim bine. Nu e o treabă ușoară, <em>așa că are nevoie de ajutorul tău.</em></p>
@@ -72,7 +73,7 @@ import { CHANNELS } from '../components/soundcheck/channels';
     <p class="vk-mono loading" data-loading hidden>Se încarcă trupa…</p>
 
     <section class="panel done" data-done hidden>
-      <img class="panel__img" src={u('/media/mai-mult/wide.jpg')} alt="" />
+      <Photo class="panel__img" src="mai-mult/wide" alt="" />
       <div class="panel__top"><a class="vk-mono" href={u('/')}>← Adam's Nest</a><span class="vk-mono">Joc · Soundcheck</span></div>
       <div class="panel__bottom">
         <h2 class="vk-serif title" data-done-title></h2>

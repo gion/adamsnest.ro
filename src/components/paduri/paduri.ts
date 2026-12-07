@@ -81,7 +81,8 @@ export function initPaduri(root: HTMLElement) {
       tape.seek(target());
       root.classList.add('is-on');
       hint.hidden = false;
-    } catch {
+    } catch (e) {
+      console.error('[paduri]', e);
       status.hidden = false;
       status.textContent = 'Banda nu s-a putut încărca. Reîncarcă pagina.';
       started = false; startBtn.disabled = false;
@@ -92,6 +93,9 @@ export function initPaduri(root: HTMLElement) {
   });
   // any tap unlocks too (iOS needs a real tap, a scroll gesture is not enough)
   window.addEventListener('pointerup', () => { if (!started && window.scrollY > 20) void start(); });
+
+  // iOS can suspend the context (calls, other apps): any touch wakes it
+  window.addEventListener('touchend', () => { if (started) tape.resume(); }, { passive: true });
 
   muteBtn.addEventListener('click', () => {
     muted = !muted; tape.setMuted(muted);

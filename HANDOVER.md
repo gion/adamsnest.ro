@@ -102,7 +102,8 @@ Pe branch-ul `prototypes`, lista e la `/v/`:
   - Cod: `src/components/paduri/{lyrics.ts,tape.ts,scenes.ts,paduri.ts,paduri.css}`, AudioWorklet în `public/paduri/tape-worklet.js`.
   - Versurile sunt sincronizate pe frazele vocii, scoase cu Demucs `htdemucs_6s` pe Mac (`adamsnest-media/paduri/`). Ordinea: strofele 1–5 (12.9–77.5 s), instrumental (77.5–108 s), strofa 5 din nou (108–132 s). Piesa are 2:20.
   - Scene abstracte, alb-negru: spumă (toamnă), curbe de nivel cu granița roșie care dispare (pace), chiciură și „vara” ca lumină albă, harpa cu corzi care se rup și ploaie, noapte. În instrumental e mini-jocul: atingi ecranul și arunci bulgări, apoi, când se termină zăpada, pietre care crapă geamul; fiecare atingere împinge și banda.
-  - **Audio-ul (`public/audio/paduri/paduri.mp3`) nu e în repo** (`public/audio/` e în `.gitignore`). Pe Pages pagina nu are sunet până nu aprobă gion publicarea piesei.
+  - Audio-ul `public/audio/paduri/paduri.mp3` e comis forțat (gion a aprobat pe 7 dec că piesa poate fi publică).
+  - AudioWorklet merge doar în context securizat (https sau localhost). Pe preview-ul din LAN (`http://192.168…`) pagina cade automat pe `AudioBufferSourceNode` cu o copie inversată a piesei pentru mersul înapoi (`sourceEngine` în `tape.ts`).
 
 ### Final de joc comun (`EndCta`)
 

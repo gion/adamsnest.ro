@@ -1,0 +1,180 @@
+---
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import '../components/viktoria/viktoria.css';
+import EndCta from '../components/end-cta/EndCta.astro';
+import { CHANNELS } from '../components/soundcheck/channels';
+---
+<Base title="Soundcheck · Adam's Nest" description="Ești Gabi, la pupitru, în timpul piesei „Mai mult”. Vântul, o veveriță și un fan cu o bere îți strică mixul. Tu îl aduci la loc." image={u('/media/mai-mult/wide.jpg')}>
+  <div class="vk sc">
+    <div class="top">
+      <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+      <div class="mix"><span class="vk-serif" data-pct>—</span><span class="vk-mono" data-word>mix</span></div>
+      <button class="vk-mono" type="button" data-mute>Sunet on</button>
+    </div>
+
+    <div class="screen">
+      <video data-video src={u('/media/mai-mult/live.mp4')} poster={u('/media/mai-mult/wide.jpg')} muted playsinline preload="auto"></video>
+      <div class="bar"><i data-progress></i></div>
+      <div class="banner" data-banner hidden><span class="vk-mono" data-banner-kicker></span><span class="vk-serif" data-banner-line></span></div>
+    </div>
+
+    <div class="desk" data-desk>
+      {CHANNELS.map((c) => (
+        <div class="ch" data-ch={c.id}>
+          <button class="knob" type="button" data-knob aria-label={`EQ ${c.label}`}><i></i><span>EQ</span></button>
+          <button class="mutebtn" type="button" data-mutech>Mute</button>
+          <div class="track" data-track>
+            <div class="scale"></div>
+            <div class="zone" data-zone></div>
+            <div class="cap" data-cap></div>
+          </div>
+          <span class="vk-mono name">{c.label}</span>
+          <span class="who">{c.name}</span>
+        </div>
+      ))}
+      <div class="fx" data-fx aria-hidden="true"></div>
+    </div>
+
+    <section class="panel intro" data-intro>
+      <div class="hero">
+        <img class="hero__img" src={u('/media/soundcheck/gabi-bg.jpg')} alt="Gabi la pupitru, zâmbind în spatele unui laptop" />
+        <div class="hero__top"><a class="vk-mono" href={u('/')}>← Adam's Nest</a><span class="vk-mono">Joc · Soundcheck</span></div>
+        <div class="hero__text">
+          <p class="gabi__line vk-serif">El e Gabi. Când se plictisește să facă sunetul la Operă, mai vine pe la concertele noastre și ne face să ne auzim bine. Nu e o treabă ușoară, <em>așa că are nevoie de ajutorul tău.</em></p>
+          <button class="vk-mono more" type="button" data-more>Cum se joacă <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
+      <div class="how" data-how>
+        <h1 class="vk-serif">Sound<em>check</em></h1>
+        <p class="lead">Preiei pupitrul cât trupa cântă „Mai mult”, live. Fiecare fader e un membru: ține-l în zona marcată.</p>
+        <ul class="rules">
+          <li><b>Vântul sau o veveriță</b> îți mută faderele. Le tragi înapoi.</li>
+          <li><b>Un fan varsă bere</b> și pune un canal pe mute. Apeși <span class="k">Mute</span>.</li>
+          <li><b>Feedback:</b> fluieră un canal. Apeși <span class="k red">EQ</span>.</li>
+          <li><b>Din scenă</b> se cere mai tare sau mai încet. Urmezi zona.</li>
+        </ul>
+        <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Ia pupitrul</button></div>
+      </div>
+    </section>
+
+    <p class="vk-mono loading" data-loading hidden>Se încarcă trupa…</p>
+
+    <section class="panel done" data-done hidden>
+      <img class="panel__img" src={u('/media/mai-mult/wide.jpg')} alt="" />
+      <div class="panel__top"><a class="vk-mono" href={u('/')}>← Adam's Nest</a><span class="vk-mono">Joc · Soundcheck</span></div>
+      <div class="panel__bottom">
+        <h2 class="vk-serif title" data-done-title></h2>
+        <p class="vk-serif big" data-done-score>0%</p>
+        <p class="lead" data-done-line></p>
+        <EndCta />
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  :global(html), :global(body) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .sc {
+    position: fixed; inset: 0; display: grid; grid-template-rows: auto auto 1fr; background: var(--ink);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    max-width: 34rem; margin: 0 auto;
+  }
+  .top { padding: calc(1rem + env(safe-area-inset-top)) 5vw 0.7rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+  @media (min-width: 34rem) { .top { padding-left: 1.2rem; padding-right: 1.2rem; } }
+  .top a, .top button { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .top button { justify-self: end; background: none; border: 0; padding: 0; cursor: pointer; }
+  .mix { display: grid; justify-items: center; gap: 0.3rem; }
+  .mix .vk-serif { font-size: 2.2rem; line-height: 0.85; font-variant-numeric: tabular-nums; }
+  .mix .vk-mono { font-size: 0.6rem; }
+  .mix[data-tone='bad'] .vk-serif { color: var(--red); }
+
+  .screen { position: relative; aspect-ratio: 640 / 236; background: #000; overflow: hidden; }
+  .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(236 235 230 / 0.15); }
+  .bar i { display: block; height: 100%; width: 0; background: var(--red); }
+  .banner {
+    position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; display: grid; gap: 0.2rem; padding: 0.55rem 0.7rem;
+    background: rgb(11 11 10 / 0.88); border-left: 2px solid var(--red);
+  }
+  .banner[hidden] { display: none; }
+  .banner .vk-mono { color: var(--red); font-size: 0.6rem; }
+  .banner .vk-serif { font-size: 1.25rem; line-height: 1.05; color: var(--paper); }
+  .banner:global(.in) { animation: slide 0.35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes slide { from { transform: translateY(0.6rem); opacity: 0; } }
+
+  .desk {
+    position: relative; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem;
+    padding: 0.9rem 4vw calc(0.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, #121211, var(--ink));
+  }
+  .ch { position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto; justify-items: center; gap: 0.45rem; min-height: 0; }
+  .knob { position: relative; width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 1px solid var(--line); background: #1a1a18; color: var(--dim); cursor: pointer; padding: 0; display: grid; place-items: center; }
+  .knob i { position: absolute; top: 0.25rem; left: 50%; width: 1px; height: 0.6rem; background: var(--paper); transform-origin: 50% 0.9rem; transform: translateX(-50%) rotate(-20deg); }
+  .knob span { font-family: var(--mono); font-size: 0.5rem; margin-top: 0.7rem; }
+  .ch:global(.fb) .knob { border-color: var(--red); color: var(--red); animation: ring 0.25s ease-in-out infinite alternate; box-shadow: 0 0 0 calc(var(--fb, 0) * 0.6rem) rgb(200 69 44 / 0.25); }
+  @keyframes ring { to { transform: scale(1.08); } }
+  .mutebtn { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); background: none; border: 1px solid var(--line); padding: 0.35rem 0; width: 100%; max-width: 3.4rem; cursor: pointer; }
+  .ch:global(.muted) .mutebtn { background: var(--red); border-color: var(--red); color: var(--paper); animation: ring 0.4s ease-in-out infinite alternate; }
+
+  .track { position: relative; width: 100%; max-width: 3.4rem; min-height: 6rem; margin: 0.8rem 0; cursor: grab; touch-action: none; }
+  .scale { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: #2f2f2b; }
+  .scale::before { content: ''; position: absolute; left: -0.55rem; right: -0.55rem; top: 0; bottom: 0; background: repeating-linear-gradient(180deg, #3a3935 0 1px, transparent 1px 10%); }
+  .zone { position: absolute; left: 6%; right: 6%; border: 1px solid var(--paper); background: rgb(236 235 230 / 0.07); transition: bottom 0.6s cubic-bezier(.2,.7,.2,1); }
+  .zone::after { content: 'ok'; position: absolute; right: 0.2rem; top: 0.1rem; font-family: var(--mono); font-size: 0.5rem; color: var(--dim); text-transform: uppercase; }
+  .cap { position: absolute; left: 14%; right: 14%; height: 1.6rem; transform: translateY(50%); background: var(--paper); border-radius: 2px; box-shadow: 0 2px 0 #000; }
+  .cap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--ink); transform: translateY(-50%); }
+  .ch:global(.off) .cap { background: var(--red); }
+  .ch:global(.off) .zone { border-style: dashed; }
+  .name { font-size: 0.55rem; color: var(--paper); }
+  .ch:global(.off) .name { color: var(--red); }
+  .who { font-family: var(--serif); font-size: 0.85rem; color: var(--dim); white-space: nowrap; }
+
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .fx :global(.squirrel) { position: absolute; width: 3.6rem; color: var(--paper); filter: drop-shadow(0 2px 0 #000); }
+  .fx :global(.gust) { position: absolute; height: 1px; background: linear-gradient(90deg, transparent, rgb(236 235 230 / 0.7), transparent); }
+  .fx :global(.stain) { position: absolute; border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%; background: radial-gradient(circle at 40% 40%, rgb(214 168 76 / 0.55), rgb(214 168 76 / 0.2) 60%, transparent 72%); transition: opacity 1.2s; }
+  .fx :global(.pop) { position: absolute; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 0.2rem 0.35rem; transform: translate(-50%, 0); animation: up 1.2s ease-out forwards; }
+  @keyframes up { to { transform: translate(-50%, -1.6rem); opacity: 0; } }
+
+  .panel { position: absolute; inset: 0; z-index: 4; background: var(--ink); overflow: hidden; }
+  .panel[hidden] { display: none; }
+  .panel__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0.8; }
+  .panel::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(11,11,10,.55) 0%, rgba(11,11,10,.2) 22%, rgba(11,11,10,.85) 42%, rgba(11,11,10,.98) 62%); }
+  .panel__top { position: absolute; z-index: 2; top: calc(1rem + env(safe-area-inset-top)); left: 5vw; right: 5vw; display: flex; justify-content: space-between; }
+  .panel__top .vk-mono { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .panel__bottom { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(1.8rem + env(safe-area-inset-bottom)); display: grid; gap: 1rem; }
+  .panel h1 { font-size: clamp(3.2rem, 15vw, 6.5rem); }
+  .panel h1 em, .title :global(em) { font-style: italic; }
+  /* Intro: first screen is Gabi, the rules sit one scroll below. */
+  .intro { overflow-y: auto; touch-action: pan-y; scroll-behavior: smooth; }
+  .intro::before { display: none; }
+  .hero { position: relative; height: 100svh; min-height: 30rem; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 25%; filter: grayscale(1) contrast(1.05); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,10,.65) 0%, rgba(11,11,10,0) 16%, rgba(11,11,10,0) 45%, rgba(11,11,10,.85) 72%, var(--ink) 100%); }
+  .hero__top { position: absolute; z-index: 2; top: calc(1rem + env(safe-area-inset-top)); left: 5vw; right: 5vw; display: flex; justify-content: space-between; }
+  .hero__top .vk-mono { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .hero__text { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(1.6rem + env(safe-area-inset-bottom)); display: grid; gap: 1.3rem; justify-items: start; }
+  .gabi__line { margin: 0; font-size: clamp(1.7rem, 7.4vw, 2.6rem); line-height: 1.05; color: var(--paper); max-width: 22ch; }
+  .gabi__line em { font-style: italic; color: var(--red); }
+  .more { background: none; border: 0; border-bottom: 1px solid var(--dim); padding: 0 0 0.3rem; color: var(--paper); cursor: pointer; }
+  .more span { display: inline-block; animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(0.25rem); } }
+  .how { position: relative; display: grid; gap: 1.1rem; padding: 2.4rem 5vw calc(2.4rem + env(safe-area-inset-bottom)); }
+  .lead { margin: 0; font-size: 0.98rem; line-height: 1.45; color: #cfcec8; max-width: 40ch; }
+  .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; font-size: 0.86rem; line-height: 1.35; color: #cfcec8; max-width: 42ch; }
+  .rules li { padding-left: 0.9rem; position: relative; }
+  .rules li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.35rem; height: 0.35rem; background: var(--red); border-radius: 50%; }
+  .rules b { color: var(--paper); font-weight: 500; }
+  .k { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--dim); padding: 0.05rem 0.3rem; color: var(--paper); }
+  .k.red { border-color: var(--red); color: var(--red); }
+  .title { font-size: clamp(2.2rem, 9vw, 4rem); }
+  .done .big { font-size: clamp(3.6rem, 18vw, 7rem); font-variant-numeric: tabular-nums; }
+  .loading { position: absolute; z-index: 5; inset: auto 0 45% 0; text-align: center; color: var(--paper); margin: 0; }
+  .loading[hidden] { display: none; }
+</style>
+
+<script>
+  import { initSoundcheck } from '../components/soundcheck/game';
+  initSoundcheck();
+</script>

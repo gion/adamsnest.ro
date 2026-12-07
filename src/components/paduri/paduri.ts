@@ -33,7 +33,7 @@ export function initPaduri(root: HTMLElement) {
   let PX = 1, OFFSET = 0;
   function layout() {
     const vh = window.innerHeight;
-    PX = Math.max(420, Math.round(vh * 0.8)); // scroll pixels per second of song at 1×
+    PX = Math.max(380, Math.round(vh * 0.7)); // scroll pixels per second of song at 1×
     OFFSET = intro.offsetHeight;
     spacer.style.height = `${Math.ceil(tape.duration * PX + vh * 0.6)}px`;
   }
@@ -162,7 +162,7 @@ export function initPaduri(root: HTMLElement) {
       // scroll position; once it stops, the tape stops (no slow crawl to catch up)
       let cmd = Math.abs(vel) < 0.06 ? 0 : vel + err * 0.6;
       // groove: close to normal speed, lock exactly to 1× so the band sounds right
-      if (vel > 0.55 && Math.abs(cmd - 1) < 0.3 && Math.abs(err) < 1.2) cmd = 1;
+      if (vel > 0.4 && Math.abs(cmd - 1) < 0.5 && Math.abs(err) < 1.5) cmd = 1;
       // never run against the finger: a correction can slow the tape, not reverse it
       if (vel > 0) cmd = Math.max(0, cmd); else cmd = Math.min(0, cmd);
       if (T >= tape.duration - 0.05 && err > -0.1) cmd = Math.min(cmd, 0);

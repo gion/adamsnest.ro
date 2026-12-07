@@ -58,12 +58,13 @@ export const SECTIONS: Section[] = [
     ],
   },
   { scene: 'bataie', label: 'Bulgări, apoi pietre', start: 78.5, lines: [] },
+  // the last section is sung on "o", no words
   {
-    scene: 'final', label: 'V · Noapte, încontinuu', start: 106.5, lines: [
-      L(108.2, 113.1, 'Și-i noapte încontinuu'),
-      L(114.75, 119.3, 'Ținem ziua pentru piese'),
-      L(120.45, 125.7, 'Ce frumoasă este lumea'),
-      L(127.75, 132.25, 'Când încetează să îți pese.'),
+    scene: 'final', label: 'Final · Noapte, încontinuu', start: 106.5, lines: [
+      L(108.2, 113.1, 'Ooo, ooo, ooooo'),
+      L(114.75, 119.3, 'Ooo, ooo, ooooo'),
+      L(120.45, 125.7, 'Ooo, ooo, ooo, ooooo'),
+      L(127.75, 132.25, 'Ooo, ooooo.'),
     ],
   },
 ];

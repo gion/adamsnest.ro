@@ -53,7 +53,7 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 
 - `public/media/band/*.jpg`: pozele trupei trimise de gion, convertite în alb-negru și decupate 4:5 pentru portrete. `street.jpg` e grupul noaptea pe stradă (hero), `wall.jpg` e grupul la zid (final).
 - `public/media/viktoria/*.mp4|jpg`: clipuri scurte din înregistrarea **„Viktoria”, live la TVR Iași**, alb-negru, decupate fără logo-urile TVR.
-  - ⚠️ **Acordul TVR Iași pentru folosirea publică e în așteptare.** Nu publica pe domeniul real până nu există acordul.
+  - ✅ **Acordul TVR Iași pentru folosirea publică există** (confirmat de gion pe 7 dec 2026). Clipurile pot fi publicate pe adamsnest.ro.
 - **Stem-uri audio** (`public/audio/viktoria/*.mp3`, **în .gitignore**, nu sunt în repo):
   - Au fost scoase cu Demucs `htdemucs_6s` din audio-ul video-ului TVR. Separarea a rulat pe Mac-ul lui gion, pentru că în cloud descărcarea modelului e blocată.
   - Fișierele: `drums`, `bass`, `guitar`, `vocals`, `piano`, `other`, `mix`.
@@ -118,11 +118,9 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 ## 8. Publicare (GitHub Pages)
 
 - Workflow-ul `.github/workflows/deploy.yml` construiește și publică la fiecare push pe `main`.
-- Până se conectează domeniul, site-ul e la https://gion.github.io/adamsnest.ro/ (`BASE_PATH=/adamsnest.ro`). Toate căile interne trec prin `u()` din `src/scripts/url.ts`, ca să respecte acest prefix.
-- Pentru adamsnest.ro:
-  1. Adaugă `public/CNAME` cu `adamsnest.ro`.
-  2. Scoate `BASE_PATH` și pune `SITE_URL: https://adamsnest.ro` în workflow.
-  3. Configurează DNS-ul la registrar (A/AAAA către GitHub Pages sau CNAME pentru `www`).
+- Site-ul e la **https://adamsnest.ro** (domeniu cumpărat de gion pe 7 dec 2026, DNS pe Cloudflare). `public/CNAME` = `adamsnest.ro`; workflow-ul pune `SITE_URL: https://adamsnest.ro`, fără `BASE_PATH`. Adresele vechi de pe gion.github.io/adamsnest.ro redirecționează singure spre domeniu.
+- Toate căile interne trec prin `u()` din `src/scripts/url.ts`, ca site-ul să meargă și sub un prefix (`BASE_PATH`), dacă e nevoie.
+- DNS în Cloudflare, toate pe **DNS only** (norul gri), altfel GitHub nu poate emite certificatul HTTPS: 4 × A `@` → 185.199.108.153, .109.153, .110.153, .111.153; 4 × AAAA `@` → 2606:50c0:8000::153, 8001::153, 8002::153, 8003::153; CNAME `www` → `gion.github.io`. În Settings → Pages: Custom domain `adamsnest.ro`, apoi Enforce HTTPS.
 - Stem-urile nu sunt în repo, așa că pe Pages pagina Viktoria cântă mixul complet (`public/audio/viktoria.mp3`) pe toate canalele. Butoanele „Doar …” nu izolează instrumentele până nu se publică stem-urile; asta cere acordul lui gion.
 - Repo-ul e **public**, deci și pozele, clipurile TVR și mp3-ul sunt publice.
 
@@ -150,7 +148,7 @@ Verificare: `npx astro check` și `npx astro build`.
 1. Lustruirea home page-ului (Viktoria) după feedback.
 2. Jocul (`/v/joc`) ca pagină secundară, cu concurs: primii 3 care ating X puncte primesc invitație la concert, ca dovadă au un video cu ultimele secunde de joc, pe care îl postează pe Instagram sau TikTok. Se lucrează pe branch-ul jocului.
 2. **V5, „personalități”:** gion vrea să fie intervievat pe parcurs despre fiecare membru. Lipsesc detalii despre Vlad, plus confirmări pentru ceilalți. Folosește doar ce confirmă el.
-3. Acordul TVR Iași, sau înlocuirea clipurilor cu material propriu.
+3. ~~Acordul TVR Iași~~: obținut pe 7 dec 2026.
 4. Stem-uri curate de la înregistrare (prin Răzvan M.).
 5. Decizia de hosting, cumpărarea domeniului și conectarea DNS-ului. Toate cer acordul lui gion.
 6. Embed-uri pentru Spotify, YouTube (`lite-youtube-embed`), Instagram și TikTok; secțiune de concerte cu date reale.

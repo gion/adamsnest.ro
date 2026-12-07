@@ -27,9 +27,8 @@ jobs:
       - name: Build
         run: npx astro build
         env:
-          # Remove BASE_PATH (or set it to "/") once adamsnest.ro points here.
-          SITE_URL: https://gion.github.io
-          BASE_PATH: /adamsnest.ro
+          # Custom domain (DNS on Cloudflare, GitHub Pages custom domain = adamsnest.ro).
+          SITE_URL: https://adamsnest.ro
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

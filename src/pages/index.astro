@@ -4,6 +4,7 @@ import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import { CHAPTERS } from '../components/viktoria/data';
 import band from '../data/band.json';
+import { GAMES } from '../data/games';
 import { upcoming, fmtDateRo, fmtTime } from '../data/concerts';
 const next = upcoming();
 const nextLine = next[0] ? ` Următorul concert: ${fmtDateRo(next[0].start)}, ${fmtTime(next[0].start)}, ${next[0].venue.name}, ${next[0].venue.city}.` : '';
@@ -99,27 +100,15 @@ import '../components/viktoria/viktoria.css';
           </ul>
         </section>
         <section>
-          <h3>Cuibul de joacă</h3>
-          <p class="vk-ch__line"><strong>Viktoria, în zbor.</strong> Ține rola de film în aer. Primii 5 care termină jocul și postează clipul cu @adams.nest vin gratis, cu un prieten, pe 13 decembrie.</p>
-          <div class="vk-links"><a class="vk-btn" href={u("/flappy-viktoria/")}><span class="dot"></span>Intră în joc</a><a class="vk-btn" href={u("/flappy-viktoria/cum-participi/")}>Cum participi</a></div>
-          <p class="vk-ch__line"><strong>Angry Manifest.</strong> Aruncă fiecare membru cu praștia la instrumentul lui, pe scena de la Q-Fest. Cu fiecare om pus bine, „Manifest” se completează.</p>
-          <div><a class="vk-btn" href={u("/angry-manifest/")}><span class="dot"></span>Joacă Angry Manifest</a></div>
-          <p class="vk-ch__line"><strong>Spre scenă.</strong> Alergi pe holul din culise până la scenă. Strângi pene, bețe sau clape și adaugi trupa în „Viktoria”, om cu om. Te împiedici, pierzi un om.</p>
-          <div><a class="vk-btn" href={u("/nest-run/")}><span class="dot"></span>Aleargă spre scenă</a></div>
-          <p class="vk-ch__line"><strong>Poza perfectă.</strong> Ajută-l pe Andrei, fotograful nostru, să ne prindă pe toți cinci în același cadru. Unul clipește, altul se scarpină: prinde momentul și fă cinci poze perfecte pentru album.</p>
-          <div><a class="vk-btn" href={u("/say-cheese/")}><span class="dot"></span>Fă albumul</a></div>
-        </section>
-        <section>
-          <h3>Păduri</h3>
-          <p class="vk-ch__line">„Păduri” ca bandă de casetă: piesa merge doar cât dai scroll. Încetinești, încetinește. Te oprești, se oprește.</p>
-          <div><a class="vk-btn" href={u("/paduri-mixtape/")}><span class="dot"></span>Dă scroll pe Păduri</a></div>
-        </section>
-        <section>
-          <h3>Mai mult</h3>
-          <p class="vk-ch__line">Joc ritmic pe „Mai mult”, live la TVR Iași. Fiecare membru are banda lui: prinde-i notele, altfel instrumentul lui tace.</p>
-          <div><a class="vk-btn" href={u("/piano-tiles-mai-mult/")}><span class="dot"></span>Joacă Mai mult</a></div>
-          <p class="vk-ch__line"><strong>Soundcheck.</strong> Ești Gabi, la pupitru, în timpul piesei. Vântul, o veveriță și un fan cu o bere îți strică mixul; tu îl aduci la loc.</p>
-          <div><a class="vk-btn" href={u("/mixer-mania/")}><span class="dot"></span>Ia pupitrul</a></div>
+          <h3><a href={u("/cuibul-de-joaca/")}>Cuibul de joacă</a></h3>
+          <p class="vk-ch__line"><strong>{GAMES[0].title}.</strong> {GAMES[0].contest?.line}</p>
+          <div class="vk-links"><a class="vk-btn" href={u(GAMES[0].path)}><span class="dot"></span>{GAMES[0].cta}</a><a class="vk-btn" href={u(GAMES[0].contest!.path)}>Cum participi</a></div>
+          <ul class="vk-games">
+            {GAMES.slice(1).map((g) => (
+              <li><a href={u(g.path)}><span>{g.title}</span><span class="vk-mono">{g.kind} →</span></a></li>
+            ))}
+          </ul>
+          <div><a class="vk-btn" href={u("/cuibul-de-joaca/")}>Toate jocurile</a></div>
         </section>
         <section>
           <h3>Magazin</h3>
@@ -136,7 +125,7 @@ import '../components/viktoria/viktoria.css';
 
       <footer class="vk-foot">
         <span class="vk-mono">© {new Date().getFullYear()} Adam's Nest · Iași</span>
-        <span><a class="vk-mono" href={u("/concerte/")}>concerte</a> · <a class="vk-mono" href={u("/en/")} hreflang="en">english</a> · <a class="vk-mono" href={u("/flappy-viktoria/")}>concurs</a> · <a class="vk-mono" href={u("/angry-manifest/")}>angry manifest</a> · <a class="vk-mono" href={u("/nest-run/")}>spre scenă</a> · <a class="vk-mono" href={u("/piano-tiles-mai-mult/")}>mai mult</a> · <a class="vk-mono" href={u("/mixer-mania/")}>soundcheck</a> · <a class="vk-mono" href={u("/paduri-mixtape/")}>păduri</a> · <a class="vk-mono" href={u("/say-cheese/")}>poza perfectă</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
+        <span><a class="vk-mono" href={u("/concerte/")}>concerte</a> · <a class="vk-mono" href={u("/en/")} hreflang="en">english</a> · <a class="vk-mono" href={u("/flappy-viktoria/")}>concurs</a> · <a class="vk-mono" href={u("/cuibul-de-joaca/")}>cuibul de joacă</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
       </footer>
     </section>
 

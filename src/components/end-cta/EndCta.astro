@@ -1,5 +1,5 @@
 ---
-// Shared end-of-game block: big rotating concert CTA, "Joacă din nou", "Înapoi acasă".
+// Shared end-of-game block: big rotating concert CTA, "Joacă din nou", "Alte jocuri", "Înapoi acasă".
 // Put it inside the game's end panel. The "Joacă din nou" button carries
 // data-again, so the game's own restart handler picks it up (or pass againHref
 // to reload a page instead). The line rotates every time the block becomes visible.
@@ -18,6 +18,7 @@ const { againHref, againLabel = 'Joacă din nou' } = Astro.props;
     {againHref
       ? <a class="vk-btn" href={againHref}><span class="dot"></span>{againLabel}</a>
       : <button class="vk-btn" type="button" data-again><span class="dot"></span>{againLabel}</button>}
+    <a class="end-cta__home" href={u('/cuibul-de-joaca/')}>Alte jocuri →</a>
     <a class="end-cta__home" href={u('/')}>← Înapoi acasă</a>
   </div>
 </div>

@@ -3,6 +3,7 @@ import band from '../data/band.json';
 import { upcoming, fmtDateRo, fmtDateEn, fmtTime, address } from '../data/concerts';
 import { PAGES } from '../scripts/pages';
 import { u } from '../scripts/url';
+import { GAMES } from '../data/games';
 
 // llms.txt (https://llmstxt.org): a plain summary for AI assistants.
 export const GET: APIRoute = ({ site }) => {
@@ -47,7 +48,12 @@ ${band.members.map((m) => `- ${m.name}: ${m.role}`).join('\n')}
 - [Site](${abs('/')}): home page, "Viktoria" live at TVR Iași, instrument by instrument
 - [Concerte](${abs('/concerte/')}): concerts, tickets, FAQ
 - [English](${abs('/en/')}): about the band in English
+- [Cuibul de joacă](${abs('/cuibul-de-joaca/')}): all the band's browser games, on one page
 ${Object.entries(band.links).map(([k, v]) => `- [${k[0].toUpperCase() + k.slice(1)}](${v})`).join('\n')}
+
+## Games (Cuibul de joacă)
+
+${GAMES.map((g) => `- [${g.title}](${abs(g.path)}): ${g.line}${g.contest ? ` ${g.contest.line}` : ''}`).join('\n')}
 
 ## Optional
 

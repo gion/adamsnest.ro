@@ -1,0 +1,108 @@
+---
+// All games on one page. Data: src/data/games.ts.
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { GAMES } from '../data/games';
+import '../components/viktoria/viktoria.css';
+
+const [featured, ...rest] = GAMES;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Cuibul de joacă',
+  itemListElement: GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: new URL(u(g.path), Astro.site).href })),
+};
+---
+<Base title="Cuibul de joacă · Adam's Nest" description="Jocuri scurte pe piesele Adam's Nest: zbor, praștie, alergare, ritm, mixaj și casetă. Gratuite, pe telefon și pe calculator.">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <main class="vk play">
+    <nav class="play__top">
+      <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+      <span class="vk-mono">{GAMES.length} jocuri</span>
+    </nav>
+
+    <header class="play__head">
+      <h1 class="vk-serif">Cuibul de <em>joacă.</em></h1>
+      <p class="vk-mono">Jocuri scurte pe piesele noastre. Alege unul.</p>
+    </header>
+
+    <article class="play__card play__card--featured">
+      <a class="play__media" href={u(featured.path)} tabindex="-1" aria-hidden="true">
+        <Photo src={featured.photo} alt="" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" />
+      </a>
+      <div class="play__body">
+        <p class="vk-mono play__kind"><span class="dot"></span>{featured.kind}</p>
+        <h2 class="vk-serif"><a href={u(featured.path)}>{featured.title}</a></h2>
+        <p class="play__line">{featured.line} {featured.contest?.line}</p>
+        <div class="vk-links">
+          <a class="vk-btn" href={u(featured.path)}><span class="dot"></span>{featured.cta}</a>
+          {featured.contest && <a class="vk-btn" href={u(featured.contest.path)}>Cum participi</a>}
+        </div>
+      </div>
+    </article>
+
+    <ul class="play__grid">
+      {rest.map((g) => (
+        <li class="play__card">
+          <a class="play__link" href={u(g.path)}>
+            <span class="play__media"><Photo src={g.photo} alt={g.alt} sizes="(min-width: 1100px) 30vw, 45vw" /></span>
+            <span class="vk-mono play__kind">{g.kind}</span>
+            <span class="vk-serif play__title">{g.title}</span>
+            <span class="play__line">{g.line}</span>
+            <span class="vk-mono play__go">{g.cta} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <footer class="play__foot">
+      <a class="vk-mono" href={u('/')}>← Acasă</a>
+      <a class="vk-mono" href="https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/" target="_blank" rel="noopener">13 dec · bilete ↗</a>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  .play { min-height: 100svh; padding: calc(1.2rem + env(safe-area-inset-top)) 5vw 3rem; display: grid; gap: 2.4rem; align-content: start; max-width: 80rem; margin: 0 auto; box-sizing: border-box; }
+  .play a { color: inherit; text-decoration: none; }
+  .play__top, .play__foot { display: flex; justify-content: space-between; gap: 1rem; }
+  .play__foot { border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  .play__head { display: grid; gap: 0.9rem; padding-top: 1.5rem; }
+  .play__head h1 { font-size: clamp(3rem, 11vw, 6.5rem); }
+
+  .play__media { display: block; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+  .play__media :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05); opacity: 0.85; transition: transform 0.6s cubic-bezier(.2,.7,.2,1), opacity 0.3s; }
+  .play__kind { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; }
+  .play__kind .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--red); }
+  .play__line { font-size: 1.02rem; line-height: 1.45; color: #cfcec8; margin: 0; }
+
+  .play__card--featured { display: grid; gap: 1.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  .play__card--featured .play__body { display: grid; gap: 0.9rem; align-content: end; }
+  .play__card--featured h2 { font-size: clamp(2.6rem, 8vw, 4.2rem); }
+  .play__card--featured .play__line { max-width: 34ch; }
+  .play__card--featured:hover .play__media :global(img) { opacity: 1; }
+
+  .play__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 0.9rem; grid-template-columns: 1fr 1fr; }
+  .play__grid .play__media { aspect-ratio: 1; }
+  .play__link { display: grid; gap: 0.55rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  .play__link .play__media { margin-bottom: 0.4rem; }
+  .play__title { font-size: 1.7rem; line-height: 0.95; }
+  .play__grid .play__line { font-size: 0.9rem; }
+  .play__go { color: var(--paper); margin-top: 0.3rem; }
+  .play__link:hover .play__media :global(img), .play__link:focus-visible .play__media :global(img) { opacity: 1; transform: scale(1.03); }
+  .play__link:hover .play__go { color: var(--red); }
+
+  @media (min-width: 640px) {
+    .play__grid { gap: 2.4rem 1.6rem; }
+    .play__grid .play__media { aspect-ratio: 4 / 3; }
+    .play__title { font-size: 2.3rem; }
+    .play__grid .play__line { font-size: 1.02rem; }
+  }
+  @media (min-width: 900px) {
+    .play__card--featured { grid-template-columns: 3fr 2fr; gap: 2rem; }
+  }
+  @media (min-width: 1100px) {
+    .play__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

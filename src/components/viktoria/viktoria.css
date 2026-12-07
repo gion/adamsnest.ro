@@ -148,3 +148,10 @@
 
 /* make room for the top player once it's shown */
 html[data-player='on'] .vk-hero__top { top: calc(4.4rem + env(safe-area-inset-top)); transition: top 0.4s; }
+
+/* Cuibul de joacă, compact list on the homepage */
+.vk-info h3 a { color: inherit; text-decoration: none; }
+.vk-info .vk-games li { padding: 0; }
+.vk-games a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; color: inherit; text-decoration: none; font-family: var(--serif); font-size: 1.45rem; padding: 0.15rem 0 0.1rem; }
+.vk-games a:hover .vk-mono { color: var(--red); }
+.vk-info section { align-content: start; }

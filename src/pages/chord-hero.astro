@@ -24,7 +24,6 @@ import { SONG } from '../components/armonie/chart';
         <div class="beats" data-count data-left="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <p class="verdict vk-mono" data-verdict aria-live="polite"></p>
       </div>
-      <p class="lyric vk-serif" data-lyric></p>
       <div class="opts" role="group" aria-label="Alege acordul pentru măsura următoare">
         {[0, 1, 2].map((i) => (
           <button class="opt" type="button" data-opt={i} disabled>
@@ -95,7 +94,7 @@ import { SONG } from '../components/armonie/chart';
   /* landscape / desktop: keyboard fixed at the bottom */
   .stage {
     position: absolute; left: 0; right: 0; top: calc(4.4rem + env(safe-area-inset-top)); bottom: var(--keys-h);
-    display: grid; grid-template-rows: auto clamp(80px, 20vh, 170px) auto auto auto auto; align-content: center; gap: 0.7rem;
+    display: grid; grid-template-rows: auto clamp(80px, 20vh, 170px) auto auto auto; align-content: center; gap: 0.7rem;
     padding: 0 5vw 0.8rem;
   }
   .keys { position: absolute; left: 0; right: 0; bottom: 0; height: var(--keys-h); background: #000; overflow: hidden; border-top: 1px solid var(--line); }
@@ -129,7 +128,6 @@ import { SONG } from '../components/armonie/chart';
   .verdict { margin: 0; color: var(--paper); }
   .verdict.is-near, .verdict.is-late { color: var(--dim); }
   .verdict.is-wrong, .verdict.is-none { color: var(--red); }
-  .lyric { margin: 0; font-size: clamp(1.4rem, 5vw, 2.4rem); min-height: 1em; font-style: italic; color: #cfcec8; }
 
   .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
   .opt {

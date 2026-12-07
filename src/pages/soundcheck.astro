@@ -36,18 +36,23 @@ import { CHANNELS } from '../components/soundcheck/channels';
       <div class="fx" data-fx aria-hidden="true"></div>
     </div>
 
-    <section class="panel" data-intro>
-      <img class="panel__img gabi-bg" src={u('/media/soundcheck/gabi-bg.jpg')} alt="Gabi la pupitru, zâmbind în spatele unui laptop" />
-      <div class="panel__top"><a class="vk-mono" href={u('/')}>← Adam's Nest</a><span class="vk-mono">Joc · Soundcheck</span></div>
-      <div class="panel__bottom">
-        <div class="gabi"><p class="gabi__line vk-serif">El e Gabi. Când se plictisește să facă sunetul la Operă, mai vine pe la concertele noastre și încearcă să ne facă să ne auzim bine. Nu e o treabă ușoară, <em>așa că are nevoie de ajutorul tău.</em></p></div>
+    <section class="panel intro" data-intro>
+      <div class="hero">
+        <img class="hero__img" src={u('/media/soundcheck/gabi-bg.jpg')} alt="Gabi la pupitru, zâmbind în spatele unui laptop" />
+        <div class="hero__top"><a class="vk-mono" href={u('/')}>← Adam's Nest</a><span class="vk-mono">Joc · Soundcheck</span></div>
+        <div class="hero__text">
+          <p class="gabi__line vk-serif">El e Gabi. Când se plictisește să facă sunetul la Operă, mai vine pe la concertele noastre și ne face să ne auzim bine. Nu e o treabă ușoară, <em>așa că are nevoie de ajutorul tău.</em></p>
+          <button class="vk-mono more" type="button" data-more>Cum se joacă <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
+      <div class="how" data-how>
         <h1 class="vk-serif">Sound<em>check</em></h1>
-        <p class="lead">Preiei pupitrul cât trupa cântă „Mai mult”, live. Fiecare fader e un membru: ține-l în zona marcată și sala aude piesa cum trebuie. Doar că în jurul pupitrului se întâmplă de toate.</p>
+        <p class="lead">Preiei pupitrul cât trupa cântă „Mai mult”, live. Fiecare fader e un membru: ține-l în zona marcată.</p>
         <ul class="rules">
-          <li><b>Vântul sau o veveriță</b> îți mută faderele. Le tragi înapoi în zonă.</li>
-          <li><b>Un fan varsă bere</b> pe un canal și îl pune pe mute. Apeși <span class="k">Mute</span>.</li>
-          <li><b>Feedback:</b> se aude un fluierat. Apeși <span class="k red">EQ</span> pe canalul care se aprinde.</li>
-          <li><b>Din scenă</b> se cere mai tare sau mai încet: zona se mută, o urmezi.</li>
+          <li><b>Vântul sau o veveriță</b> îți mută faderele. Le tragi înapoi.</li>
+          <li><b>Un fan varsă bere</b> și pune un canal pe mute. Apeși <span class="k">Mute</span>.</li>
+          <li><b>Feedback:</b> fluieră un canal. Apeși <span class="k red">EQ</span>.</li>
+          <li><b>Din scenă</b> se cere mai tare sau mai încet. Urmezi zona.</li>
         </ul>
         <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Ia pupitrul</button></div>
       </div>
@@ -141,16 +146,21 @@ import { CHANNELS } from '../components/soundcheck/channels';
   .panel__bottom { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(1.8rem + env(safe-area-inset-bottom)); display: grid; gap: 1rem; }
   .panel h1 { font-size: clamp(3.2rem, 15vw, 6.5rem); }
   .panel h1 em, .title :global(em) { font-style: italic; }
-  .gabi { display: flex; align-items: flex-start; gap: 0.9rem; }
-  .gabi img { flex: none; width: 4.6rem; height: 4.6rem; object-fit: cover; border: 1px solid var(--paper); filter: grayscale(1); }
-  /* Intro: Gabi's photo on top, the text below it in normal flow; scrolls on short screens. */
-  [data-intro] { overflow-y: auto; touch-action: pan-y; }
-  [data-intro]::before { display: none; }
-  [data-intro] .gabi-bg { position: relative; display: block; height: 36svh; min-height: 13rem; object-position: 45% 28%; filter: grayscale(1) contrast(1.05); opacity: 1; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-  [data-intro] .panel__top { background: linear-gradient(180deg, rgba(11,11,10,.8), transparent); margin: calc(-1rem - env(safe-area-inset-top)) -5vw 0; padding: calc(1rem + env(safe-area-inset-top)) 5vw 1.5rem; }
-  [data-intro] .panel__bottom { position: relative; left: auto; right: auto; bottom: auto; margin: -2.5rem 5vw 0; padding-bottom: calc(1.8rem + env(safe-area-inset-bottom)); }
-  .gabi__line { margin: 0; font-size: clamp(1.2rem, 5.2vw, 1.6rem); line-height: 1.12; color: var(--paper); max-width: 30ch; }
+  /* Intro: first screen is Gabi, the rules sit one scroll below. */
+  .intro { overflow-y: auto; touch-action: pan-y; scroll-behavior: smooth; }
+  .intro::before { display: none; }
+  .hero { position: relative; height: 100svh; min-height: 30rem; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 25%; filter: grayscale(1) contrast(1.05); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,10,.65) 0%, rgba(11,11,10,0) 16%, rgba(11,11,10,0) 45%, rgba(11,11,10,.85) 72%, var(--ink) 100%); }
+  .hero__top { position: absolute; z-index: 2; top: calc(1rem + env(safe-area-inset-top)); left: 5vw; right: 5vw; display: flex; justify-content: space-between; }
+  .hero__top .vk-mono { color: var(--paper); opacity: 0.85; text-decoration: none; }
+  .hero__text { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: calc(1.6rem + env(safe-area-inset-bottom)); display: grid; gap: 1.3rem; justify-items: start; }
+  .gabi__line { margin: 0; font-size: clamp(1.7rem, 7.4vw, 2.6rem); line-height: 1.05; color: var(--paper); max-width: 22ch; }
   .gabi__line em { font-style: italic; color: var(--red); }
+  .more { background: none; border: 0; border-bottom: 1px solid var(--dim); padding: 0 0 0.3rem; color: var(--paper); cursor: pointer; }
+  .more span { display: inline-block; animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(0.25rem); } }
+  .how { position: relative; display: grid; gap: 1.1rem; padding: 2.4rem 5vw calc(2.4rem + env(safe-area-inset-bottom)); }
   .lead { margin: 0; font-size: 0.98rem; line-height: 1.45; color: #cfcec8; max-width: 40ch; }
   .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; font-size: 0.86rem; line-height: 1.35; color: #cfcec8; max-width: 42ch; }
   .rules li { padding-left: 0.9rem; position: relative; }

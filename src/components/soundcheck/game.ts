@@ -358,6 +358,7 @@ export function initSoundcheck(): void {
     say('Soundcheck', 'Ridică fiecare canal în zona lui. Trupa începe.');
   }
 
+  $('[data-more]').addEventListener('click', () => $('[data-how]').scrollIntoView({ behavior: 'smooth' }));
   root.querySelectorAll('[data-start], [data-again]').forEach((b) => b.addEventListener('click', () => void begin()));
   muteBtn.addEventListener('click', () => {
     audio.setMuted(!audio.muted);

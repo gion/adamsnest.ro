@@ -14,5 +14,5 @@ export const CONTEST = {
   tickets: 'https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/',
   site: 'adamsnest.ro',
   /** Explainer page with the 5 steps. */
-  rulesPath: '/concurs-bilete-13-decembrie-acaju-iasi/cum-participi/',
+  rulesPath: '/flappy-viktoria/cum-participi/',
 };

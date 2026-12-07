@@ -75,6 +75,22 @@ Gustul lui gion, aflat din testare. Ăsta e cel mai important lucru din fișier.
 
 `prototypes` (site + joc) a fost merge-uit în `main` pe 6 dec 2026, cu acordul lui gion. Varianta `/v/5` („Viktoria în cinci piste”) există doar necomisă pe Mac, în `adamsnest.ro-cloud`; nu se știe cine a făcut-o.
 
+## 6b. URL-urile jocurilor (7 dec 2026)
+
+Jocurile au adrese care amintesc de jocul cunoscut, direct în root (decis cu gion: nu sub `/fun/`). Adresele vechi redirecționează (301) spre cele noi. Textele de mai jos mai folosesc uneori adresele vechi.
+
+| Joc | URL nou | Adrese vechi |
+|---|---|---|
+| Viktoria, în zbor (concurs) | `/flappy-viktoria/` (+ `/cum-participi/`) | `/concurs-bilete-13-decembrie-acaju-iasi/`, `/castiga-bilete/`, `/v/joc/` |
+| Mai mult (ritm) | `/piano-tiles-mai-mult/` | `/mai-mult/` |
+| Spre scenă (runner) | `/nest-run/` | `/setlist/` |
+| Soundcheck | `/mixer-mania/` | `/soundcheck/` |
+| Poza perfectă | `/say-cheese/` | `/fotograf/` |
+| Păduri | `/paduri-mixtape/` | `/paduri/` |
+| Angry Manifest | `/angry-manifest/` | `/angry-viktoria/` |
+
+Folderele din `src/components/` și `public/` au păstrat numele vechi.
+
 ## 7. Paginile de prototip
 
 Pe branch-ul `prototypes`, lista e la `/v/`:

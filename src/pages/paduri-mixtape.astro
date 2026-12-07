@@ -1,0 +1,64 @@
+---
+import Photo from '../components/Photo.astro';
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import '../components/viktoria/viktoria.css';
+import '../components/paduri/paduri.css';
+import EndCta from '../components/end-cta/EndCta.astro';
+import { SECTIONS } from '../components/paduri/lyrics';
+const sung = SECTIONS.filter((s) => s.lines.length && s.scene !== 'final');
+---
+<Base title="Păduri · dă scroll ca să cânte · Adam's Nest" description="„Păduri”, Adam's Nest, ca o bandă de casetă: piesa merge doar cât dai scroll. Încetinești, încetinește. Te oprești, se oprește." image={u('/media/band/street.jpg')}>
+  <div class="vk pd" data-paduri data-photo={u('/media/band/street.jpg')}>
+    <canvas class="pd-stage" data-canvas aria-hidden="true"></canvas>
+
+    <div class="pd-top">
+      <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+      <button class="vk-mono" type="button" data-mute aria-pressed="false">Sunet on</button>
+    </div>
+
+    <div class="pd-lyrics" data-lyrics aria-hidden="true"><p class="vk-mono pd-chapter" data-chapter>Păduri</p></div>
+    <p class="vk-mono pd-ammo" data-ammo hidden></p>
+    <p class="vk-mono pd-hint" data-hint hidden>Dă scroll în continuu ↓</p>
+
+    <div class="pd-deck" aria-hidden="true">
+      <span class="vk-mono"><b data-clock>00:00</b></span>
+      <span class="pd-meter"><i class="pd-meter__zone"></i><i class="pd-meter__needle" data-needle></i></span>
+      <span class="vk-mono"><b data-speed>0.00×</b></span>
+    </div>
+
+    <section class="pd-intro" data-intro>
+      <Photo class="pd-intro__img" src="band/street" alt="Adam's Nest, noaptea, pe stradă" loading="eager" />
+      <div class="pd-intro__body">
+        <p class="vk-mono">Adam's Nest · piesă de dat scroll</p>
+        <h1 class="vk-serif">Pă<em>duri</em></h1>
+        <p class="pd-lead">Piesa e o bandă de casetă și degetul tău e motorul. Dă scroll în continuu și cântă. Încetinești, încetinește. Te oprești, se oprește. Dai înapoi, merge pe dos.<span class="t-desk"> Pe calculator merge și cu tastele: ține apăsat ↓ sau Spațiu, iar ↑ dă banda înapoi.</span></p>
+        <div class="pd-intro__go">
+          <button class="vk-btn" type="button" data-start><span class="dot"></span>Pune banda</button>
+          <span class="vk-mono pd-status" data-status hidden></span>
+        </div>
+        <p class="vk-mono">Cu sunet · 5 strofe · o bătaie cu bulgări la mijloc</p>
+      </div>
+    </section>
+
+    <div class="pd-spacer" data-spacer></div>
+
+    <section class="pd-end" data-end>
+      <div class="pd-end__in">
+        <p class="vk-mono">Final · Păduri</p>
+        <p class="vk-serif pd-end__big">Ce frumoasă este lumea<br /><em>când încetează să îți pese.</em></p>
+        <EndCta againLabel="Mai dă o dată" />
+        <details class="pd-words">
+          <summary class="vk-mono">Versurile</summary>
+          {sung.map((s) => <p>{s.lines.map((l, i) => <>{l.text}{i < s.lines.length - 1 && <br />}</>)}</p>)}
+        </details>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { initPaduri } from '../components/paduri/paduri';
+  const root = document.querySelector<HTMLElement>('[data-paduri]');
+  if (root) initPaduri(root);
+</script>

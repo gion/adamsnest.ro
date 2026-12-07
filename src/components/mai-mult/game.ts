@@ -4,11 +4,13 @@
 import { MEMBER_INFO, type MemberId } from '../../scripts/band';
 import { createSongAudio, LANE_IDS } from './audio';
 import chart from './chart.json';
+import { isDesk } from '../../scripts/device';
 
 const LEAD = 2.0; // seconds a note is visible before the line
 const PERFECT = 0.1;
 const GOOD = 0.21;
 const INPUT_LAG = 0.03; // taps register a bit after the finger lands
+const LANE_KEYS = ['D', 'F', 'G', 'J', 'K'];
 const KEYS: Record<string, number> = { d: 0, f: 1, g: 2, h: 2, j: 3, k: 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
 
 interface Note { t: number; lane: number; state: 0 | 1 | 2 | 3 } // 0 pending, 1 perfect, 2 good, 3 miss
@@ -16,6 +18,7 @@ interface Note { t: number; lane: number; state: 0 | 1 | 2 | 3 } // 0 pending, 1
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 
 export function initMaiMult() {
+  const desk = isDesk();
   const root = $<HTMLElement>('.mm');
   const canvas = $<HTMLCanvasElement>('[data-canvas]', root);
   const g = canvas.getContext('2d')!;
@@ -142,6 +145,15 @@ export function initMaiMult() {
       g.fillStyle = out[l] ? 'rgba(200,69,44,0.8)' : '#8a8983';
       g.font = `${Math.min(10, lw * 0.11)}px 'JetBrains Mono', monospace`;
       g.fillText((out[l] ? 'tace' : LANE_ROLE[LANE_IDS[l]]).toUpperCase(), x + lw / 2, hitY + 52);
+      if (desk) {
+        // the key for this lane, in a small keycap
+        const k = LANE_KEYS[l], ky = hitY + 78;
+        g.strokeStyle = 'rgba(236,235,230,0.35)';
+        g.strokeRect(x + lw / 2 - 11.5, ky - 15.5, 23, 22);
+        g.fillStyle = '#ecebe6';
+        g.font = `12px 'JetBrains Mono', monospace`;
+        g.fillText(k, x + lw / 2, ky);
+      }
 
       // judgement
       const lb = label[l];

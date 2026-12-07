@@ -273,6 +273,52 @@ export function initSoundcheck(): void {
     });
   });
 
+  // ---------- desktop: keyboard and mouse wheel ----------
+  // 1–5 or ←/→ pick a channel, ↑/↓ move its fader while held, M mutes, E is the EQ.
+
+  let sel = 0;
+  let nudge = 0; // -1, 0, 1 while an arrow is held
+  const select = (i: number) => {
+    sel = (i + strips.length) % strips.length;
+    strips.forEach((s, j) => s.el.classList.toggle('sel', j === sel));
+  };
+  const move = (s: Strip, dv: number) => {
+    s.v = Math.min(1, Math.max(0, s.v + dv));
+    s.drift = 0;
+    s.driftUntil = 0;
+  };
+  const settle = (s: Strip) => { if (quality(s) > 0.999 && !s.muted) fixed(s, 'În zonă'); };
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'enter' && !playing && (intro.hidden === false || done.hidden === false)) { e.preventDefault(); void begin(); return; }
+    if (!playing) return;
+    if (/^[1-5]$/.test(k)) select(Number(k) - 1);
+    else if (k === 'arrowleft') select(sel - 1);
+    else if (k === 'arrowright') select(sel + 1);
+    else if (k === 'arrowup' || k === 'arrowdown') nudge = k === 'arrowup' ? 1 : -1;
+    else if (k === 'm') (strips[sel].el.querySelector('[data-mutech]') as HTMLElement).click();
+    else if (k === 'e') (strips[sel].el.querySelector('[data-knob]') as HTMLElement).click();
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener('keyup', (e) => {
+    if ((e.key === 'ArrowUp' && nudge > 0) || (e.key === 'ArrowDown' && nudge < 0)) { nudge = 0; settle(strips[sel]); }
+  });
+  strips.forEach((s, i) => {
+    s.el.addEventListener('pointerdown', () => select(i));
+    let wheelEnd = 0;
+    s.track.addEventListener('wheel', (e) => {
+      if (!playing) return;
+      e.preventDefault();
+      select(i);
+      const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      move(s, -px / Math.max(200, s.track.clientHeight * 1.5));
+      clearTimeout(wheelEnd);
+      wheelEnd = window.setTimeout(() => settle(s), 250);
+    }, { passive: false });
+  });
+
   // ---------- loop ----------
 
   const WORDS: [number, string][] = [[0.93, 'impecabil'], [0.8, 'sună bine'], [0.6, 'se aude ciudat'], [0.35, 'sala strâmbă'], [0, 'sala fluieră']];
@@ -288,6 +334,7 @@ export function initSoundcheck(): void {
         schedule();
       }
       let fbMax = 0;
+      if (nudge) move(strips[sel], nudge * 0.55 * dt);
       for (const s of strips) {
         if (!s.held && s.drift && t < s.driftUntil) s.v = Math.min(1, Math.max(0, s.v + s.drift * dt));
         if (s.fbOn) s.fb = Math.min(1, s.fb + dt / 4.5);
@@ -346,6 +393,8 @@ export function initSoundcheck(): void {
     fx.replaceChildren();
     for (const s of strips) Object.assign(s, { v: 0, target: s.c.target, muted: false, fb: 0, fbOn: false, drift: 0, driftUntil: 0, held: false, since: 0, stain: undefined });
     strips.forEach(render);
+    select(0);
+    nudge = 0;
     score = 0;
     scored = 0;
     shown = 0;

@@ -1,4 +1,5 @@
 import { u } from '../../../scripts/url';
+import { say } from '../../../scripts/device';
 // "Viktoria, în zbor": tap to keep a strip of film in the air between columns.
 // Each column cleared develops one more member's frame on the strip and opens
 // up the live recording. Art direction follows /v/viktoria: black and white,
@@ -185,7 +186,7 @@ export function initGame(): void {
     if (document.hidden && state === 'play') {
       state = 'paused';
       music.suspend();
-      ui.hint.textContent = 'Pauză · atinge ca să continui';
+      ui.hint.textContent = say('Pauză · atinge ca să continui', 'Pauză · click sau Spațiu ca să continui');
       ui.hint.hidden = false;
     }
   });
@@ -195,7 +196,7 @@ export function initGame(): void {
     cardInfo = null;
     reset();
     state = 'ready';
-    ui.hint.textContent = 'Atinge ca să zbori';
+    ui.hint.textContent = say('Atinge ca să zbori', 'Click sau Spațiu ca să zbori');
     ui.hint.hidden = false;
     music.start();
   }

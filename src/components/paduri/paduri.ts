@@ -6,6 +6,7 @@ import { SECTIONS, sectionOf } from './lyrics';
 import { createTape } from './tape';
 import { createScenes, makeStone, type Mark } from './scenes';
 import { nextCtaLine } from '../end-cta/lines';
+import { say } from '../../scripts/device';
 
 const SNOWBALLS = 12;
 
@@ -126,6 +127,23 @@ export function initPaduri(root: HTMLElement) {
     push = Math.min(2.5, push + 0.75);
   });
 
+  // ---- keyboard (desktop): hold ↓ / Space / PageDown to run the tape at 1×, ↑ rewinds.
+  // A mouse wheel moves in notches, so the keys are the smooth way to play it.
+  let keyDrive = 0;
+  const held = new Set<string>();
+  const driveOf = () => (held.has('ArrowUp') ? -1 : held.size ? 1 : 0);
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!['ArrowDown', 'ArrowUp', ' ', 'PageDown'].includes(e.key)) return;
+    if ((e.target as HTMLElement).closest('a,button,input')) return;
+    e.preventDefault();
+    if (!started) void start();
+    held.add(e.key);
+    keyDrive = driveOf();
+  });
+  window.addEventListener('keyup', (e) => { held.delete(e.key); keyDrive = driveOf(); });
+  window.addEventListener('blur', () => { held.clear(); keyDrive = 0; });
+
   // ---- again (EndCta)
   root.querySelectorAll('[data-again]').forEach((b) => b.addEventListener('click', () => {
     marks = []; snow = SNOWBALLS;
@@ -147,6 +165,7 @@ export function initPaduri(root: HTMLElement) {
       push -= d;
       window.scrollBy(0, d * PX);
     }
+    if (keyDrive) window.scrollBy(0, keyDrive * dt * PX);
     const y = window.scrollY;
     const inst = (y - lastY) / PX / dt;
     lastY = y;
@@ -191,9 +210,9 @@ export function initPaduri(root: HTMLElement) {
     }
     const fighting = inFight(t);
     ammo.hidden = !fighting || !started;
-    const hintText = fighting ? 'Atinge ecranul sau dă scroll ↓' : 'Dă scroll în continuu ↓';
+    const hintText = fighting ? say('Atinge ecranul sau dă scroll ↓', 'Click pe ecran, ține ↓ sau dă scroll') : say('Dă scroll în continuu ↓', 'Dă scroll în continuu sau ține apăsat ↓');
     if (hint.textContent !== hintText) hint.textContent = hintText;
-    if (fighting) ammo.textContent = hasSnow(t) ? `Atinge ca să arunci: bulgări ×${snow}` : 'Nu mai e zăpadă. Atinge: pietre';
+    if (fighting) ammo.textContent = hasSnow(t) ? `${say('Atinge', 'Click')} ca să arunci: bulgări ×${snow}` : `Nu mai e zăpadă. ${say('Atinge', 'Click')}: pietre`;
 
     // lyrics: the current line big, the previous one fading above it
     let cur = -1;

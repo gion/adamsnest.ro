@@ -328,7 +328,7 @@ export function initGame(root: HTMLElement) {
     g.fillText("Adam's Nest", M, 132);
     g.fillStyle = '#c8452c';
     g.font = '22px "JetBrains Mono", monospace';
-    g.fillText('ALBUM · FOTOGRAF: ANDREI POPA', M, 178);
+    g.fillText('ALBUM · FOTOGRAF: ANDREI POPA · @THE_PHOPE', M, 178);
     const tw = (W - 2 * M - 2 * G) / 3, th = tw * 1.25, top = 220;
     const imgs = await Promise.all(album.map((s) => new Promise<HTMLImageElement>((res) => { const i = new Image(); i.onload = () => res(i); i.src = s.url; })));
     imgs.forEach((im, i) => {

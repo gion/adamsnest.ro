@@ -38,7 +38,7 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
       <div class="panel__top"><a class="vk-mono" href={u('/')}>Adam's Nest</a><span class="vk-mono">Joc · Poza perfectă</span></div>
       <div class="panel__bottom">
         <h1 class="vk-serif">Poza <em>perfectă</em></h1>
-        <p class="lead">El e Andrei Popa, fotograful nostru. Din păcate, îi e foarte greu să ne prindă pe toți cinci bine în aceeași poză: unul clipește, altul se scarpină, altul se uită în altă parte. Ajută-l. Are o rolă de {ROLL} cadre și îi trebuie {ALBUM} poze perfecte pentru album.</p>
+        <p class="lead">El e Andrei Popa, adică <a class="ig" href="https://www.instagram.com/the_phope/" target="_blank" rel="noopener">The Phope</a>, fotograful nostru. Când nu îi face poze lui Smiley, încearcă să ne prindă pe toți cinci în același cadru. Din păcate, e foarte greu: unul clipește, altul se scarpină, altul se uită în altă parte. Ajută-l. Are o rolă de {ROLL} cadre și îi trebuie {ALBUM} poze perfecte pentru album.</p>
         <p class="vk-mono">Cu sunet · ramă roșie = cineva nu e gata · apasă pe vizor sau Space</p>
         <div><button class="vk-btn" type="button" data-start><span class="dot"></span>Încarcă filmul</button></div>
       </div>
@@ -55,6 +55,7 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
           <div><dt class="vk-mono">Timp</dt><dd class="vk-serif" data-done-time></dd></div>
         </dl>
         <div class="album" data-album></div>
+        <p class="vk-mono credit">Fotograful adevărat: <a class="ig" href="https://www.instagram.com/the_phope/" target="_blank" rel="noopener">Andrei Popa · @the_phope</a></p>
         <div class="save"><button class="vk-btn" type="button" data-save><span class="dot"></span>Salvează albumul</button><span class="vk-mono">Pe iPhone: Salvează imaginea → ajunge în Poze</span></div>
         <EndCta />
       </div>
@@ -203,6 +204,8 @@ import { ALBUM, ROLL } from '../components/fotograf/scenes';
   .press[hidden] { display: none; }
   .press img { max-width: 100%; max-height: 72vh; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
   .press .vk-mono { color: var(--paper); margin: 0; text-align: center; }
+  .ig { color: var(--paper); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 0.2em; }
+  .credit { margin: 0; }
   .save { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
   .album :global(figure) { margin: 0; display: grid; gap: 0.35rem; }

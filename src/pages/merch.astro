@@ -108,6 +108,16 @@ import { CONTEST } from '../components/proto/joc/contest';
 <script>
   import { ORDER } from '../data/merch';
   import { setupShirtPreview } from '../scripts/shirt-preview';
+
+  type LogProperties = Record<string, string | boolean | number>;
+  type PostHogClient = {
+    capture: (event: string, properties?: LogProperties) => void;
+    logger?: { info: (message: string, properties?: LogProperties) => void };
+  };
+  const posthog = () => (window as Window & { posthog?: PostHogClient }).posthog;
+  const capture = (event: string, properties?: LogProperties) => posthog()?.capture(event, properties);
+  const logInfo = (message: string, properties: LogProperties) => posthog()?.logger?.info(message, properties);
+
   document.querySelectorAll<HTMLElement>('[data-product]').forEach((card) => {
     const btn = card.querySelector<HTMLButtonElement>('[data-order]');
     if (!btn) return;
@@ -128,6 +138,13 @@ import { CONTEST } from '../components/proto/joc/contest';
       const size = card.querySelector<HTMLInputElement>('[data-sizes] input:checked')?.value;
       const parts = [btn.dataset.name, size && `mărimea ${size}`, selectedVariant()?.dataset.orderOption].filter(Boolean);
       const text = `Salut! Aș vrea să comand: ${parts.join(', ')}. (de pe adamsnest.ro)`;
+      const orderAttributes = {
+        product_id: card.dataset.product ?? 'unknown',
+        has_size: Boolean(size),
+        has_variant: Boolean(selectedVariant()),
+      };
+      capture('merch_order_started', orderAttributes);
+      logInfo('merch order flow started', orderAttributes);
       try { await navigator.clipboard.writeText(text); } catch { /* clipboard blocked; DM still opens */ }
       const hint = card.querySelector<HTMLElement>('[data-hint]');
       if (hint) hint.hidden = false;

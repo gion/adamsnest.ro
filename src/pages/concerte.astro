@@ -61,10 +61,10 @@ const faqLd = {
               <dt class="vk-mono">Data</dt><dd><time datetime={c.start}>{fmtDateRo(c.start)}</time></dd>
               <dt class="vk-mono">Ora</dt><dd>{c.doors && <>acces de la {fmtTime(c.doors)}, </>}concert la {fmtTime(c.start)}</dd>
               <dt class="vk-mono">Locul</dt><dd>{address(c)}</dd>
-              {c.tickets && <><dt class="vk-mono">Bilete</dt><dd><a href={c.tickets} target="_blank" rel="noopener">iabilet.ro ↗</a></dd></>}
+              {c.tickets && <><dt class="vk-mono">Bilete</dt><dd><a href={c.tickets} target="_blank" rel="noopener" data-ticket-link data-show-id={c.id}>iabilet.ro ↗</a></dd></>}
             </dl>
             <p>{c.ro}</p>
-            {c.tickets && <div class="info__links"><a class="vk-btn" href={c.tickets} target="_blank" rel="noopener"><span class="dot"></span>Ia bilete</a></div>}
+            {c.tickets && <div class="info__links"><a class="vk-btn" href={c.tickets} target="_blank" rel="noopener" data-ticket-link data-show-id={c.id}><span class="dot"></span>Ia bilete</a></div>}
           </article>
         ))}
       </section>
@@ -102,3 +102,12 @@ const faqLd = {
     </section>
   </main>
 </Base>
+
+<script>
+  const capture = (event: string, properties?: Record<string, string>) =>
+    (window as Window & { posthog?: { capture: (event: string, properties?: Record<string, string>) => void } }).posthog?.capture(event, properties);
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-ticket-link]').forEach((link) => {
+    link.addEventListener('click', () => capture('ticket_link_followed', { show_id: link.dataset.showId ?? 'unknown' }));
+  });
+</script>

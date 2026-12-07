@@ -16,6 +16,14 @@ const KEYS: Record<string, number> = { d: 0, f: 1, g: 2, h: 2, j: 3, k: 4, '1': 
 interface Note { t: number; lane: number; state: 0 | 1 | 2 | 3 } // 0 pending, 1 perfect, 2 good, 3 miss
 
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
+type LogProperties = Record<string, number>;
+type PostHogClient = {
+  capture: (event: string, properties?: LogProperties) => void;
+  logger?: { info: (message: string, properties?: LogProperties) => void };
+};
+const posthog = () => (window as Window & { posthog?: PostHogClient }).posthog;
+const capture = (event: string, properties?: LogProperties) => posthog()?.capture(event, properties);
+const logInfo = (message: string, properties: LogProperties) => posthog()?.logger?.info(message, properties);
 
 export function initMaiMult() {
   const desk = isDesk();
@@ -251,6 +259,8 @@ export function initMaiMult() {
     video.pause();
     audio.start();
     running = true;
+    capture('rhythm_game_started');
+    logInfo('rhythm game started', { note_count: notes.length });
     root.classList.add('playing');
     requestAnimationFrame(frame);
   }
@@ -281,6 +291,9 @@ export function initMaiMult() {
       list.append(li);
     });
     done.hidden = false;
+    const completionAttributes = { accuracy_percent: acc, full_band_percent: band, score, best_combo: best };
+    capture('rhythm_game_completed', completionAttributes);
+    logInfo('rhythm game completed', completionAttributes);
   }
 
   root.querySelectorAll('[data-start],[data-again]').forEach((b) => b.addEventListener('click', () => void begin()));

@@ -12,6 +12,8 @@ interface FaceState { bad: Bad | null; until: number; since: number; el: HTMLEle
 interface Shot { scene: Scene; url: string }
 
 const $ = <T extends HTMLElement>(root: ParentNode, s: string) => root.querySelector<T>(s)!;
+const track = (event: string, properties?: Record<string, number | boolean>) =>
+  (window as Window & { posthog?: { capture: (event: string, properties?: Record<string, number | boolean>) => void } }).posthog?.capture(event, properties);
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pickBad = (): Bad => {
   const total = BAD.reduce((s, b) => s + b.weight, 0);
@@ -286,6 +288,7 @@ export function initGame(root: HTMLElement) {
     const secs = Math.round((performance.now() - startedAt) / 1000);
     const won = album.length >= ALBUM;
     const used = ROLL - frames;
+    track('photo_game_completed', { completed_album: won, perfect_shots: album.length, frames_used: used, duration_seconds: secs });
     $(done, '[data-done-title]').innerHTML = won ? 'Albumul <em>e gata</em>' : 'S-a terminat <em>filmul</em>';
     $(done, '[data-done-line]').textContent = won
       ? (used === ALBUM
@@ -396,6 +399,7 @@ export function initGame(root: HTMLElement) {
     frozen = false;
     t0 = performance.now();
     startedAt = t0;
+    track('photo_game_started');
     musicStart();
     if (!running) { running = true; requestAnimationFrame(tick); }
     buildScene();

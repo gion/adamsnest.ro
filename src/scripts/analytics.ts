@@ -19,6 +19,7 @@ function getClient(): Promise<PostHog | null> {
   return client ??= import('posthog-js/dist/module.slim').then(({ default: posthog }) => {
     posthog.init(key!, {
       api_host: host,
+      ui_host: import.meta.env.PUBLIC_POSTHOG_UI_HOST?.trim(),
       defaults: '2026-08-30',
       cookieless_mode: 'always',
       person_profiles: 'never',

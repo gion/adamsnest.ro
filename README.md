@@ -24,13 +24,14 @@ alias pentru compatibilitate cu prima versiune a integrării.
 
 ### Activare
 
-1. Creează un proiect PostHog (recomandat regiunea EU) și **activează cookieless
+1. Folosește proiectul PostHog US 797078 și **activează cookieless
    tracking în setările proiectului**. Fără această setare, PostHog ignoră
    evenimentele trimise în modul cookieless.
 2. În GitHub → Settings → Secrets and variables → Actions → Variables, adaugă
-   `PUBLIC_POSTHOG_PROJECT_TOKEN` (cheia publică `phc_…`) și, opțional,
-   `PUBLIC_POSTHOG_HOST` (`https://eu.i.posthog.com` implicit;
-   `https://us.i.posthog.com` pentru proiecte US). Nu folosi o cheie personală API.
+   `PUBLIC_POSTHOG_PROJECT_TOKEN` (cheia publică `phc_…`),
+   `PUBLIC_POSTHOG_HOST=https://t.adamsnest.ro` și
+   `PUBLIC_POSTHOG_UI_HOST=https://us.posthog.com`. Proxy-ul managed existent
+   trimite datele către proiectul US. Nu folosi o cheie personală API.
 3. După merge, workflow-ul include valorile în build. Dacă le schimbi ulterior,
    rulează din nou workflow-ul de deploy: site-ul este static.
 
@@ -61,6 +62,9 @@ localStorage sau sessionStorage. Nu identificăm utilizatori și nu creăm profi
 Respectăm Do Not Track și Global Privacy Control. Autocapture, session replay,
 heatmaps, sondaje, feature flags și capturarea erorilor sunt oprite. Vizitele și
 clickurile nu confirmă ascultarea în Spotify sau cumpărarea pe iabilet.
+
+Proxy-ul schimbă doar ruta cererilor către PostHog. Nu activează session replay:
+acesta rămâne oprit în cod, inclusiv dacă este pornit din setările proiectului.
 
 În planul fără card, datele se opresc la limita gratuită. Păstrează dezactivate
 funcțiile suplimentare dacă nu ai nevoie de ele și verifică usage în PostHog.

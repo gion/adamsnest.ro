@@ -17,6 +17,8 @@
   color: var(--paper);
   overflow-x: clip;
 }
+/* Centered columns are narrower than a desktop window: paint the edges the same ink. */
+html:has(.vk), html:has(.vk) body { background: #0b0b0a; }
 .vk ::selection { background: var(--red); color: var(--paper); }
 
 /* film grain */

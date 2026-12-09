@@ -2,6 +2,7 @@
 // Plain, crawlable concerts page. Written for people and for search / AI
 // answer engines ("când e următorul concert Adam's Nest?"). Data: src/data/concerts.ts.
 import { u } from '../scripts/url';
+import Photo from '../components/Photo.astro';
 import Base from '../layouts/Base.astro';
 import band from '../data/band.json';
 import '../components/viktoria/viktoria.css';
@@ -44,12 +45,16 @@ const faqLd = {
       <a class="vk-mono" href={u('/en/')} hreflang="en" lang="en">English</a>
     </nav>
 
+    <div class="info__aside">
     <header>
       <p class="vk-mono">Concerte</p>
       <h1 class="vk-serif">Unde ne vezi <em>live.</em></h1>
     </header>
 
     <p class="info__lead">{summaryRo}</p>
+    <Photo class="info__photo" src="manifest/stage" alt="Adam's Nest pe scenă, live la Q-Fest" sizes="(min-width: 900px) 34vw, 1px" />
+    </div>
+    <div class="info__body">
 
     {next.length > 0 && (
       <section>
@@ -100,5 +105,6 @@ const faqLd = {
         <a class="vk-btn" href={band.links.facebook} target="_blank" rel="noopener">Facebook ↗</a>
       </div>
     </section>
+    </div>
   </main>
 </Base>

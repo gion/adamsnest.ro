@@ -1,6 +1,7 @@
 ---
 // Short English page about the band, for international search and AI answers.
 import { u } from '../../scripts/url';
+import Photo from '../../components/Photo.astro';
 import Base from '../../layouts/Base.astro';
 import band from '../../data/band.json';
 import '../../components/viktoria/viktoria.css';
@@ -27,12 +28,16 @@ const summary = first
       <a class="vk-mono" href={u('/concerte/')} hreflang="ro" lang="ro">Concerte</a>
     </nav>
 
+    <div class="info__aside">
     <header>
       <p class="vk-mono">About</p>
       <h1 class="vk-serif">Adam's <em>Nest</em></h1>
     </header>
 
     <p class="info__lead">Adam's Nest is an alternative rock band from Iași, Romania, formed in 2017. They sing in Romanian.</p>
+    <Photo class="info__photo" src="band/wall" alt="Adam's Nest, the five members leaning against a wall" sizes="(min-width: 900px) 34vw, 1px" />
+    </div>
+    <div class="info__body">
 
     <section>
       <h2>Concerts</h2>
@@ -70,5 +75,6 @@ const summary = first
         <a class="vk-btn" href={band.links.facebook} target="_blank" rel="noopener">Facebook ↗</a>
       </div>
     </section>
+    </div>
   </main>
 </Base>

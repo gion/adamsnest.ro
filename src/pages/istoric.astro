@@ -21,6 +21,19 @@ const parts = (iso: string) => {
   return { y, m, d };
 };
 
+const HOME = new Set(['Iași', 'Aroneanu', 'Bârnova']);
+const tags = (c: Concert) => [
+  c.kind === 'radio' ? 'media' : 'show',
+  c.kind === 'lansare' ? 'media' : '',
+  !HOME.has(c.venue.city) ? 'away' : '',
+].filter(Boolean).join(' ');
+const FILTERS = [
+  { id: 'all', label: 'Tot' },
+  { id: 'show', label: 'Concerte' },
+  { id: 'away', label: 'În afara Iașului' },
+  { id: 'media', label: 'Lansări, radio, TV' },
+  { id: 'lineup', label: 'Componența' },
+];
 const withOthers = (c: Concert) => (c.with ?? []).filter((w) => !c.name.includes(w)).join(', ');
 const done = past();
 const next = upcoming();
@@ -116,6 +129,9 @@ const ld = {
       </section>
 
       <div class="ist__line">
+        <div class="ist__filters" role="group" aria-label="Arată doar" data-filters>
+          {FILTERS.map((f, i) => <button type="button" class="vk-mono" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={f.id}>{f.label}</button>)}
+        </div>
         {[...byYear.entries()].map(([year, list]) => (
           <section class="ist__yr" data-yr={year}>
             <h2 class="vk-serif">{year}</h2>
@@ -123,8 +139,8 @@ const ld = {
               if (it.kind === 'mile') {
                 const m = it.m;
                 return (
-                  <div class="ist__mile" data-at={m.date} id={m.id}>
-                    <p class="vk-mono">{m.when}</p>
+                  <div class="ist__mile" data-at={m.date} id={m.id} data-tags={m.type === 'release' ? 'media' : 'lineup'}>
+                    <p class="vk-mono">{m.type === 'lineup' ? 'Componența' : 'Lansare'} · {m.when}{m.probable && <span class="ist__unsure"> · probabil</span>}</p>
                     <p class="vk-serif">{m.title}</p>
                     <p>{m.text}</p>
                   </div>
@@ -135,7 +151,7 @@ const ld = {
               const prec = c.precision ?? 'day';
               const soon = nextIds.has(c.id);
               return (
-                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} data-city={c.venue.city} data-venue={c.venue.name} data-duo={c.duo ? '' : undefined} id={c.id}>
+                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} data-city={c.venue.city} data-venue={c.venue.name} data-duo={c.duo ? '' : undefined} data-tags={tags(c)} id={c.id}>
                   <div class="ist__stub" aria-hidden="true">
                     {prec === 'year' ? <><b>{p.y}</b><span>—</span></> : prec === 'month' ? <><b>{MONTHS[p.m - 1]}</b><span>{p.y}</span></> : <><b>{p.d}</b><span>{MONTHS[p.m - 1]} {p.y}</span></>}
                   </div>

@@ -116,8 +116,8 @@ const PAST_CONCERTS: Concert[] = [
   {
     id: 'negru-zi-2026-03-20', name: 'Electro-acustic, seara', start: '2026-03-20T19:00:00+02:00',
     venue: NEGRU_ZI, kind: 'acustic',
-    ro: 'Înapoi la Negru Zi, tot electro-acustic. Prima seară cu Gion la clape.',
-    en: 'Back at Negru Zi, electro-acoustic again. Gion’s first night on keys.',
+    ro: 'Înapoi la Negru Zi, tot electro-acustic, seara și dimineața.',
+    en: 'Back at Negru Zi, electro-acoustic again. Evening and morning.',
     sources: [{ label: "Instagram", url: "https://www.instagram.com/p/DWLeNYIDeDn/" }, { label: 'Hoinar printre litere', url: 'https://hoinarprintrelitere.com/2026/03/06/18124/' }, { label: "Ziarul de Iași", url: "https://www.ziaruldeiasi.ro/stiri/adams-nest-revine-la-iasi-cu-doua-concerte-electro-acustice-speciale-la-cafeneaua-negru-zi--1841095.html" }],
   },
   {

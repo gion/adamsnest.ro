@@ -66,6 +66,7 @@ function update() {
   let at = now;
   let show: HTMLElement | null = null;
   for (const el of marks) {
+    if (el.hidden || (el.parentElement as HTMLElement).hidden) continue; // filtered out
     if (el.getBoundingClientRect().top < line) { at = el.dataset.at!; if (el.classList.contains('ist__t')) show = el; }
     else break;
   }
@@ -85,6 +86,20 @@ addEventListener('scroll', () => {
 }, { passive: true });
 addEventListener('resize', update);
 update();
+
+// ---------- filters: concerts, away from Iași, releases/media, lineup ----------
+const filterBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+const years = [...root.querySelectorAll<HTMLElement>('[data-yr]')];
+function applyFilter(id: string) {
+  for (const b of filterBtns) b.setAttribute('aria-pressed', String(b.dataset.filter === id));
+  for (const el of marks) el.hidden = id !== 'all' && !(el.dataset.tags ?? '').split(' ').includes(id);
+  for (const y of years) y.hidden = ![...y.querySelectorAll<HTMLElement>('[data-at]')].some((el) => !el.hidden);
+  root.querySelectorAll('.ist__t').forEach((el) => el.classList.add('is-in'));
+  shown = undefined;
+  update();
+  track('istoric_filter', { filter: id });
+}
+for (const b of filterBtns) b.addEventListener('click', () => applyFilter(b.dataset.filter!));
 
 // ---------- tickets tear into place ----------
 if (!reducedMotion && 'IntersectionObserver' in window) {

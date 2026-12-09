@@ -141,3 +141,9 @@
   .ist__strips li, .ist__meter i { transition: none; }
 }
 .ist__unsure { color: var(--red); }
+
+/* filters */
+.ist__filters { display: flex; flex-wrap: wrap; gap: 0.45rem; padding-top: 2rem; }
+.ist__filters button { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); background: transparent; border: 1px solid var(--dim); padding: 0.5rem 0.75rem; cursor: pointer; }
+.ist__filters button[aria-pressed='true'] { border-color: var(--red); color: var(--red); }
+.ist [hidden] { display: none !important; }

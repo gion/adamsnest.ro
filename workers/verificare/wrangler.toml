@@ -1,0 +1,13 @@
+# Deployed by .github/workflows/verificare.yml (needs repo secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID). The KV id is filled in by
+# the workflow, which creates the namespace on the first run.
+name = "adamsnest-verificare"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = false }]
+
+[[kv_namespaces]]
+binding = "REVIEWS"
+id = "__KV_ID__"

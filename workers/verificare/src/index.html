@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificăm concertele</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: o trupă care își verifică propria istorie, serios, fără glume.
+   IDEA: un teanc de cotoare de bilete pe care le bifezi cu pixul roșu.
+   PICTURE: lista de bilete e chiar imaginea; perforație, dată ștampilată.
+   COLOUR and TYPE: negru cerneală, hârtie, un singur roșu. Instrument Serif + JetBrains Mono.
+   LAYOUT: o coloană, sticky bara de progres; pe desktop biletele au 2 coloane interne. */
+:root{color-scheme:dark;--ink:#0b0b0a;--paper:#ecebe6;--dim:#8a8983;--line:#2a2a27;--red:#c8452c;--ok:#ecebe6;
+--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light;--ink:#ecebe6;--paper:#0b0b0a;--dim:#5f5e59;--line:#c9c7bf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 var(--mono);overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(5vw,16px) 6rem}
+h1{font:400 clamp(2.6rem,10vw,4.4rem)/1 var(--serif);margin:2.2rem 0 .8rem;text-wrap:balance}
+h1 em{font-style:italic}
+h2{font:400 2.4rem/1 var(--serif);margin:2.6rem 0 1rem;border-top:1px solid var(--line);padding-top:1rem}
+.lead{font-family:var(--serif);font-size:1.3rem;line-height:1.35;max-width:36ch;margin:0 0 1.4rem}
+.small{font-size:.8rem;color:var(--dim)}
+.who{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 0}
+button,.btn{font:600 .78rem/1 var(--mono);letter-spacing:.04em;color:var(--paper);background:none;border:1px solid var(--paper);padding:.8rem 1rem;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);border-bottom:1px solid var(--line);padding:.7rem 0;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.meter{flex:1 1 160px;height:6px;background:var(--line);position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--red);width:0;transition:width .3s}
+.t{display:grid;grid-template-columns:5.6rem 1fr;border:1px solid var(--line);margin:0 0 .9rem;position:relative;background:color-mix(in srgb,var(--paper) 3%,transparent)}
+.t.ok{border-color:var(--paper)}
+.t.bad{border-color:var(--red)}
+.stub{border-right:2px dashed var(--line);padding:.9rem .6rem;display:grid;align-content:start;gap:.2rem;text-align:center}
+.stub b{font:400 2rem/1 var(--serif)}
+.stub span{font-size:.7rem;color:var(--dim);text-transform:uppercase}
+.body{padding:.9rem 1rem;display:grid;gap:.45rem}
+.kind{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.venue{font:400 1.7rem/1.05 var(--serif)}
+.note{font-size:.88rem;color:color-mix(in srgb,var(--paper) 80%,var(--dim))}
+.src a{color:var(--dim);font-size:.75rem;margin-right:.7rem}
+.acts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.3rem}
+.acts button{padding:.6rem .8rem}
+.acts .y[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.acts .n[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.stamp{position:absolute;right:.7rem;top:.6rem;font:600 .7rem/1 var(--mono);letter-spacing:.1em;padding:.3rem .45rem;border:2px solid currentColor;transform:rotate(-6deg);text-transform:uppercase}
+.stamp.ok{color:var(--paper)}.stamp.bad{color:var(--red)}
+.others{font-size:.75rem;color:var(--dim)}
+form.edit{display:grid;gap:.6rem;margin-top:.5rem;border-top:1px dashed var(--line);padding-top:.7rem}
+label{display:grid;gap:.25rem;font-size:.72rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+input,textarea{font:16px/1.4 var(--mono);color:var(--paper);background:transparent;border:1px solid var(--line);padding:.6rem;width:100%}
+textarea{min-height:4.5rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.q{display:grid;gap:.7rem;margin-bottom:1rem}
+.out{white-space:pre-wrap;font-size:.8rem;border:1px solid var(--line);padding:1rem;max-height:340px;overflow:auto}
+.status{font-size:.75rem;color:var(--dim)}
+.hidden{display:none}
+@media(max-width:520px){.t{grid-template-columns:4.4rem 1fr}.stub b{font-size:1.6rem}.venue{font-size:1.45rem}.stamp{top:auto;bottom:.6rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ce concerte <em>am cântat?</em></h1>
+  <p class="lead">Am găsit pe net concertele de mai jos. Spune-ne ce e corect, ce e greșit și ce lipsește.</p>
+  <p class="small">Sursele sunt iabilet, Acaju, Zile și Nopți, presa locală și un interviu din 2019. Datele marcate „an” sau „lună” sunt aproximative.</p>
+
+  <p class="small" style="margin-top:1.4rem">Cine verifică?</p>
+  <div class="who" id="who"></div>
+
+  <div class="bar">
+    <span id="count" class="small">0 din 0 verificate</span>
+    <div class="meter"><i id="fill"></i></div>
+    <span id="status" class="status"></span>
+  </div>
+
+  <div id="list"></div>
+
+  <h2>Lipsește ceva?</h2>
+  <form class="edit" id="add" style="border:0;padding:0">
+    <div class="row">
+      <label>Data (aprox. e ok)<input name="when" placeholder="ex. mai 2022"></label>
+      <label>Locul<input name="venue" placeholder="club, festival"></label>
+      <label>Orașul<input name="city" placeholder="Iași"></label>
+    </div>
+    <label>Ce a fost<input name="name" placeholder="festival, lansare, deschidere pentru…"></label>
+    <label>Detalii, link, poze<textarea name="note"></textarea></label>
+    <div><button type="submit">+ Adaugă concertul</button></div>
+  </form>
+
+  <h2>Câteva întrebări</h2>
+  <form class="q" id="qs"></form>
+
+  <h2>Toate corecturile</h2>
+  <p class="small" id="sendNote">Corecturile se salvează automat și le vede toată trupa. Dacă vrei, le poți și copia.</p>
+  <div class="acts"><button type="button" id="copy">Copiază corecturile</button></div>
+  <div class="out" id="out" style="margin-top:1rem"></div>
+</div>
+
+<script>
+{
+const DATA = [{"id":"lansare-ep-2018","name":"Lansarea EP-ului Adam's Nest","start":"2018-04-01T20:00:00+03:00","precision":"month","venue":"Acaju","city":"Iași","kind":"lansare","with":[],"note":"Primul EP, cântat la Acaju. De aici, duo-ul de două chitare începe să devină trupă.","src":[["Acaju","https://la-acaju.ro/concert-adams-nest-lansare-album-irezistibil/"]],"when":"aprilie 2018"},{"id":"clubul-taranului-2018","name":"Deschidere pentru We Singing Colours","start":"2018-06-01T20:00:00+03:00","precision":"year","venue":"Clubul Țăranului","city":"București","kind":"deschidere","with":["We Singing Colours"],"note":"Deschidere pentru We Singing Colours, la Clubul Țăranului.","src":[["interviu Prognotes","https://prognotes.ro/2019/04/12/interviu-adams-nest/"]],"when":"2018"},{"id":"folkever-siret","name":"Folkever","start":"2018-08-01T20:00:00+03:00","precision":"year","venue":"Folkever","city":"Siret","kind":"festival","with":["We Singing Colours"],"note":"Primul concert după care niște necunoscuți le-au cerut autografe.","src":[["interviu Prognotes","https://prognotes.ro/2019/04/12/interviu-adams-nest/"]],"when":"2018"},{"id":"filit","name":"FILIT","start":"2018-10-01T20:00:00+03:00","precision":"year","venue":"FILIT","city":"Iași","kind":"festival","with":[],"note":"La Festivalul Internațional de Literatură și Traducere. Jón Kalman Stefánsson i-a întrebat pe organizatori cine e trupa.","src":[["interviu Prognotes","https://prognotes.ro/2019/04/12/interviu-adams-nest/"]],"when":"2018"},{"id":"londohome-2019-03-09","name":"Concert în trio","start":"2019-03-09T20:00:00+02:00","precision":"day","venue":"Londohome","city":"Iași","kind":"concert","with":[],"note":"Concert în trei, cu Gabriel Belcescu la bas.","src":[["interviu Prognotes","https://prognotes.ro/2019/04/12/interviu-adams-nest/"]],"when":"9 martie 2019"},{"id":"radio-guerrilla-2019-03-11","name":"Sesiune live la Radio Guerrilla","start":"2019-03-11T20:00:00+02:00","precision":"day","venue":"Radio Guerrilla","city":"București","kind":"radio","with":[],"note":"Sesiune live, în direct la radio.","src":[["interviu Prognotes","https://prognotes.ro/2019/04/12/interviu-adams-nest/"]],"when":"11 martie 2019"},{"id":"byron-2019-03-15","name":"Deschidere pentru Byron","start":"2019-03-15T20:00:00+02:00","precision":"day","venue":"Byron","city":"Iași","kind":"deschidere","with":["Byron"],"note":"Deschidere pentru Byron. Primul concert în patru.","src":[["interviu Prognotes","https://prognotes.ro/2019/04/12/interviu-adams-nest/"]],"when":"15 martie 2019"},{"id":"lansare-irezistibil-2020-08-02","name":"Lansarea albumului Irezistibil","start":"2020-08-02T17:00:00+03:00","precision":"day","venue":"Acaju","city":"Iași","kind":"lansare","with":[],"note":"Două reprezentații în aceeași zi, la mese distanțate, în vara pandemiei. A doua s-a vândut complet.","src":[["iabilet","https://m.iabilet.ro/bilete-iasi-concert-adam-s-nest-lansare-album-irezistibil-57551"],["Acaju","https://la-acaju.ro/concert-adams-nest-lansare-album-irezistibil/"]],"when":"2 august 2020"},{"id":"expirat-2020-09-08","name":":umbra • Adam’s Nest","start":"2020-09-08T19:30:00+03:00","precision":"day","venue":"Expirat Halele Carol","city":"București","kind":"concert","with":[":umbra"],"note":"Fără scenă: muzicienii cântau printre mesele de pe terasă.","src":[["iabilet","https://m.iabilet.ro/bilete-umbra-o-adam-s-nest-o-expirat-o-08-09-58935/"]],"when":"8 septembrie 2020"},{"id":"acaju-2020-11-01","name":"Sunday Afternoon with Adam's Nest","start":"2020-11-01T15:00:00+02:00","precision":"day","venue":"Acaju","city":"Iași","kind":"concert","with":[],"note":"Duminică după-amiază, înapoi pe terasa de la Acaju, cu piesele de pe Irezistibil.","src":[["iabilet","https://m.iabilet.ro/bilete-iasi-sunday-afternoon-with-adam-s-nest-60757"]],"when":"1 noiembrie 2020"},{"id":"sinestezia-2023-10-27","name":"Sinestezia: concert silențios","start":"2023-10-27T19:00:00+03:00","precision":"day","venue":"Soft and Grace Garden","city":"Iași","kind":"festival","with":[],"note":"Concert silențios la festivalul Sinestezia: publicul a ascultat în căști.","src":[["iabilet","https://m.iabilet.ro/bilete-iasi-sinestezia-2023-90642/"]],"when":"27 octombrie 2023"},{"id":"control-2024-02-06","name":"ctrl Brutus live: Adam's Nest","start":"2024-02-06T20:00:00+02:00","precision":"day","venue":"Control Club","city":"București","kind":"concert","with":[],"note":"Concert la Control, în București, în seria ctrl Brutus live.","src":[["ZaTurk","https://zaturk.ro/adams-nest-live-in-control-club/"],["Zile și Nopți","https://zilesinopti.ro/evenimente/ctrl-brutus-live-adams-nest-control-club"]],"when":"6 februarie 2024"},{"id":"helix-2024-12-07","name":"Lansarea single-ului „Mai mult”","start":"2024-12-07T20:00:00+02:00","precision":"day","venue":"Helix Pub","city":"Iași","kind":"lansare","with":[],"note":"Prima piesă de pe albumul care urma, cântată live în seara lansării.","src":[["iabilet","https://m.iabilet.ro/bilete-iasi-concert-adam-s-nest-lansare-single-mai-mult-104722/"]],"when":"7 decembrie 2024"},{"id":"lansare-plecari-2025-02-13","name":"Lansarea albumului Plecări","start":"2025-02-13T19:00:00+02:00","precision":"day","venue":"Acaju","city":"Iași","kind":"lansare","with":[],"note":"Al doilea album, cântat întreg, acasă, la Acaju.","src":[["Zile și Nopți","https://zilesinopti.ro/evenimente-romania/?zi=2025-02-13"],["Iașul nostru","https://www.iasulnostru.ro/p/aici-sunt-banii-dumneavoastra"]],"when":"13 februarie 2025"},{"id":"urbana-2025-12-19","name":"Adam's Nest + San Mitch","start":"2025-12-19T21:00:00+02:00","precision":"day","venue":"Urbana Club","city":"Iași","kind":"concert","with":["San Mitch"],"note":"Prima seară împreună cu San Mitch, la Urbana.","src":[["iabilet","https://m.iabilet.ro/bilete-iasi-concert-adam-s-nest-with-special-guests-san-mitch-119714/"]],"when":"19 decembrie 2025"},{"id":"negru-zi-2026-02-06","name":"Electro-acustic, seara","start":"2026-02-06T19:00:00+02:00","precision":"day","venue":"Negru Zi","city":"Iași","kind":"acustic","with":[],"note":"Primul concert electro-acustic la Negru Zi. A doua zi dimineață, încă unul.","src":[["iabilet","https://m.iabilet.ro/bilete-iasi-adam-s-nest-electro-acustic-night-121521/"],["AR7E","https://www.ar7e.org/toate-evenimentele/cm9t8eq7bnt9zpzz9kgt0jwup29xre-rb5xc-abfzd-hdg2d-km4e5-5w6ea-ynp8j-rej45-29gxk-c7a57-8gxdb"]],"when":"6 februarie 2026"},{"id":"negru-zi-2026-02-07","name":"Electro-acustic, dimineața","start":"2026-02-07T09:30:00+02:00","precision":"day","venue":"Negru Zi","city":"Iași","kind":"acustic","with":[],"note":"Concert la cafeaua de dimineață.","src":[["AR7E","https://www.ar7e.org/toate-evenimentele/cm9t8eq7bnt9zpzz9kgt0jwup29xre-rb5xc-abfzd-hdg2d-km4e5-5w6ea-ynp8j-rej45-29gxk-c7a57-8gxdb"]],"when":"7 februarie 2026"},{"id":"negru-zi-2026-03-20","name":"Electro-acustic, seara","start":"2026-03-20T19:00:00+02:00","precision":"day","venue":"Negru Zi","city":"Iași","kind":"acustic","with":[],"note":"Înapoi la Negru Zi, tot electro-acustic, tot seara și dimineața.","src":[["Hoinar printre litere","https://hoinarprintrelitere.com/2026/03/06/18124/"]],"when":"20 martie 2026"},{"id":"negru-zi-2026-03-21","name":"Electro-acustic, dimineața","start":"2026-03-21T09:30:00+02:00","precision":"day","venue":"Negru Zi","city":"Iași","kind":"acustic","with":[],"note":"Concert la cafeaua de sâmbătă dimineață.","src":[["Hoinar printre litere","https://hoinarprintrelitere.com/2026/03/06/18124/"]],"when":"21 martie 2026"},{"id":"tramhaus-2026-04-15","name":"Tramhaus [NL] + Adam’s Nest","start":"2026-04-15T19:00:00+03:00","precision":"day","venue":"Acaju","city":"Iași","kind":"deschidere","with":["Tramhaus"],"note":"Invitați speciali în seara trupei post-punk olandeze Tramhaus.","src":[["LiveTickets","https://www.livetickets.ro/bilete/tramhaus-nl-live-special-guests-adams-nest"],["Acaju","https://la-acaju.ro/evenimentele-lunii-aprilie-la-acaju-iasi/"]],"when":"15 aprilie 2026"},{"id":"rocanotherworld-2026-06-19","name":"Rocanotherworld 2026","start":"2026-06-19T19:00:00+03:00","precision":"day","venue":"Rocanotherworld, Gramma Wines","city":"Iași","kind":"festival","with":[],"note":"Pe scena mare a festivalului Rocanotherworld, vineri seara.","src":[["Rocanotherworld","https://rocanotherworld.com/en/schedule-2026/"]],"when":"19 iunie 2026"},{"id":"q-fest-2026-10-01","name":"Q-Fest","start":"2026-10-01T20:00:00+03:00","precision":"day","venue":"Q-Fest","city":"Iași","kind":"festival","with":[],"note":"Pe scena Q-Fest, cu „Manifest” în setlist.","src":[],"when":"1 octombrie 2026"},{"id":"day-concert-2026-12-13","name":"Adam's Nest Day Concert","start":"2026-12-13T14:00:00+02:00","precision":"day","venue":"Acaju Cafe","city":"Iași","kind":"concert","with":[],"note":"Concert de zi, un brunch muzical cu Adam's Nest la Acaju Cafe, în Iași. Accesul începe la 13:00, concertul la 14:00. Copiii până în 12 ani intră gratuit, însoțiți de un părinte cu bilet.","src":[],"when":"13 decembrie 2026"}];
+const PEOPLE = ['Răzvan R.', 'Vlad', 'Răzvan M.', 'Andrei', 'Gion'];
+const QUESTIONS = [
+  ['andrei', 'Când a cântat Andrei primul concert cu trupa?'],
+  ['razvanm', 'Când a cântat Răzvan M. primul concert cu trupa (după Gabriel)?'],
+  ['gion', 'Când a cântat Gion primul concert cu trupa?'],
+  ['byron', 'Cine a fost la tobe la deschiderea pentru Byron (martie 2019)?'],
+  ['tvr', 'Când ați înregistrat „Viktoria” la TVR Iași?'],
+  ['abroad', 'Unde ați cântat în străinătate, după „Nu trage perdeaua”?'],
+  ['festivals', 'Ce festivaluri lipsesc (an, nume)?'],
+  ['photos', 'Cine are poze sau clipuri de la concertele vechi?'],
+];
+const KIND = { lansare: 'Lansare', festival: 'Festival', deschidere: 'Deschidere', radio: 'Radio', acustic: 'Electro-acustic', concert: 'Concert' };
+const MONTHS = ['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','noi','dec'];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (s) => document.querySelector(s);
+const LS = 'an-istoric-v1';
+
+let me = null;
+let local = { reviews: {}, added: [], answers: {} };
+try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) local = Object.assign(local, j); me = localStorage.getItem(LS + '-me'); } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(local)); if (me) localStorage.setItem(LS + '-me', me); } catch (e) {} };
+
+const status = (t) => { $('#status').textContent = t; };
+const key = (id) => `${id}__${me}`;
+function myReview(id) { return local.reviews[key(id)] || null; }
+
+function stub(c) {
+  const d = new Date(c.start);
+  if (c.precision === 'year') return `<b>${d.getFullYear()}</b><span>an</span>`;
+  if (c.precision === 'month') return `<b>${MONTHS[d.getMonth()]}</b><span>${d.getFullYear()} · lună</span>`;
+  return `<b>${d.getDate()}</b><span>${MONTHS[d.getMonth()]} ${d.getFullYear()}</span>`;
+}
+
+function render() {
+  $('#who').innerHTML = PEOPLE.map((p) => `<button type="button" data-me="${esc(p)}" aria-pressed="${p === me}">${esc(p)}</button>`).join('');
+  const rows = DATA.map((c) => {
+    const r = myReview(c.id);
+    const st = r?.status;
+    const others = othersLine(c.id);
+    return `<article class="t ${st === 'ok' ? 'ok' : st ? 'bad' : ''}" id="c-${esc(c.id)}">
+      <div class="stub">${stub(c)}</div>
+      <div class="body">
+        ${st ? `<span class="stamp ${st === 'ok' ? 'ok' : 'bad'}">${st === 'ok' ? 'corect' : st === 'bad' ? 'greșit' : 'corectat'}</span>` : ''}
+        <span class="kind">${esc(KIND[c.kind] || 'Concert')} · ${esc(c.city)}</span>
+        <span class="venue">${esc(c.venue)}</span>
+        <span>${esc(c.name)}${c.with.length ? ` <span class="small">cu ${esc(c.with.join(', '))}</span>` : ''}</span>
+        <span class="note">${esc(c.note)}</span>
+        ${c.src.length ? `<span class="src">${c.src.map(([l, u]) => /^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>` : '').join('')}</span>` : ''}
+        ${others.length ? `<span class="others">${esc(others.join(' · '))}</span>` : ''}
+        <div class="acts">
+          <button type="button" class="y" data-act="ok" data-id="${esc(c.id)}" aria-pressed="${st === 'ok'}">✓ Corect</button>
+          <button type="button" class="n" data-act="bad" data-id="${esc(c.id)}" aria-pressed="${st === 'bad'}">✗ N-a fost</button>
+          <button type="button" data-act="edit" data-id="${esc(c.id)}" aria-pressed="${st === 'fix'}">Corectează</button>
+        </div>
+        <form class="edit ${st === 'fix' ? '' : 'hidden'}" data-form="${esc(c.id)}">
+          <div class="row">
+            <label>Data<input name="when" value="${esc(r?.when ?? c.when)}"></label>
+            <label>Locul<input name="venue" value="${esc(r?.venue ?? c.venue)}"></label>
+            <label>Orașul<input name="city" value="${esc(r?.city ?? c.city)}"></label>
+          </div>
+          <label>Ce a fost<input name="name" value="${esc(r?.name ?? c.name)}"></label>
+          <label>Observații<textarea name="note">${esc(r?.note ?? '')}</textarea></label>
+          <div><button type="submit">Salvează corectura</button></div>
+        </form>
+      </div>
+    </article>`;
+  });
+  $('#list').innerHTML = rows.join('') + local.added.map((a, i) => `<article class="t ok"><div class="stub"><b>+</b><span>adăugat</span></div><div class="body"><span class="kind">${esc(a.by)} · ${esc(a.city)}</span><span class="venue">${esc(a.venue || '—')}</span><span>${esc(a.when)} · ${esc(a.name)}</span><span class="note">${esc(a.note)}</span><div class="acts"><button type="button" data-del="${i}">Șterge</button></div></div></article>`).join('');
+  const done = DATA.filter((c) => myReview(c.id)).length;
+  $('#count').textContent = me ? `${me}: ${done} din ${DATA.length} verificate` : 'Alege-ți numele mai sus';
+  $('#fill').style.width = `${(done / DATA.length) * 100}%`;
+  $('#qs').innerHTML = QUESTIONS.map(([k, q]) => `<label>${esc(q)}<input name="${k}" value="${esc(local.answers[k + '__' + me] ?? '')}"></label>`).join('');
+  renderOut();
+}
+
+function summary() {
+  const lines = [`Corecturi istoric Adam's Nest${me ? ' · ' + me : ''}`];
+  for (const c of DATA) {
+    for (const p of PEOPLE) {
+      const r = local.reviews[`${c.id}__${p}`];
+      if (!r) continue;
+      if (r.status === 'ok') lines.push(`✓ ${c.when}, ${c.venue} (${p})`);
+      else if (r.status === 'bad') lines.push(`✗ ${c.when}, ${c.venue}: n-a fost (${p})`);
+      else lines.push(`✎ ${c.when}, ${c.venue} → ${r.when}, ${r.venue}, ${r.city}, ${r.name}${r.note ? '. ' + r.note : ''} (${p})`);
+    }
+  }
+  for (const a of local.added) lines.push(`+ ${a.when}, ${a.venue}, ${a.city}: ${a.name}${a.note ? '. ' + a.note : ''} (${a.by})`);
+  for (const [k, q] of QUESTIONS) for (const p of PEOPLE) { const v = local.answers[`${k}__${p}`]; if (v) lines.push(`? ${q} ${v} (${p})`); }
+  return lines.join('\n');
+}
+function renderOut() {
+  const s = summary();
+  $('#out').textContent = s;
+}
+
+// Shared store: /api/reviews (Cloudflare Worker + KV). Each person's whole
+// state is saved on every change; everyone else's is pulled every 15 s.
+let saveTimer = 0;
+function mine() {
+  const pick = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith('__' + me)));
+  return { by: me, reviews: pick(local.reviews), answers: pick(local.answers), added: local.added.filter((a) => a.by === me) };
+}
+function push() {
+  if (!me) return;
+  clearTimeout(saveTimer);
+  status('se salvează…');
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await fetch('/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(mine()) });
+      status(r.ok ? 'salvat ✓' : 'nu s-a salvat, mai încearcă');
+    } catch (e) { status('fără net: salvat pe telefon'); }
+  }, 600);
+}
+async function pull() {
+  try {
+    const r = await fetch('/api/reviews', { cache: 'no-store' });
+    if (!r.ok) return;
+    const { people } = await r.json();
+    let changed = false;
+    for (const p of people || []) {
+      if (!p || !PEOPLE.includes(p.by)) continue;
+      const own = (k) => k.endsWith('__' + p.by);
+      const hasLocal = Object.keys(local.reviews).some(own) || local.added.some((a) => a.by === p.by);
+      if (p.by === me && hasLocal) continue; // this device is the truth for me
+      for (const k of Object.keys(local.reviews)) if (own(k)) delete local.reviews[k];
+      for (const k of Object.keys(local.answers)) if (own(k)) delete local.answers[k];
+      local.added = local.added.filter((a) => a.by !== p.by);
+      for (const [k, v] of Object.entries(p.reviews || {})) if (own(k) && v && typeof v === 'object') local.reviews[k] = v;
+      for (const [k, v] of Object.entries(p.answers || {})) if (own(k)) local.answers[k] = String(v);
+      for (const a of p.added || []) if (a && a.by === p.by) local.added.push(a);
+      changed = true;
+    }
+    if (changed) { saveLocal(); render(); }
+  } catch (e) {}
+}
+function othersLine(id) {
+  return PEOPLE.filter((p) => p !== me && local.reviews[`${id}__${p}`]).map((p) => {
+    const s = local.reviews[`${id}__${p}`].status;
+    return `${p}: ${s === 'ok' ? 'corect' : s === 'bad' ? 'greșit' : 'corectat'}`;
+  });
+}
+
+function needMe() {
+  if (me) return true;
+  $('#who').scrollIntoView({ block: 'center' });
+  status('alege-ți întâi numele');
+  return false;
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.me) { me = b.dataset.me; saveLocal(); render(); return; }
+  if (b.dataset.del != null) { const a = local.added.splice(+b.dataset.del, 1)[0]; saveLocal(); render(); push(); return; }
+  const id = b.dataset.id;
+  if (!id || !needMe()) return;
+  const k = key(id);
+  if (b.dataset.act === 'edit') {
+    const f = document.querySelector(`form[data-form="${CSS.escape(id)}"]`);
+    f.classList.toggle('hidden');
+    return;
+  }
+  const st = b.dataset.act;
+  if (local.reviews[k]?.status === st) delete local.reviews[k];
+  else local.reviews[k] = { status: st, by: me, id, t: Date.now() };
+  saveLocal(); render();
+  push();
+});
+
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const v = Object.fromEntries(new FormData(f));
+  if (f.id === 'qs') return;
+  if (!needMe()) return;
+  if (f.id === 'add') {
+    if (!v.when && !v.venue && !v.name) return;
+    const a = { ...v, by: me, t: Date.now(), status: 'add' };
+    local.added.push(a); saveLocal(); f.reset(); render();
+    push();
+    return;
+  }
+  const id = f.dataset.form;
+  const k = key(id);
+  local.reviews[k] = { status: 'fix', by: me, id, t: Date.now(), ...v };
+  saveLocal(); render();
+  push();
+});
+
+document.addEventListener('change', (e) => {
+  const i = e.target.closest('#qs input');
+  if (!i || !needMe()) return;
+  const k = `${i.name}__${me}`;
+  local.answers[k] = i.value; saveLocal(); renderOut();
+  push();
+});
+
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(summary()); $('#copy').textContent = 'Copiat ✓'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('#out')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#copy').textContent = 'Selectat, apasă Copy'; }
+});
+
+render();
+
+pull();
+setInterval(pull, 15000);
+addEventListener('focus', pull);
+}
+</script>
+</body>
+</html>

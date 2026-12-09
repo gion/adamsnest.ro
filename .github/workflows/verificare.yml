@@ -1,0 +1,69 @@
+name: Deploy verificare (Cloudflare Worker)
+
+# The band's concert-check page: verificare.adamsnest.ro (+ workers.dev).
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Workers Scripts Edit, Workers KV
+# Storage Edit; for the subdomain also Zone > Workers Routes Edit and DNS Edit
+# on adamsnest.ro) and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths: ['workers/verificare/**', '.github/workflows/verificare.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/verificare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      API: https://api.cloudflare.com/client/v4
+      KV_TITLE: adamsnest-verificare-reviews
+      HOST: verificare.adamsnest.ro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"; exit 1
+          fi
+
+      - name: Find or create the KV namespace
+        run: |
+          auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          id=$(curl -fsS "${auth[@]}" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces?per_page=100" \
+            | jq -r --arg t "$KV_TITLE" '.result[] | select(.title == $t) | .id' | head -n1)
+          if [ -z "$id" ]; then
+            id=$(curl -fsS "${auth[@]}" -H 'Content-Type: application/json' -X POST \
+              "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces" -d "{\"title\":\"$KV_TITLE\"}" | jq -r '.result.id')
+            echo "Created KV namespace $id"
+          fi
+          test -n "$id" && test "$id" != null
+          sed -i "s/__KV_ID__/$id/" wrangler.toml
+
+      - name: Deploy
+        run: npx -y wrangler@4.172.1 deploy
+
+      - name: Attach verificare.adamsnest.ro
+        continue-on-error: true
+        run: |
+          auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          zone=$(curl -fsS "${auth[@]}" "$API/zones?name=adamsnest.ro" | jq -r '.result[0].id')
+          test -n "$zone" && test "$zone" != null
+          curl -fsS "${auth[@]}" -H 'Content-Type: application/json' -X PUT \
+            "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains" \
+            -d "{\"hostname\":\"$HOST\",\"service\":\"adamsnest-verificare\",\"zone_id\":\"$zone\",\"environment\":\"production\"}" | jq '.success'
+          echo "Live: https://$HOST"

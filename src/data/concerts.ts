@@ -117,8 +117,8 @@ const PAST_CONCERTS: Concert[] = [
   {
     id: 'negru-zi-2026-03-20', name: 'Electro-acustic, seara', start: '2026-03-20T19:00:00+02:00',
     venue: NEGRU_ZI, kind: 'acustic',
-    ro: 'Înapoi la Negru Zi, tot electro-acustic, tot seara și dimineața.',
-    en: 'Back at Negru Zi, electro-acoustic again, evening and morning.',
+    ro: 'Înapoi la Negru Zi, tot electro-acustic. Prima seară cu Gion la clape.',
+    en: 'Back at Negru Zi, electro-acoustic again. Gion’s first night on keys.',
     sources: [{ label: 'Hoinar printre litere', url: 'https://hoinarprintrelitere.com/2026/03/06/18124/' }],
   },
   {

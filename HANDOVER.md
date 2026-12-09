@@ -135,7 +135,10 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 
 - Toate concertele trecute pe care le-am găsit pe net (iabilet, Acaju, Zile și Nopți, presă, interviul Prognotes din 2019) sunt în `PAST_CONCERTS` din `src/data/concerts.ts`, cu `precision` (zi / lună / an), `kind`, `with` și `sources`. Concertele noi se adaugă tot în `CONCERTS`; când trec, apar singure în istoric.
 - Pagina e o stivă de cotoare de bilet, an cu an, cu repere (EP, albume) din `src/data/history.ts`. Un mixer lipicios arată anul și instrumentele trupei din anul acela. Dacă pornești „Viktoria”, se aud doar stem-urile acelea: în 2017 chitările și vocea, din martie 2019 basul și tobele, iar din dec 2025 clapele. `ERAS` are date **estimate**, așteaptă confirmarea lui Gion.
-- Trupa validează lista în artifactul „Verificăm concertele” (vezi memoria proiectului).
+- Pe 9 dec 2026 am citit toate cele 351 de postări de pe Instagram-ul trupei. Lista are acum 68 de apariții, iar sursa celor mai multe este „Instagram”.
+- Un concert cu `duo: true` (de exemplu turneul Pepiniera din 2021) se aude doar cu chitările și vocea, oricare ar fi anul.
+- Harta (`src/components/istoric/Map.astro`) arată conturul României și al Moldovei (Natural Earth, domeniu public, în `map-outline.ts`). Are câte un punct pentru fiecare oraș, iar mărimea punctului crește cu numărul de concerte. Traseul trupei se desenează până la concertul pe care îl citești. Coordonatele vin din `CITY_GEO` din `concerts.ts`; un loc anume le poate suprascrie cu `venue.geo`. Orașele din afara hărții, cum e München, apar lipite de marginea din stânga.
+- Trupa validează lista pe https://verificare.adamsnest.ro (`workers/verificare`, Cloudflare Worker + KV). Corecturile se citesc cu GET `/api/reviews`. Datele paginii sunt copiate în `workers/verificare/src/index.html` (`const DATA`), așa că trebuie regenerate când se schimbă `concerts.ts`.
 
 ### SEO și AI (concerte)
 

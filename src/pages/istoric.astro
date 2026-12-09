@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { CONCERTS, past, upcoming, fmtWhenRo, fmtTime, type Concert } from '../data/concerts';
 import { MILESTONES, STRIPS, eraAt, type Milestone } from '../data/history';
+import CityMap from '../components/istoric/Map.astro';
 import '../components/viktoria/viktoria.css';
 import '../components/istoric/istoric.css';
 
@@ -24,7 +25,8 @@ const withOthers = (c: Concert) => (c.with ?? []).filter((w) => !c.name.includes
 const done = past();
 const next = upcoming();
 const nextIds = new Set(next.map((c) => c.id));
-const cities = new Set(done.map((c) => c.venue.city));
+const cities = new Set(done.map((c) => c.venue.city).filter((c) => c !== '—'));
+const chrono = [...CONCERTS].sort((a, b) => a.start.localeCompare(b.start));
 const firstYear = 2017;
 const years = new Date().getFullYear() - firstYear;
 
@@ -94,6 +96,7 @@ const ld = {
       <aside class="ist__desk" aria-label="Ce instrumente se aud" data-console>
         <p class="ist__year vk-serif" data-year>{firstYear}</p>
         <p class="vk-mono ist__era" data-era>{eraAt('2017-01-01').label}</p>
+        <p class="vk-mono ist__place" data-place aria-live="polite"></p>
         <ul class="ist__strips">
           {STRIPS.map((s) => (
             <li data-strip={s.id} class={eraAt('2017-01-01').on.includes(s.id) ? 'is-on' : ''}>
@@ -103,7 +106,13 @@ const ld = {
           ))}
         </ul>
         <button class="ist__toggle vk-mono" type="button" data-toggle aria-label="Redă">▶ <span class="t-touch">atinge</span><span class="t-desk">apasă</span> ca să asculți</button>
+        <CityMap shows={chrono} class="ist-map--side" />
       </aside>
+
+      <section class="ist__mapsec" aria-label="Pe unde am cântat">
+        <p class="vk-mono">Pe unde am cântat</p>
+        <CityMap shows={chrono} class="ist-map--inline" />
+      </section>
 
       <div class="ist__line">
         {[...byYear.entries()].map(([year, list]) => (
@@ -125,7 +134,7 @@ const ld = {
               const prec = c.precision ?? 'day';
               const soon = nextIds.has(c.id);
               return (
-                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} id={c.id}>
+                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} data-city={c.venue.city} data-venue={c.venue.name} data-duo={c.duo ? '' : undefined} id={c.id}>
                   <div class="ist__stub" aria-hidden="true">
                     {prec === 'year' ? <><b>{p.y}</b><span>—</span></> : prec === 'month' ? <><b>{MONTHS[p.m - 1]}</b><span>{p.y}</span></> : <><b>{p.d}</b><span>{MONTHS[p.m - 1]} {p.y}</span></>}
                   </div>

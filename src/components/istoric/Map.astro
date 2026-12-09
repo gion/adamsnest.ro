@@ -1,0 +1,55 @@
+---
+// Where the band has played: Romania + Moldova outline, one dot per city
+// (size = number of shows), and the band's route in date order. istoric.ts
+// draws the route up to the show you're reading and lights that city red.
+import type { Concert } from '../../data/concerts';
+import { geoOf } from '../../data/concerts';
+import { ROMANIA, MOLDOVA, VIEW, project } from './map-outline';
+
+interface Props { shows: Concert[]; class?: string }
+const { shows, class: cls } = Astro.props;
+
+// Off-map cities (abroad, west of the frame) are pinned to the left edge.
+const EDGE_X = VIEW.x + 14;
+const place = (c: Concert) => {
+  const g = geoOf(c);
+  if (!g) return null;
+  const [x, y] = project(g[0], g[1]);
+  return x < VIEW.x ? { x: EDGE_X, y, off: true } : { x, y, off: false };
+};
+
+const stops = shows.map((c) => ({ c, p: place(c) })).filter((s) => s.p) as { c: Concert; p: { x: number; y: number; off: boolean } }[];
+let len = 0;
+const lens: number[] = [];
+stops.forEach((s, i) => {
+  if (i > 0) len += Math.hypot(s.p.x - stops[i - 1].p.x, s.p.y - stops[i - 1].p.y);
+  lens.push(Math.round(len));
+});
+const route = stops.map((s, i) => `${i ? 'L' : 'M'}${s.p.x.toFixed(1)} ${s.p.y.toFixed(1)}`).join(' ');
+
+const cities = new Map<string, { x: number; y: number; n: number; off: boolean }>();
+for (const s of stops) {
+  const k = s.c.venue.city;
+  const e = cities.get(k) ?? { ...s.p, n: 0 };
+  e.n++;
+  cities.set(k, e);
+}
+const byCount = [...cities.entries()].sort((a, b) => b[1].n - a[1].n);
+---
+<figure class:list={['ist-map', cls]} data-map data-total={Math.round(len)} data-lens={lens.join(',')} data-ids={stops.map((s) => s.c.id).join(',')} data-cities={stops.map((s) => s.c.venue.city).join('|')}>
+  <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`Hartă: ${byCount.map(([k, v]) => `${k} ${v.n}`).join(', ')}`}>
+    <path class="ist-map__land" d={ROMANIA} />
+    <path class="ist-map__land" d={MOLDOVA} />
+    <path class="ist-map__route-all" d={route} />
+    <path class="ist-map__route" d={route} pathLength={Math.round(len)} style={`stroke-dasharray:${Math.round(len)};stroke-dashoffset:${Math.round(len)}`} data-route />
+    {byCount.map(([k, v]) => (
+      <g class:list={['ist-map__city', { 'is-major': v.n >= 2 || v.off }]} data-city={k} transform={`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)})`}>
+        <circle r={Math.min(4 + Math.sqrt(v.n) * 3.2, 26)} />
+        <text x={v.off ? 10 : 0} y={-(Math.min(4 + Math.sqrt(v.n) * 3.2, 26)) - 7} text-anchor={v.off ? 'start' : 'middle'}>{v.off ? `← ${k}` : k}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption class="vk-mono">
+    {byCount.map(([k, v], i) => <span>{i > 0 && ' · '}{k} {v.n}</span>)}
+  </figcaption>
+</figure>

@@ -71,7 +71,6 @@ const PAST_CONCERTS: Concert[] = [
     en: 'A show at Control in Bucharest, in the ctrl Brutus live series.',
     sources: [
       { label: 'ZaTurk', url: 'https://zaturk.ro/adams-nest-live-in-control-club/' },
-      { label: 'Zile și Nopți', url: 'https://zilesinopti.ro/evenimente/ctrl-brutus-live-adams-nest-control-club' },
     ],
   },
   {
@@ -158,7 +157,7 @@ const PAST_CONCERTS: Concert[] = [
   { id: "sofar-iasi-2018", name: "Sofar Sounds", start: "2018-01-26T20:00:00+02:00", precision: "month", venue: {"name": "Sofar Sounds Iași", "city": "Iași", "country": "RO"}, kind: "acustic", ro: "Concert Sofar, într-o sufragerie, cu publicul pe jos.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }] },
   { id: "underland-2018-02-17", name: "Underland Wine & Music Fest", start: "2018-02-17T20:00:00+02:00", venue: {"name": "Underland Wine & Music Fest, Cricova", "city": "Cricova", "country": "MD"}, kind: "festival", ro: "„Primul nostru concert”, cum îi zic ei: un festival de vin, în beciurile de la Cricova, în Moldova.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }] },
   { id: "acaju-2018-04-19", name: "Concert înaintea lansării", start: "2018-04-19T20:00:00+03:00", venue: {"name": "Iași", "city": "Iași", "country": "RO"}, kind: "concert", ro: "Seara de dinaintea lansării EP-ului.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }] },
-  { id: "lansare-ep-2018", name: "Lansarea EP-ului Adam's Nest", start: "2018-04-21T20:00:00+03:00", venue: ACAJU, kind: "lansare", ro: "Seara de lansare a primului EP, acasă, la Acaju.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }, { label: "Acaju", url: "https://la-acaju.ro/concert-adams-nest-lansare-album-irezistibil/" }] },
+  { id: "lansare-ep-2018", name: "Lansarea EP-ului Adam's Nest", start: "2018-04-21T20:00:00+03:00", venue: ACAJU, kind: "lansare", ro: "Seara de lansare a primului EP, acasă, la Acaju.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }] },
   { id: "clubul-taranului-2018", name: "Deschidere pentru We Singing Colours", start: "2018-04-28T20:00:00+03:00", venue: {"name": "Clubul Țăranului", "city": "București", "country": "RO"}, kind: "deschidere", with: ["We Singing Colours"], ro: "Invitați de We Singing Colours, la București.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }, { label: "interviu Prognotes", url: "https://prognotes.ro/2019/04/12/interviu-adams-nest/" }] },
   { id: "gala-bucuresti-2018", name: "Gală, set acustic", start: "2018-05-31T20:00:00+03:00", venue: {"name": "București", "city": "București", "country": "RO"}, kind: "acustic", ro: "Set acustic la o gală în București.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }] },
   { id: "street-delivery-2018", name: "Street Delivery Iași", start: "2018-06-16T20:30:00+03:00", venue: {"name": "Street Delivery Iași", "city": "Iași", "country": "RO"}, kind: "festival", ro: "Sâmbătă seara, în stradă.", en: '', sources: [{ label: "Instagram", url: "https://www.instagram.com/adams.nest/" }] },

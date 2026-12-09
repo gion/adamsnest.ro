@@ -1,0 +1,108 @@
+// /istoric: scroll through the years; the mixer (and the music, once started)
+// follows the year you're reading. Eras come from src/data/history.ts.
+import { withBand, getBand, playSong, MEMBER_IDS, type MemberId } from '../../scripts/band';
+import { ERAS, eraAt } from '../../data/history';
+import { track } from '../../scripts/analytics';
+import { reducedMotion } from '../../scripts/scroll';
+
+const root = document.querySelector<HTMLElement>('[data-ist]')!;
+const yearEl = root.querySelector<HTMLElement>('[data-year]')!;
+const eraEl = root.querySelector<HTMLElement>('[data-era]')!;
+const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+const strips = new Map([...root.querySelectorAll<HTMLElement>('[data-strip]')].map((el) => [el.dataset.strip as MemberId, el]));
+const meters = new Map([...root.querySelectorAll<HTMLElement>('[data-meter]')].map((el) => [el.dataset.meter as MemberId, el]));
+const marks = [...root.querySelectorAll<HTMLElement>('[data-at]')];
+
+// ---------- which year are we reading? ----------
+let era = ERAS[0];
+let year = '';
+function applyEra(next: typeof era) {
+  const prev = era;
+  era = next;
+  eraEl.textContent = next.label;
+  for (const [id, el] of strips) {
+    const on = next.on.includes(id);
+    el.classList.toggle('is-on', on);
+    el.classList.toggle('is-new', on && !prev.on.includes(id) && prev !== next);
+  }
+  mix(1.2);
+  clearTimeout(newTimer);
+  newTimer = window.setTimeout(() => strips.forEach((el) => el.classList.remove('is-new')), 2500);
+}
+let newTimer = 0;
+
+function update() {
+  const line = window.innerHeight * 0.45;
+  let at = '2017-01-01';
+  for (const el of marks) {
+    if (el.getBoundingClientRect().top < line) at = el.dataset.at!;
+    else break;
+  }
+  const y = at.slice(0, 4);
+  if (y !== year) { year = y; yearEl.textContent = y; }
+  const e = eraAt(at);
+  if (e !== era) applyEra(e);
+}
+let queued = false;
+addEventListener('scroll', () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; update(); });
+}, { passive: true });
+addEventListener('resize', update);
+update();
+
+// ---------- tickets tear into place ----------
+if (!reducedMotion && 'IntersectionObserver' in window) {
+  root.classList.add('is-anim');
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+  }, { rootMargin: '0px 0px -10% 0px' });
+  root.querySelectorAll('.ist__t').forEach((el) => io.observe(el));
+}
+
+// ---------- music ----------
+let playing = false;
+function mix(ramp = 0.4) {
+  const b = getBand();
+  if (!b) return;
+  for (const id of MEMBER_IDS) b.setLevel(id, era.on.includes(id) ? 1 : 0, ramp);
+}
+function setLabel() {
+  toggle.innerHTML = playing ? '❚❚ pauză' : '▶ <span class="t-touch">atinge</span><span class="t-desk">apasă</span> ca să asculți';
+  toggle.setAttribute('aria-label', playing ? 'Pauză' : 'Redă');
+}
+function start() {
+  if (!getBand()) {
+    playSong();
+    withBand((b) => { mix(0.05); b.start(); playing = true; setLabel(); loop(); });
+  } else {
+    getBand()!.start();
+    playing = true;
+    setLabel();
+  }
+  track('music_playback_changed', { song: 'viktoria', playing: true, page: 'istoric' });
+}
+function stop() {
+  getBand()?.stop();
+  playing = false;
+  setLabel();
+}
+root.querySelectorAll('[data-play]').forEach((el) => el.addEventListener('click', () => {
+  start();
+  // Take the listener to where the story begins.
+  root.querySelector('[data-yr]')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}));
+toggle.addEventListener('click', () => (playing ? stop() : start()));
+
+// Meters follow the real stems once the band is loaded.
+function loop() {
+  const b = getBand();
+  if (b) {
+    for (const [id, el] of meters) {
+      const v = playing && era.on.includes(id) ? Math.min(1, (b.meters[id].getValue() as number) * 2.2) : 0;
+      el.style.height = `${Math.max(era.on.includes(id) ? 8 : 0, v * 100)}%`;
+    }
+  }
+  requestAnimationFrame(loop);
+}

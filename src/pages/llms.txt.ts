@@ -18,7 +18,7 @@ export const GET: APIRoute = ({ site }) => {
         `  RO: ${c.ro}`,
       ].filter(Boolean).join('\n')).join('\n')
     : '- No concerts announced right now. New dates: Instagram @adams.nest.';
-  const pages = PAGES.filter((p) => !['/', '/concerte/', '/en/'].includes(p.path))
+  const pages = PAGES.filter((p) => !['/', '/concerte/', '/istoric/', '/en/'].includes(p.path))
     .map((p) => `- [${p.title ?? p.path}](${abs(p.path)})${p.description ? `: ${p.description}` : ''}`).join('\n');
 
   const body = `# ${band.name}
@@ -47,6 +47,7 @@ ${band.members.map((m) => `- ${m.name}: ${m.role}`).join('\n')}
 
 - [Site](${abs('/')}): home page, "Viktoria" live at TVR Iași, instrument by instrument
 - [Concerte](${abs('/concerte/')}): concerts, tickets, FAQ
+- [Istoric](${abs('/istoric/')}): every past show we know of, 2017 to today, year by year
 - [English](${abs('/en/')}): about the band in English
 - [Cuibul de joacă](${abs('/cuibul-de-joaca/')}): all the band's browser games, on one page
 ${Object.entries(band.links).map(([k, v]) => `- [${k[0].toUpperCase() + k.slice(1)}](${v})`).join('\n')}

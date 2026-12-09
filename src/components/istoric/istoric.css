@@ -140,3 +140,4 @@
   .ist.is-anim .ist__t { opacity: 1; transform: none; transition: none; }
   .ist__strips li, .ist__meter i { transition: none; }
 }
+.ist__unsure { color: var(--red); }

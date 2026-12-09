@@ -12,7 +12,7 @@ import '../components/viktoria/viktoria.css';
 import '../components/istoric/istoric.css';
 
 const KIND: Record<string, string> = {
-  lansare: 'Lansare', festival: 'Festival', deschidere: 'Deschidere', radio: 'Radio', acustic: 'Electro-acustic', concert: 'Concert',
+  lansare: 'Lansare', festival: 'Festival', deschidere: 'Deschidere', radio: 'Radio / TV', acustic: 'Electro-acustic', concert: 'Concert',
 };
 const MONTHS = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'noi', 'dec'];
 const TZ = 'Europe/Bucharest';
@@ -140,7 +140,7 @@ const ld = {
                     {prec === 'year' ? <><b>{p.y}</b><span>—</span></> : prec === 'month' ? <><b>{MONTHS[p.m - 1]}</b><span>{p.y}</span></> : <><b>{p.d}</b><span>{MONTHS[p.m - 1]} {p.y}</span></>}
                   </div>
                   <div class="ist__body">
-                    <p class="vk-mono">{soon ? 'Urmează' : KIND[c.kind ?? 'concert']} · {c.venue.city}</p>
+                    <p class="vk-mono">{soon ? 'Urmează' : KIND[c.kind ?? 'concert']} · {c.venue.city}{c.unsure && <span class="ist__unsure"> · de confirmat</span>}</p>
                     <h3 class="vk-serif">{c.venue.name}</h3>
                     <p class="ist__name"><time datetime={prec === 'day' ? c.start.slice(0, 10) : c.start.slice(0, prec === 'month' ? 7 : 4)} class="ist__sr">{fmtWhenRo(c)}{soon && `, ${fmtTime(c.start)}`}. </time>{c.name !== c.venue.name && c.name}{withOthers(c) && <span class="ist__with"> · cu {withOthers(c)}</span>}</p>
                     <p class="ist__note">{c.ro}</p>

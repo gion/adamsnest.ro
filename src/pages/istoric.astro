@@ -34,7 +34,8 @@ type Item = { kind: 'show'; date: string; c: Concert } | { kind: 'mile'; date: s
 const items: Item[] = [
   ...CONCERTS.map((c) => ({ kind: 'show' as const, date: c.start.slice(0, 10), c })),
   ...MILESTONES.map((m) => ({ kind: 'mile' as const, date: m.date, m })),
-].sort((a, b) => a.date.localeCompare(b.date));
+].sort((a, b) => b.date.localeCompare(a.date)); // newest first: you read the story backwards
+const latest = items[0].date;
 
 const byYear = new Map<number, Item[]>();
 for (const it of items) {
@@ -87,19 +88,19 @@ const ld = {
           <div><dt class="vk-mono">orașe</dt><dd>{cities.size}</dd></div>
           <div><dt class="vk-mono">ani</dt><dd>{years}</dd></div>
         </dl>
-        <p class="ist__lead">Fiecare bilet de mai jos e o seară pe care am găsit-o. Pornește piesa și derulează: „Viktoria” sună doar cu instrumentele pe care le aveam în anul respectiv.</p>
-        <div><button class="vk-btn" type="button" data-play><span class="dot"></span>Pornește „Viktoria”</button></div>
+        <p class="ist__lead">Fiecare bilet de mai jos e o seară pe care am găsit-o, de la cea mai nouă spre început. Pornește piesa și derulează înapoi în timp: „Viktoria” sună doar cu instrumentele pe care le aveam în anul respectiv, până rămân două chitări și o voce.</p>
+        <div class="ist__links"><button class="vk-btn" type="button" data-play><span class="dot"></span>Pornește „Viktoria”</button><a class="vk-btn" href="#inceput">Sari la început, {firstYear}</a></div>
       </div>
     </header>
 
     <div class="ist__grid">
       <aside class="ist__desk" aria-label="Ce instrumente se aud" data-console>
-        <p class="ist__year vk-serif" data-year>{firstYear}</p>
-        <p class="vk-mono ist__era" data-era>{eraAt('2017-01-01').label}</p>
+        <p class="ist__year vk-serif" data-year>{latest.slice(0, 4)}</p>
+        <p class="vk-mono ist__era" data-era>{eraAt(latest).label}</p>
         <p class="vk-mono ist__place" data-place aria-live="polite"></p>
         <ul class="ist__strips">
           {STRIPS.map((s) => (
-            <li data-strip={s.id} class={eraAt('2017-01-01').on.includes(s.id) ? 'is-on' : ''}>
+            <li data-strip={s.id} class={eraAt(latest).on.includes(s.id) ? 'is-on' : ''}>
               <span class="ist__meter"><i data-meter={s.id}></i></span>
               <span class="vk-mono">{s.label}</span>
             </li>

@@ -1,7 +1,7 @@
 // /istoric: scroll through the years; the mixer (and the music, once started)
 // follows the year you're reading. Eras come from src/data/history.ts.
 import { withBand, getBand, playSong, MEMBER_IDS, type MemberId } from '../../scripts/band';
-import { ERAS, DUO, eraAt } from '../../data/history';
+import { DUO, eraAt } from '../../data/history';
 import { track } from '../../scripts/analytics';
 import { reducedMotion } from '../../scripts/scroll';
 
@@ -15,6 +15,7 @@ const marks = [...root.querySelectorAll<HTMLElement>('[data-at]')];
 const placeEl = root.querySelector<HTMLElement>('[data-place]')!;
 
 // ---------- map: route drawn up to the show you're reading ----------
+// (the page runs newest first, so scrolling down rewinds the route)
 const maps = [...root.querySelectorAll<HTMLElement>('[data-map]')].map((m) => ({
   route: m.querySelector<SVGPathElement>('[data-route]')!,
   total: Number(m.dataset.total),
@@ -23,24 +24,27 @@ const maps = [...root.querySelectorAll<HTMLElement>('[data-map]')].map((m) => ({
   cityOf: m.dataset.cities!.split('|'),
   cities: new Map([...m.querySelectorAll<SVGGElement>('[data-city]')].map((g) => [g.dataset.city!, g])),
 }));
-let shown = '';
+let shown: string | null | undefined;
 function showMap(id: string | null) {
   if (id === shown) return;
-  shown = id ?? '';
+  shown = id;
   for (const m of maps) {
-    const i = id ? m.ids.indexOf(id) : -1;
+    // No ticket read yet (top of the page = today): the whole route so far.
+    const i = id ? m.ids.indexOf(id) : m.ids.length - 1;
     if (id && i < 0) continue; // a show without a place: keep the last state
-    m.route.style.strokeDashoffset = String(i < 0 ? m.total : m.total - m.lens[i]);
+    m.route.style.strokeDashoffset = String(m.total - m.lens[i]);
     const been = new Set(m.cityOf.slice(0, i + 1));
     for (const [city, g] of m.cities) {
       g.classList.toggle('is-been', been.has(city));
-      g.classList.toggle('is-here', i >= 0 && m.cityOf[i] === city);
+      g.classList.toggle('is-here', !!id && m.cityOf[i] === city);
     }
   }
 }
 
 // ---------- which year are we reading? ----------
-let era = ERAS[0];
+// The page reads newest first, so before the first ticket we're "now".
+const now = marks[0]?.dataset.at ?? '2017-01-01';
+let era = eraAt(now);
 let year = '';
 function applyEra(next: typeof era) {
   const prev = era;
@@ -59,7 +63,7 @@ let newTimer = 0;
 
 function update() {
   const line = window.innerHeight * 0.45;
-  let at = '2017-01-01';
+  let at = now;
   let show: HTMLElement | null = null;
   for (const el of marks) {
     if (el.getBoundingClientRect().top < line) { at = el.dataset.at!; if (el.classList.contains('ist__t')) show = el; }

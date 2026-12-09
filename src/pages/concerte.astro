@@ -79,7 +79,6 @@ const faqLd = {
       <section>
         <h2>Au fost</h2>
         <ul>{done.map((c) => <li><time datetime={c.start.slice(0, 10)}>{fmtWhenRo(c)}</time> · {c.name}, {c.venue.name}, {c.venue.city}</li>)}</ul>
-        <div class="info__links"><a class="vk-btn" href={u('/istoric/')}>Istoricul, an cu an</a></div>
       </section>
     )}
 

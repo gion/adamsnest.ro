@@ -25,9 +25,14 @@ export const MILESTONES: Milestone[] = [
     text: 'Primul EP, doar digital. După el, duo-ul începe să devină trupă.',
   },
   {
-    id: 'irezistibil', date: '2020-07-15', when: 'vara 2020',
+    id: 'irezistibil', date: '2020-07-20', when: '20 iulie 2020',
     title: 'Irezistibil.',
-    text: 'Primul album, lansat în vara pandemiei.',
+    text: 'Primul album, lansat online în vara pandemiei. Concertul de lansare vine două săptămâni mai târziu.',
+  },
+  {
+    id: 'cinci', date: '2026-05-28', when: 'mai 2026',
+    title: 'Cinci pe scenă.',
+    text: 'După câteva concerte în formulă nouă, o spun oficial: de acum sunt cinci, cu Gion la clape.',
   },
   {
     id: 'plecari', date: '2025-02-06', when: '6 februarie 2025',
@@ -47,9 +52,10 @@ export interface Era { from: string; on: MemberId[]; label: string }
 export const ERAS: Era[] = [
   { from: '2017-01-01', on: ['razvan-r', 'vlad'], label: 'chitare și voce' },
   { from: '2019-03-01', on: ['razvan-r', 'vlad', 'razvan-m', 'andrei'], label: 'intră basul și tobele' },
-  { from: '2025-12-01', on: ['razvan-r', 'vlad', 'razvan-m', 'andrei', 'gion'], label: 'intră clapele' },
+  { from: '2026-04-01', on: ['razvan-r', 'vlad', 'razvan-m', 'andrei', 'gion'], label: 'intră clapele' },
 ];
 
+export const DUO: Era = { from: '', on: ['razvan-r', 'vlad'], label: 'în duo, ca la început' };
 export const eraAt = (isoDate: string): Era =>
   [...ERAS].reverse().find((e) => isoDate.slice(0, 10) >= e.from) ?? ERAS[0];
 

@@ -24,7 +24,7 @@
 /* mixer: sticky bar on phones, sticky column on desktop */
 .ist__desk {
   position: sticky; top: 0; z-index: 4;
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'year strips strips' 'era era toggle';
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'year strips strips' 'era era toggle' 'place place place';
   align-items: end; gap: 0.2rem 1rem;
   padding: calc(0.6rem + env(safe-area-inset-top)) 5vw 0.7rem;
   background: var(--ink);
@@ -41,6 +41,26 @@
 .ist__strips li.is-on .ist__meter i { background: var(--paper); }
 .ist__strips li.is-new .ist__meter { box-shadow: 0 0 0 2px var(--red); }
 .ist__toggle { grid-area: toggle; justify-self: end; background: none; border: 0; color: var(--paper); cursor: pointer; padding: 0.4rem 0; min-height: 32px; }
+
+.ist__place { grid-area: place; margin: 0; color: var(--paper); opacity: 0.8; min-height: 1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* map */
+.ist-map { margin: 0; display: grid; gap: 0.6rem; }
+.ist-map svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ist-map__land { fill: color-mix(in srgb, var(--paper) 4%, transparent); stroke: var(--dim); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.ist-map__route-all { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ist-map__route { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke-dashoffset 0.9s ease-out; }
+.ist-map__city circle { fill: color-mix(in srgb, var(--paper) 12%, transparent); stroke: var(--paper); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill 0.4s, stroke 0.4s; }
+.ist-map__city text { opacity: 0; transition: opacity 0.3s, fill 0.4s; }
+.ist-map__city.is-major text, .ist-map__city.is-here text { opacity: 1; }
+.ist-map__city text { font: 15px var(--mono); fill: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; transition: fill 0.4s; }
+.ist-map__city.is-been circle { fill: color-mix(in srgb, var(--paper) 30%, transparent); }
+.ist-map__city.is-been text { fill: var(--paper); }
+.ist-map__city.is-here circle { fill: var(--red); stroke: var(--red); }
+.ist-map__city.is-here text { fill: var(--red); }
+.ist-map figcaption { line-height: 1.6; }
+.ist-map--side { display: none; }
+.ist__mapsec { padding: 2.4rem 5vw 0; display: grid; gap: 0.8rem; }
 
 /* year sections */
 .ist__yr { display: grid; gap: 1rem; padding-top: 2.4rem; }
@@ -97,12 +117,15 @@
   .ist__line { padding: 0 0 6rem; max-width: 46rem; }
   .ist__desk {
     top: 0; height: 100svh; align-self: start;
-    grid-template-columns: 1fr; grid-template-areas: 'year' 'era' 'strips' 'toggle';
-    align-content: center; gap: 1rem; padding: 2rem 0; background: none; border: 0;
+    grid-template-columns: 1fr; grid-template-areas: 'year' 'era' 'place' 'strips' 'toggle' 'map';
+    align-content: center; gap: 0.7rem; padding: 1.5rem 0; background: none; border: 0;
   }
-  .ist__year { font-size: clamp(6rem, 12vw, 11rem); }
-  .ist__strips { gap: 1rem; justify-content: start; grid-template-columns: repeat(5, 3.2rem); margin-top: 1rem; }
-  .ist__meter { width: 10px; height: 9rem; }
+  .ist__year { font-size: clamp(5rem, 9vw, 8.5rem); }
+  .ist__strips { gap: 1rem; justify-content: start; grid-template-columns: repeat(5, 3.2rem); margin-top: 0.4rem; }
+  .ist__meter { width: 10px; height: 5.5rem; }
+  .ist-map--side { display: grid; grid-area: map; margin-top: 0.6rem; max-width: 26rem; }
+  .ist-map--side figcaption { display: none; }
+  .ist__mapsec { display: none; }
   .ist__strips .vk-mono { font-size: 0.66rem; }
   .ist__toggle { justify-self: start; margin-top: 1rem; }
   .ist__t { grid-template-columns: 6rem minmax(0, 1fr); }

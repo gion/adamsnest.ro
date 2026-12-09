@@ -12,7 +12,7 @@ import '../components/viktoria/viktoria.css';
 import '../components/istoric/istoric.css';
 
 const KIND: Record<string, string> = {
-  lansare: 'Lansare', festival: 'Festival', deschidere: 'Deschidere', radio: 'Radio', acustic: 'Electro-acustic', concert: 'Concert',
+  lansare: 'Lansare', festival: 'Festival', deschidere: 'Deschidere', radio: 'Radio / TV', acustic: 'Electro-acustic', concert: 'Concert',
 };
 const MONTHS = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'noi', 'dec'];
 const TZ = 'Europe/Bucharest';
@@ -21,6 +21,19 @@ const parts = (iso: string) => {
   return { y, m, d };
 };
 
+const HOME = new Set(['Iași', 'Aroneanu', 'Bârnova']);
+const tags = (c: Concert) => [
+  c.kind === 'radio' ? 'media' : 'show',
+  c.kind === 'lansare' ? 'media' : '',
+  !HOME.has(c.venue.city) ? 'away' : '',
+].filter(Boolean).join(' ');
+const FILTERS = [
+  { id: 'all', label: 'Tot' },
+  { id: 'show', label: 'Concerte' },
+  { id: 'away', label: 'În afara Iașului' },
+  { id: 'media', label: 'Lansări, radio, TV' },
+  { id: 'lineup', label: 'Componența' },
+];
 const withOthers = (c: Concert) => (c.with ?? []).filter((w) => !c.name.includes(w)).join(', ');
 const done = past();
 const next = upcoming();
@@ -116,6 +129,9 @@ const ld = {
       </section>
 
       <div class="ist__line">
+        <div class="ist__filters" role="group" aria-label="Arată doar" data-filters>
+          {FILTERS.map((f, i) => <button type="button" class="vk-mono" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={f.id}>{f.label}</button>)}
+        </div>
         {[...byYear.entries()].map(([year, list]) => (
           <section class="ist__yr" data-yr={year}>
             <h2 class="vk-serif">{year}</h2>
@@ -123,8 +139,8 @@ const ld = {
               if (it.kind === 'mile') {
                 const m = it.m;
                 return (
-                  <div class="ist__mile" data-at={m.date} id={m.id}>
-                    <p class="vk-mono">{m.when}</p>
+                  <div class="ist__mile" data-at={m.date} id={m.id} data-tags={m.type === 'release' ? 'media' : 'lineup'}>
+                    <p class="vk-mono">{m.type === 'lineup' ? 'Componența' : 'Lansare'} · {m.when}{m.probable && <span class="ist__unsure"> · probabil</span>}</p>
                     <p class="vk-serif">{m.title}</p>
                     <p>{m.text}</p>
                   </div>
@@ -135,12 +151,12 @@ const ld = {
               const prec = c.precision ?? 'day';
               const soon = nextIds.has(c.id);
               return (
-                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} data-city={c.venue.city} data-venue={c.venue.name} data-duo={c.duo ? '' : undefined} id={c.id}>
+                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} data-city={c.venue.city} data-venue={c.venue.name} data-duo={c.duo ? '' : undefined} data-tags={tags(c)} id={c.id}>
                   <div class="ist__stub" aria-hidden="true">
                     {prec === 'year' ? <><b>{p.y}</b><span>—</span></> : prec === 'month' ? <><b>{MONTHS[p.m - 1]}</b><span>{p.y}</span></> : <><b>{p.d}</b><span>{MONTHS[p.m - 1]} {p.y}</span></>}
                   </div>
                   <div class="ist__body">
-                    <p class="vk-mono">{soon ? 'Urmează' : KIND[c.kind ?? 'concert']} · {c.venue.city}</p>
+                    <p class="vk-mono">{soon ? 'Urmează' : KIND[c.kind ?? 'concert']} · {c.venue.city}{c.unsure && <span class="ist__unsure"> · de confirmat</span>}</p>
                     <h3 class="vk-serif">{c.venue.name}</h3>
                     <p class="ist__name"><time datetime={prec === 'day' ? c.start.slice(0, 10) : c.start.slice(0, prec === 'month' ? 7 : 4)} class="ist__sr">{fmtWhenRo(c)}{soon && `, ${fmtTime(c.start)}`}. </time>{c.name !== c.venue.name && c.name}{withOthers(c) && <span class="ist__with"> · cu {withOthers(c)}</span>}</p>
                     <p class="ist__note">{c.ro}</p>

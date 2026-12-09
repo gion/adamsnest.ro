@@ -11,38 +11,52 @@ export interface Milestone {
   when: string;
   title: string;
   text: string;
+  /** release = album/EP; lineup = who's in the band. Used by the filters. */
+  type: 'release' | 'lineup';
+  /** Date deduced, not stated anywhere: shown as "probabil". */
+  probable?: boolean;
 }
 
 export const MILESTONES: Milestone[] = [
   {
-    id: 'inceput', date: '2017-01-01', when: '2017',
+    id: 'inceput', date: '2017-01-01', when: '2017', type: 'lineup',
     title: 'Două chitare, în Iași.',
-    text: "Adam's Nest începe ca un duo acustic-alternativ: două chitare și o voce.",
+    text: "Adam's Nest începe ca un duo acustic-alternativ: Vlad și Răzvan Rusu, două chitare și voci.",
   },
   {
-    id: 'ep', date: '2018-04-01', when: 'aprilie 2018',
+    id: 'ep', date: '2018-04-01', when: 'aprilie 2018', type: 'release',
     title: "EP-ul Adam's Nest.",
     text: 'Primul EP, doar digital. După el, duo-ul începe să devină trupă.',
   },
   {
-    id: 'irezistibil', date: '2020-07-20', when: '20 iulie 2020',
+    id: 'gabi', date: '2019-03-09', when: '9 martie 2019', type: 'lineup',
+    title: 'Intră basul.',
+    text: 'Gabriel Belcescu la bas, la LondoHome, în București: prima seară documentată în trei. Debutul lui real poate fi mai devreme.',
+  },
+  {
+    id: 'andrei', date: '2019-03-15', when: '15 martie 2019', type: 'lineup', probable: true,
+    title: 'Intră tobele.',
+    text: 'Andrei Hâncu la tobe. Deschiderea pentru byron, la Iași, e primul concert anunțat în patru.',
+  },
+  {
+    id: 'irezistibil', date: '2020-07-20', when: '20 iulie 2020', type: 'release',
     title: 'Irezistibil.',
     text: 'Primul album, lansat online în vara pandemiei. Concertul de lansare vine două săptămâni mai târziu.',
   },
   {
-    id: 'gion', date: '2026-03-20', when: '20 martie 2026',
-    title: 'Intră clapele.',
-    text: 'Gion urcă prima dată pe scenă cu trupa, la Negru Zi, în seara electro-acustică.',
+    id: 'razvanm', date: '2023-07-01', when: 'vara lui 2023', type: 'lineup',
+    title: 'Răzvan Moroșanu la bas.',
+    text: 'Gabi pleacă, iar basul trece la Răzvan Moroșanu, care de atunci face și înregistrările trupei. Primul concert în care apare creditat: Sinestezia, în octombrie.',
   },
   {
-    id: 'cinci', date: '2026-05-28', when: 'mai 2026',
-    title: 'Cinci pe scenă.',
-    text: 'După două luni de concerte în formulă nouă, o spun oficial: de acum sunt cinci, cu Gion la clape.',
-  },
-  {
-    id: 'plecari', date: '2025-02-06', when: '6 februarie 2025',
+    id: 'plecari', date: '2025-02-06', when: '6 februarie 2025', type: 'release',
     title: 'Plecări.',
     text: 'Al doilea album.',
+  },
+  {
+    id: 'gion', date: '2026-03-20', when: '20 martie 2026', type: 'lineup',
+    title: 'Intră clapele. Cinci pe scenă.',
+    text: 'Gion urcă prima dată pe scenă cu trupa, la Negru Zi, în seara electro-acustică. De aici, Adam’s Nest sunt cinci.',
   },
 ];
 
@@ -51,12 +65,13 @@ export const MILESTONES: Milestone[] = [
  * scripts/band.ts: razvan-r = both guitars, vlad = vocals, razvan-m = bass,
  * andrei = drums, gion = keys. Labels name instruments, not people, because the
  * lineup changed over the years.
- * Keys date confirmed by gion (20 Mar 2026). TODO: confirm when bass/drums came in (estimate).
+ * Bass 9 Mar 2019 (Gabi, LondoHome, ProgNotes), drums 15 Mar 2019 (Andrei, probable), keys 20 Mar 2026 (confirmed by gion). The bass strip covers both bassists.
  */
 export interface Era { from: string; on: MemberId[]; label: string }
 export const ERAS: Era[] = [
   { from: '2017-01-01', on: ['razvan-r', 'vlad'], label: 'chitare și voce' },
-  { from: '2019-03-01', on: ['razvan-r', 'vlad', 'razvan-m', 'andrei'], label: 'intră basul și tobele' },
+  { from: '2019-03-09', on: ['razvan-r', 'vlad', 'razvan-m'], label: 'intră basul' },
+  { from: '2019-03-15', on: ['razvan-r', 'vlad', 'razvan-m', 'andrei'], label: 'intră tobele' },
   { from: '2026-03-20', on: ['razvan-r', 'vlad', 'razvan-m', 'andrei', 'gion'], label: 'intră clapele' }, // Gion's first show: Negru Zi, 20 Mar 2026 (confirmed by gion)
 ];
 

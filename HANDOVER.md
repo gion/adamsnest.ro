@@ -131,6 +131,12 @@ Toate jocurile au același final, cerut de gion pe 6 dec: un CTA mare pentru con
 - Fraza mare se schimbă de fiecare dată când apare finalul, prin rotație în `localStorage`, comună tuturor jocurilor. Frazele și datele concertului sunt în `src/components/end-cta/lines.ts` (`CTA_LINES`, `CONCERT`).
 - E folosită în `/concurs-bilete-13-decembrie-acaju-iasi`, `/angry-manifest`, `/mai-mult` și `/fotograf`.
 
+### Istoric (`/istoric/`)
+
+- Toate concertele trecute pe care le-am găsit pe net (iabilet, Acaju, Zile și Nopți, presă, interviul Prognotes din 2019) sunt în `PAST_CONCERTS` din `src/data/concerts.ts`, cu `precision` (zi / lună / an), `kind`, `with` și `sources`. Concertele noi se adaugă tot în `CONCERTS`; când trec, apar singure în istoric.
+- Pagina e o stivă de cotoare de bilet, an cu an, cu repere (EP, albume) din `src/data/history.ts`. Un mixer lipicios arată anul și instrumentele trupei din anul acela. Dacă pornești „Viktoria”, se aud doar stem-urile acelea: în 2017 chitările și vocea, din martie 2019 basul și tobele, iar din dec 2025 clapele. `ERAS` are date **estimate**, așteaptă confirmarea lui Gion.
+- Trupa validează lista în artifactul „Verificăm concertele” (vezi memoria proiectului).
+
 ### SEO și AI (concerte)
 
 - Concertele au o singură sursă: `src/data/concerts.ts`. De acolo se generează `/concerte/` (text simplu + FAQ), `/en/`, JSON-LD (`MusicGroup` + `MusicEvent`, în `Base.astro`), `llms.txt`, descrierea home page-ului și lista „Concerte” de pe home. **Concert nou = un obiect nou în `CONCERTS`.**

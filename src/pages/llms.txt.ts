@@ -18,7 +18,7 @@ export const GET: APIRoute = ({ site }) => {
         `  RO: ${c.ro}`,
       ].filter(Boolean).join('\n')).join('\n')
     : '- No concerts announced right now. New dates: Instagram @adams.nest.';
-  const pages = PAGES.filter((p) => !['/', '/concerte/', '/en/'].includes(p.path))
+  const pages = PAGES.filter((p) => !['/', '/concerte/', '/istoric/', '/en/'].includes(p.path))
     .map((p) => `- [${p.title ?? p.path}](${abs(p.path)})${p.description ? `: ${p.description}` : ''}`).join('\n');
 
   const body = `# ${band.name}

@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import band from '../data/band.json';
 import '../components/viktoria/viktoria.css';
 import '../components/info/info.css';
-import { upcoming, past, fmtDateRo, fmtDateEn, fmtTime, address } from '../data/concerts';
+import { upcoming, past, fmtDateRo, fmtDateEn, fmtTime, fmtWhenRo, address } from '../data/concerts';
 
 const next = upcoming();
 const done = past();
@@ -78,7 +78,7 @@ const faqLd = {
     {done.length > 0 && (
       <section>
         <h2>Au fost</h2>
-        <ul>{done.map((c) => <li><time datetime={c.start}>{fmtDateRo(c.start)}</time> · {c.name}, {c.venue.name}, {c.venue.city}</li>)}</ul>
+        <ul>{done.map((c) => <li><time datetime={c.start.slice(0, 10)}>{fmtWhenRo(c)}</time> · {c.name}, {c.venue.name}, {c.venue.city}</li>)}</ul>
       </section>
     )}
 

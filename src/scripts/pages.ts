@@ -2,6 +2,9 @@
 // sitemap and llms.txt. Skips redirect stubs, prototypes (/v/), endpoints and 404.
 const sources = import.meta.glob('../pages/**/*.astro', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
+// Live but unlisted (no sitemap, no llms.txt) until the band approves them.
+const HIDDEN = ['/istoric/'];
+
 export interface PageInfo { path: string; title?: string; description?: string }
 
 const attr = (src: string, name: string) =>
@@ -14,5 +17,5 @@ export const PAGES: PageInfo[] = Object.entries(sources)
     path = path === '' ? '/' : `${path}/`;
     return { path, title: attr(src, 'title'), description: attr(src, 'description') };
   })
-  .filter((p) => !p.path.startsWith('/v/') && !p.path.includes('[') && p.path !== '/404/')
+  .filter((p) => !p.path.startsWith('/v/') && !HIDDEN.includes(p.path) && !p.path.includes('[') && p.path !== '/404/')
   .sort((a, b) => (a.path === '/' ? -1 : b.path === '/' ? 1 : a.path.localeCompare(b.path)));

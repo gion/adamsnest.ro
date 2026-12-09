@@ -1,0 +1,160 @@
+---
+// Band history: every show we know of, as a stack of ticket stubs. While you
+// scroll, "Viktoria" plays with only the instruments the band had that year.
+// Data: src/data/concerts.ts (shows) + src/data/history.ts (milestones, eras).
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { CONCERTS, past, upcoming, fmtWhenRo, fmtTime, type Concert } from '../data/concerts';
+import { MILESTONES, STRIPS, eraAt, type Milestone } from '../data/history';
+import '../components/viktoria/viktoria.css';
+import '../components/istoric/istoric.css';
+
+const KIND: Record<string, string> = {
+  lansare: 'Lansare', festival: 'Festival', deschidere: 'Deschidere', radio: 'Radio', acustic: 'Electro-acustic', concert: 'Concert',
+};
+const MONTHS = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'noi', 'dec'];
+const TZ = 'Europe/Bucharest';
+const parts = (iso: string) => {
+  const [y, m, d] = new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ }).split('-').map(Number);
+  return { y, m, d };
+};
+
+const withOthers = (c: Concert) => (c.with ?? []).filter((w) => !c.name.includes(w)).join(', ');
+const done = past();
+const next = upcoming();
+const nextIds = new Set(next.map((c) => c.id));
+const cities = new Set(done.map((c) => c.venue.city));
+const firstYear = 2017;
+const years = new Date().getFullYear() - firstYear;
+
+type Item = { kind: 'show'; date: string; c: Concert } | { kind: 'mile'; date: string; m: Milestone };
+const items: Item[] = [
+  ...CONCERTS.map((c) => ({ kind: 'show' as const, date: c.start.slice(0, 10), c })),
+  ...MILESTONES.map((m) => ({ kind: 'mile' as const, date: m.date, m })),
+].sort((a, b) => a.date.localeCompare(b.date));
+
+const byYear = new Map<number, Item[]>();
+for (const it of items) {
+  const y = Number(it.date.slice(0, 4));
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(it);
+}
+
+const pageUrl = new URL(u('/istoric/'), Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: "Concerte Adam's Nest, din 2017 până azi",
+  itemListElement: done
+    .filter((c) => (c.precision ?? 'day') === 'day')
+    .map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'MusicEvent',
+        name: c.name,
+        startDate: c.start.slice(0, 10),
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: { '@type': 'Place', name: c.venue.name, address: { '@type': 'PostalAddress', addressLocality: c.venue.city, addressCountry: c.venue.country } },
+        performer: { '@id': `${new URL('/', Astro.site)}#band` },
+        url: `${pageUrl}#${c.id}`,
+      },
+    })),
+};
+---
+<Base
+  noindex
+  title="Istoric · concertele Adam's Nest din 2017 până azi"
+  description={`Toate concertele Adam's Nest pe care le știm, din 2017 până azi: ${done.length} seri în ${cities.size} orașe, lansări, festivaluri și deschideri. Derulezi și auzi cum a crescut trupa.`}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <main class="vk ist" data-ist>
+    <nav class="ist__top">
+      <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+      <a class="vk-mono" href={u('/concerte/')}>Concerte</a>
+    </nav>
+
+    <header class="ist__hero">
+      <Photo src="band/wall" alt="Adam's Nest, alb-negru, lângă un zid" class="ist__heroimg" loading="eager" fetchpriority="high" />
+      <div class="ist__herotext">
+        <p class="vk-mono">Istoric · {firstYear}–{firstYear + years}</p>
+        <h1 class="vk-serif">Cum a crescut <em>cuibul.</em></h1>
+        <dl class="ist__stats">
+          <div><dt class="vk-mono">seri pe scenă</dt><dd>{done.length}</dd></div>
+          <div><dt class="vk-mono">orașe</dt><dd>{cities.size}</dd></div>
+          <div><dt class="vk-mono">ani</dt><dd>{years}</dd></div>
+        </dl>
+        <p class="ist__lead">Fiecare bilet de mai jos e o seară pe care am găsit-o. Pornește piesa și derulează: „Viktoria” sună doar cu instrumentele pe care le aveam în anul respectiv.</p>
+        <div><button class="vk-btn" type="button" data-play><span class="dot"></span>Pornește „Viktoria”</button></div>
+      </div>
+    </header>
+
+    <div class="ist__grid">
+      <aside class="ist__desk" aria-label="Ce instrumente se aud" data-console>
+        <p class="ist__year vk-serif" data-year>{firstYear}</p>
+        <p class="vk-mono ist__era" data-era>{eraAt('2017-01-01').label}</p>
+        <ul class="ist__strips">
+          {STRIPS.map((s) => (
+            <li data-strip={s.id} class={eraAt('2017-01-01').on.includes(s.id) ? 'is-on' : ''}>
+              <span class="ist__meter"><i data-meter={s.id}></i></span>
+              <span class="vk-mono">{s.label}</span>
+            </li>
+          ))}
+        </ul>
+        <button class="ist__toggle vk-mono" type="button" data-toggle aria-label="Redă">▶ <span class="t-touch">atinge</span><span class="t-desk">apasă</span> ca să asculți</button>
+      </aside>
+
+      <div class="ist__line">
+        {[...byYear.entries()].map(([year, list]) => (
+          <section class="ist__yr" data-yr={year}>
+            <h2 class="vk-serif">{year}</h2>
+            {list.map((it) => {
+              if (it.kind === 'mile') {
+                const m = it.m;
+                return (
+                  <div class="ist__mile" data-at={m.date} id={m.id}>
+                    <p class="vk-mono">{m.when}</p>
+                    <p class="vk-serif">{m.title}</p>
+                    <p>{m.text}</p>
+                  </div>
+                );
+              }
+              const c = it.c;
+              const p = parts(c.start);
+              const prec = c.precision ?? 'day';
+              const soon = nextIds.has(c.id);
+              return (
+                <article class:list={['ist__t', { 'is-next': soon }]} data-at={c.start.slice(0, 10)} id={c.id}>
+                  <div class="ist__stub" aria-hidden="true">
+                    {prec === 'year' ? <><b>{p.y}</b><span>—</span></> : prec === 'month' ? <><b>{MONTHS[p.m - 1]}</b><span>{p.y}</span></> : <><b>{p.d}</b><span>{MONTHS[p.m - 1]} {p.y}</span></>}
+                  </div>
+                  <div class="ist__body">
+                    <p class="vk-mono">{soon ? 'Urmează' : KIND[c.kind ?? 'concert']} · {c.venue.city}</p>
+                    <h3 class="vk-serif">{c.venue.name}</h3>
+                    <p class="ist__name"><time datetime={prec === 'day' ? c.start.slice(0, 10) : c.start.slice(0, prec === 'month' ? 7 : 4)} class="ist__sr">{fmtWhenRo(c)}{soon && `, ${fmtTime(c.start)}`}. </time>{c.name !== c.venue.name && c.name}{withOthers(c) && <span class="ist__with"> · cu {withOthers(c)}</span>}</p>
+                    <p class="ist__note">{c.ro}</p>
+                    {soon && c.tickets && <a class="vk-btn" href={c.tickets} target="_blank" rel="noopener"><span class="dot"></span>Ia bilete</a>}
+                    {!soon && c.sources?.length ? (
+                      <p class="ist__src">{c.sources.map((s) => <a class="vk-mono" href={s.url} target="_blank" rel="noopener">{s.label} ↗</a>)}</p>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <footer class="ist__end">
+      <p class="vk-serif">Lipsește o seară?</p>
+      <p>Lista e făcută din ce am găsit pe net. Dacă ai fost la un concert care nu e aici, sau ai poze, scrie-ne pe Instagram.</p>
+      <div class="ist__links">
+        <a class="vk-btn" href="https://www.instagram.com/adams.nest/" target="_blank" rel="noopener">Instagram ↗</a>
+        <a class="vk-btn" href={u('/concerte/')}>Următoarele concerte</a>
+      </div>
+    </footer>
+  </main>
+  <script>import '../components/istoric/istoric.ts';</script>
+</Base>

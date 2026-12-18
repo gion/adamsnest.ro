@@ -404,7 +404,7 @@ export function initRunner() {
     $('[data-over-score]', over).textContent = String(score).padStart(2, '0');
     $('[data-over-verdict]', over).textContent = arrived
       ? full
-        ? 'Toți cinci, la timp. Exact așa vrem și pe 13 decembrie.'
+        ? 'Toți cinci, la timp. Exact așa vrem și la concert.'
         : `Ai urcat pe scenă cu ${band.length} din 5. Restul încă își caută cablurile.`
       : `Ai rămas singur pe hol, la ${Math.ceil(TRACK - pos)} m de scenă.`;
     $('[data-over-faces]', over).innerHTML = order

@@ -1,5 +1,5 @@
 // Songs the slingshot game can be played with (Angry Manifest: only Manifest;
-// Viktoria lives in the ticket contest game). Each has its own stage photo
+// Viktoria lives in the flappy-viktoria game). Each has its own stage photo
 // (where people stand differs per gig), its own slices to light up, and five
 // synced 40 s loops in public/audio/<audio>/ (one per member).
 import type { MemberId } from '../../../scripts/band';

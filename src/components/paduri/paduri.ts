@@ -5,7 +5,7 @@
 import { SECTIONS, sectionOf } from './lyrics';
 import { createTape } from './tape';
 import { createScenes, makeStone, type Mark } from './scenes';
-import { nextCtaLine } from '../end-cta/lines';
+import { nextCtaLine, type CtaMode } from '../end-cta/lines';
 import { say } from '../../scripts/device';
 
 const SNOWBALLS = 12;
@@ -153,7 +153,7 @@ export function initPaduri(root: HTMLElement) {
   // new CTA line each time the end comes into view
   new IntersectionObserver((es) => es.forEach((e) => {
     root.classList.toggle('is-end', e.isIntersecting);
-    if (e.isIntersecting) { const l = end.querySelector('[data-end-cta-line]'); if (l) l.textContent = nextCtaLine(); }
+    if (e.isIntersecting) { const l = end.querySelector('[data-end-cta-line]'); if (l) l.textContent = nextCtaLine((l.closest('[data-end-cta]') as HTMLElement | null)?.dataset.mode as CtaMode); }
   }), { threshold: 0.15 }).observe(end);
 
   // ---- the controller: scroll speed → tape speed, scroll position → tape position

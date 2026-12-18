@@ -3,6 +3,7 @@
 import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import NextShowLink from '../components/next-show/NextShowLink.astro';
 import { GAMES } from '../data/games';
 import '../components/viktoria/viktoria.css';
 
@@ -34,10 +35,9 @@ const ld = {
       <div class="play__body">
         <p class="vk-mono play__kind"><span class="dot"></span>{featured.kind}</p>
         <h2 class="vk-serif"><a href={u(featured.path)}>{featured.title}</a></h2>
-        <p class="play__line">{featured.line} {featured.contest?.line}</p>
+        <p class="play__line">{featured.line}</p>
         <div class="vk-links">
           <a class="vk-btn" href={u(featured.path)}><span class="dot"></span>{featured.cta}</a>
-          {featured.contest && <a class="vk-btn" href={u(featured.contest.path)}>Cum participi</a>}
         </div>
       </div>
     </article>
@@ -58,7 +58,7 @@ const ld = {
 
     <footer class="play__foot">
       <a class="vk-mono" href={u('/')}>← Acasă</a>
-      <a class="vk-mono" href="https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/" target="_blank" rel="noopener">13 dec · bilete ↗</a>
+      <NextShowLink />
     </footer>
   </main>
 </Base>

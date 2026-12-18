@@ -53,7 +53,7 @@ ${Object.entries(band.links).map(([k, v]) => `- [${k[0].toUpperCase() + k.slice(
 
 ## Games (Cuibul de joacă)
 
-${GAMES.map((g) => `- [${g.title}](${abs(g.path)}): ${g.line}${g.contest ? ` ${g.contest.line}` : ''}`).join('\n')}
+${GAMES.map((g) => `- [${g.title}](${abs(g.path)}): ${g.line}`).join('\n')}
 
 ## Optional
 

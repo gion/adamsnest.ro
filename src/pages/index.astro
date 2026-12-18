@@ -9,6 +9,9 @@ import { GAMES } from '../data/games';
 import { upcoming, fmtDateRo, fmtTime } from '../data/concerts';
 const next = upcoming();
 const nextLine = next[0] ? ` Următorul concert: ${fmtDateRo(next[0].start)}, ${fmtTime(next[0].start)}, ${next[0].venue.name}, ${next[0].venue.city}.` : '';
+import ColindHome from '../components/colind/ColindHome.astro';
+import { inSeason } from '../components/colind/season';
+const christmas = inSeason();
 import '../components/viktoria/viktoria.css';
 ---
 <Base title="Adam's Nest · Viktoria (live)" description={`Adam's Nest, rock alternativ din Iași. Ascultă «Viktoria» live, instrument cu instrument.${nextLine}`} image={u("/og.png")}>
@@ -21,12 +24,21 @@ import '../components/viktoria/viktoria.css';
       </div>
       <div class="vk-hero__bottom">
         <h1 class="vk-serif">Adam's <em>Nest</em></h1>
-        <div>
-          <button class="vk-btn" type="button" data-play><span class="dot"></span>Ascultă „Viktoria”, live</button>
-        </div>
-        <p class="vk-mono">Rock alternativ. Cinci oameni, o singură piesă. Dă scroll.</p>
+        {christmas ? (
+          <div class="vk-hero__btns">
+            <button class="vk-btn" type="button" data-carol="hero" data-label="Colindul „Ninge ușor”" aria-pressed="false"><span class="dot"></span><span data-carol-label>Colindul „Ninge ușor”</span></button>
+            <button class="vk-btn" type="button" data-play>„Viktoria”, live</button>
+          </div>
+        ) : (
+          <div>
+            <button class="vk-btn" type="button" data-play><span class="dot"></span>Ascultă „Viktoria”, live</button>
+          </div>
+        )}
+        <p class="vk-mono">{christmas ? 'Rock alternativ din Iași. Avem un colind nou. Dă scroll și ninge.' : 'Rock alternativ. Cinci oameni, o singură piesă. Dă scroll.'}</p>
       </div>
     </header>
+
+    {christmas && <ColindHome />}
 
     <section class="vk-intro" data-analytics-section="intro">
       <p class="vk-mono">01 · Viktoria (live, TVR Iași)</p>
@@ -126,7 +138,7 @@ import '../components/viktoria/viktoria.css';
 
       <footer class="vk-foot">
         <span class="vk-mono">© {new Date().getFullYear()} Adam's Nest · Iași</span>
-        <span><a class="vk-mono" href={u("/concerte/")}>concerte</a> · <a class="vk-mono" href={u("/en/")} hreflang="en">english</a> · <a class="vk-mono" href={u("/cuibul-de-joaca/")}>cuibul de joacă</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
+        <span><a class="vk-mono" href={u("/concerte/")}>concerte</a> · <a class="vk-mono" href={u("/colind/")}>colind</a> · <a class="vk-mono" href={u("/en/")} hreflang="en">english</a> · <a class="vk-mono" href={u("/cuibul-de-joaca/")}>cuibul de joacă</a> · <a class="vk-mono" href={u("/merch/")}>magazin</a> · <a class="vk-mono" href={u("/v/")}>prototipuri</a></span>
       </footer>
     </section>
 

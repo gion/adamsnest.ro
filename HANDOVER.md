@@ -190,3 +190,10 @@ Verificare: `npx astro check` și `npx astro build`.
 - Nu cumpăra nimic, nu publica nimic și nu face merge în `main` fără acordul explicit al lui gion.
 - Nu urca stem-uri sau audio derivat în repo fără să întrebi (sunt în `.gitignore` intenționat).
 - Răspunsurile către gion sunt în română, scurte și fără umplutură.
+
+### Colind „Ninge ușor” (18 dec 2026)
+
+- Homepage, între hero și Viktoria: secțiunea `src/components/colind/ColindHome.astro`. Ninge tot mai tare cu scroll-ul, la final apare urarea trupei. Hero-ul are butonul „Colindul «Ninge ușor»” primul. Colindul și Viktoria se opresc unul pe altul.
+- Apare doar 1 dec – 7 ian (`season.ts`, `inSeason()` la build; cron-ul zilnic o scoate singur).
+- `/colind/`: felicitare cu link personal (`?pt=Ana&de=Gion&m=mesaj`), nimic salvat pe server. Destinatarul apasă „Deschide felicitarea” (gest necesar pentru sunet), apoi ninge, cântă piesa, apar rândurile.
+- Audio: `public/audio/colind/ninge-usor.mp3` (comis forțat), tăiat de la 0:24.6, unde încep versurile (cerut de gion). YouTube: https://www.youtube.com/watch?v=fkfxf4tguAY

@@ -1,0 +1,190 @@
+---
+import Photo from '../components/Photo.astro';
+import { u } from '../scripts/url';
+import Base from '../layouts/Base.astro';
+import '../components/viktoria/viktoria.css';
+import '../components/colind/colind.css';
+---
+<Base title="Ninge ușor · o felicitare cu colind de la Adam's Nest" description="Trimite cuiva drag colindul Adam's Nest, „Ninge ușor”. Scrii un nume, primești un link: când îl deschide, ninge, cântă colindul și apare urarea ta." image={u('/og-colind.jpg')}>
+  <div class="vk cl-page" data-colind data-src={u('/audio/colind/ninge-usor.mp3')}>
+    <Photo class="cl-bg" src="band/wall" alt="" sizes="100vw" loading="eager" />
+    <canvas class="cl-snow" data-snow aria-hidden="true"></canvas>
+
+    <div class="cl-top">
+      <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
+      <button class="vk-mono" type="button" data-carol-toggle hidden>Sunet on</button>
+    </div>
+
+    <!-- What the recipient sees first: one tap opens the card (and lets the browser play sound). -->
+    <section class="cl-screen" data-gate hidden>
+      <p class="vk-mono">O felicitare cu colind</p>
+      <h1 class="vk-serif cl-to" data-to-big></h1>
+      <p class="cl-line" data-gate-line></p>
+      <button class="vk-btn" type="button" data-open><span class="dot"></span>Deschide felicitarea</button>
+      <p class="vk-mono">Dă sonorul mai tare</p>
+    </section>
+
+    <!-- The opened card. -->
+    <section class="cl-screen cl-card" data-card hidden aria-live="polite">
+      <p class="vk-mono" data-line data-card-to></p>
+      <p class="vk-serif cl-big" data-line data-card-wish></p>
+      <p class="cl-msg" data-line data-card-msg hidden></p>
+      <p class="vk-mono" data-line data-card-from></p>
+      <div class="vk-links" data-line>
+        <a class="vk-btn" href={u('/colind/')}><span class="dot"></span>Trimite și tu una</a>
+        <a class="vk-btn" href={u('/')}>Cine sunt Adam's Nest</a>
+      </div>
+    </section>
+
+    <!-- Default: make a greeting. -->
+    <section class="cl-screen cl-maker" data-maker>
+      <div class="cl-maker__head">
+      <p class="vk-mono">Colind · Adam's Nest · Crăciun 2026</p>
+      <h1 class="vk-serif cl-title">Ninge <em>ușor</em>.</h1>
+      <p class="vk-mono cl-sub">Nopți, zăpezi, ierni</p>
+      <div class="vk-links">
+        <button class="vk-btn" type="button" data-carol aria-pressed="false"><span class="dot"></span><span data-carol-label>Ascultă colindul</span></button>
+      </div>
+      <p class="cl-line">Trimite colindul cuiva drag. Scrii numele, primești un link. Când îl deschide, ninge, cântă colindul și apare urarea ta.</p>
+      </div>
+      <div class="cl-maker__body">
+
+      <form class="cl-form" data-form autocomplete="off">
+        <div class="cl-field">
+          <label for="cl-pt">Pentru</label>
+          <input id="cl-pt" name="pt" maxlength="40" placeholder="Ana" />
+        </div>
+        <div class="cl-field">
+          <label for="cl-de">De la</label>
+          <input id="cl-de" name="de" maxlength="40" placeholder="Numele tău" required />
+        </div>
+        <div class="cl-field">
+          <label for="cl-m">Mesaj (opțional)</label>
+          <textarea id="cl-m" name="m" maxlength="160" rows="2" placeholder="Sărbători liniștite și un an nou bun!"></textarea>
+        </div>
+        <div><button class="vk-btn" type="submit"><span class="dot"></span>Fă felicitarea</button></div>
+      </form>
+
+      <div class="cl-result" data-result hidden>
+        <p class="vk-mono">Link-ul tău</p>
+        <output data-link></output>
+        <div class="vk-links">
+          <button class="vk-btn" type="button" data-share><span class="dot"></span>Trimite</button>
+          <button class="vk-btn" type="button" data-copy>Copiază link-ul</button>
+          <a class="vk-btn" data-preview target="_blank" rel="noopener">Vezi cum arată ↗</a>
+        </div>
+        <p class="cl-note">Numele și mesajul stau doar în link. Nu le salvăm nicăieri.</p>
+      </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { snow } from '../components/colind/snow';
+  import { playCarol, pauseCarol, onCarol, carolPlaying, carol } from '../components/colind/carol';
+  import { track } from '../scripts/analytics';
+
+  const root = document.querySelector<HTMLElement>('[data-colind]')!;
+  const src = root.dataset.src!;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fall = snow($<HTMLCanvasElement>('[data-snow]'), { reduced });
+  fall.setDensity(0.25);
+
+  const clean = (v: string | null, max: number) => (v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const q = new URLSearchParams(location.search);
+  const to = clean(q.get('pt'), 40);
+  const from = clean(q.get('de'), 40);
+  const msg = (q.get('m') ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 160);
+
+  // ---------- carol buttons + top toggle ----------
+  const toggle = $<HTMLButtonElement>('[data-carol-toggle]');
+  const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-carol]')];
+  btns.forEach((b) => b.addEventListener('click', () => (carolPlaying() ? pauseCarol() : void playCarol(src, 'colind-maker'))));
+  toggle.addEventListener('click', () => (carolPlaying() ? pauseCarol() : void playCarol(src, 'colind-toggle')));
+  onCarol((on) => {
+    toggle.hidden = false;
+    toggle.textContent = on ? 'Sunet on' : 'Sunet off';
+    btns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.querySelector('[data-carol-label]')!.textContent = on ? 'Oprește colindul' : 'Ascultă colindul';
+    });
+  });
+
+  // Snow follows the song: starts light, thickens over the first minute.
+  let t0 = 0;
+  const grow = () => {
+    const a = carol(src);
+    const t = a.paused ? 0 : a.currentTime;
+    const base = root.classList.contains('is-open') ? 0.3 : 0.25;
+    fall.setDensity(a.paused ? base : Math.min(1, base + t / 60));
+    t0 = requestAnimationFrame(grow);
+  };
+  t0 = requestAnimationFrame(grow);
+
+  // ---------- recipient ----------
+  if (from || to) {
+    $('[data-maker]').hidden = true;
+    const gate = $('[data-gate]');
+    gate.hidden = false;
+    $('[data-to-big]').textContent = to ? `${to},` : 'Pentru tine,';
+    $('[data-gate-line]').textContent = from ? `${from} ți-a trimis un colind.` : 'Ai primit un colind de la Adam\'s Nest.';
+    document.title = from ? `${from} ți-a trimis un colind · Adam's Nest` : document.title;
+    track('colind_card_viewed', { named: !!to, message: !!msg });
+
+    $('[data-open]').addEventListener('click', () => {
+      void playCarol(src, 'colind-card');
+      track('colind_card_opened');
+      gate.hidden = true;
+      root.classList.add('is-open');
+      const card = $('[data-card]');
+      card.hidden = false;
+      $('[data-card-to]').textContent = to ? `Dragă ${to},` : 'Pentru tine,';
+      const wish = $('[data-card-wish]');
+      wish.append('Sărbători liniștite, nopți cu zăpadă și un an nou cu ');
+      const em = document.createElement('em'); em.textContent = 'muzică bună'; wish.append(em, '.');
+      if (msg) { const m = $('[data-card-msg]'); m.hidden = false; m.textContent = `„${msg}”`; }
+      $('[data-card-from]').textContent = from ? `— ${from}, cu un colind de la Adam's Nest` : "— Adam's Nest";
+      // Reveal the lines slowly, in time with the song's first verse.
+      const lines = [...card.querySelectorAll<HTMLElement>('[data-line]')].filter((l) => !l.hidden);
+      lines.forEach((l, i) => setTimeout(() => l.classList.add('is-in'), reduced ? 0 : 600 + i * 2200));
+    });
+  }
+
+  // ---------- maker ----------
+  const form = $<HTMLFormElement>('[data-form]');
+  const result = $('[data-result]');
+  let link = '';
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const p = new URLSearchParams();
+    const pt = clean(fd.get('pt') as string, 40);
+    const de = clean(fd.get('de') as string, 40);
+    const m = ((fd.get('m') as string) ?? '').trim().slice(0, 160);
+    if (pt) p.set('pt', pt);
+    if (de) p.set('de', de);
+    if (m) p.set('m', m);
+    link = `${location.origin}${location.pathname}?${p}`;
+    $('[data-link]').textContent = link;
+    $<HTMLAnchorElement>('[data-preview]').href = link;
+    result.hidden = false;
+    $<HTMLButtonElement>('[data-share]').hidden = !navigator.share;
+    track('colind_card_created', { named: !!pt, message: !!m });
+    result.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+  });
+  const shareText = () => {
+    const pt = clean(new FormData(form).get('pt') as string, 40);
+    return pt ? `${pt}, ți-am trimis un colind.` : 'Ți-am trimis un colind.';
+  };
+  $('[data-share]').addEventListener('click', async () => {
+    try { await navigator.share({ title: 'Ninge ușor · Adam\'s Nest', text: shareText(), url: link }); track('colind_card_shared', { via: 'share' }); } catch { /* cancelled */ }
+  });
+  const copyBtn = $<HTMLButtonElement>('[data-copy]');
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); copyBtn.textContent = 'Copiat ✓'; track('colind_card_shared', { via: 'copy' }); }
+    catch { copyBtn.textContent = 'Selectează și copiază'; }
+    setTimeout(() => { copyBtn.textContent = 'Copiază link-ul'; }, 2200);
+  });
+</script>

@@ -1,0 +1,89 @@
+---
+// Christmas section for the homepage: the carol, snow that thickens as you
+// scroll, the band's wish at the end, and a link to make a greeting.
+import Photo from '../Photo.astro';
+import { u } from '../../scripts/url';
+import './colind.css';
+---
+<section class="cl-home" data-colind-home data-src={u('/audio/colind/ninge-usor.mp3')} data-analytics-section="colind" id="colind">
+  <canvas class="cl-snow" data-snow aria-hidden="true"></canvas>
+  <div class="cl-home__pin">
+    <Photo class="cl-home__photo" src="band/wall" alt="" sizes="100vw" />
+    <div class="cl-home__text" data-colind-intro>
+      <p class="vk-mono">Colind · Crăciun 2026</p>
+      <h2 class="vk-serif cl-title">Ninge <em>ușor</em>.</h2>
+      <p class="vk-mono cl-sub">Nopți, zăpezi, ierni</p>
+      <p class="cl-line">Colindul nostru de anul ăsta. Pornește-l și dă scroll: cu cât cobori, cu atât ninge mai tare.</p>
+      <div class="vk-links">
+        <button class="vk-btn" type="button" data-carol aria-pressed="false"><span class="dot"></span><span data-carol-label>Ascultă colindul</span></button>
+        <a class="vk-btn" href={u('/colind/')}>Trimite o felicitare</a>
+      </div>
+    </div>
+    <div class="cl-home__wish" data-colind-wish>
+      <p class="vk-serif cl-wish">Sărbători liniștite, nopți cu zăpadă și un an nou cu <em>muzică bună</em>.</p>
+      <p class="vk-mono">Andrei, Răzvan, Răzvan, Vlad și Gion</p>
+      <div class="vk-links">
+        <a class="vk-btn" href={u('/colind/')}><span class="dot"></span>Trimite colindul cuiva drag</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { snow } from './snow';
+  import { playCarol, pauseCarol, onCarol, carolPlaying } from './carol';
+  import { gsap, ScrollTrigger, reducedMotion, scrollSpeed } from '../../scripts/scroll';
+  import { track } from '../../scripts/analytics';
+
+  const sec = document.querySelector<HTMLElement>('[data-colind-home]')!;
+  const src = sec.dataset.src!;
+  const canvas = sec.querySelector<HTMLCanvasElement>('[data-snow]')!;
+  const fall = snow(canvas, { reduced: reducedMotion });
+
+  // Snow: a light dusting over the hero, thickest at the end of this section,
+  // gone once the Viktoria part starts.
+  fall.setDensity(0.12);
+  const hero = document.querySelector('[data-hero]');
+  const level = { hero: 0.12, sec: 0, out: 0 };
+  const apply = () => fall.setDensity(Math.max(level.hero, level.sec) * (1 - level.out));
+  ScrollTrigger.create({
+    trigger: sec, start: 'top bottom', end: 'bottom bottom',
+    onUpdate: (s) => { level.sec = 0.12 + s.progress * 0.88; apply(); },
+  });
+  ScrollTrigger.create({
+    trigger: sec, start: 'bottom 90%', end: 'bottom 10%',
+    onUpdate: (s) => { level.out = s.progress; apply(); },
+  });
+  if (hero) ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onLeaveBack: () => { level.sec = 0; apply(); } });
+  // Scrolling fast blows the snow sideways a little.
+  gsap.ticker.add(() => fall.setWind(scrollSpeed() * 0.6));
+
+  // The band's wish takes over at the end.
+  const intro = sec.querySelector('[data-colind-intro]')!;
+  const wish = sec.querySelector('[data-colind-wish]')!;
+  if (!reducedMotion) {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true } });
+    tl.to(sec.querySelector('.cl-home__photo'), { scale: 1.08, opacity: 0.18, ease: 'none', duration: 1 }, 0)
+      .to(intro, { opacity: 0, y: -40, ease: 'none', duration: 0.25 }, 0.45)
+      .fromTo(wish, { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: 'none', duration: 0.25 }, 0.62);
+  }
+  ScrollTrigger.create({ trigger: sec, start: 'bottom bottom', once: true, onEnter: () => track('colind_wish_seen') });
+
+  // Carol buttons (here and in the hero).
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-carol]')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    if (carolPlaying()) return pauseCarol();
+    // Pause Viktoria if it's playing.
+    const vk = document.querySelector<HTMLButtonElement>('[data-toggle]');
+    if (vk && document.documentElement.dataset.player === 'on' && vk.dataset.state === 'pause') vk.click();
+    void playCarol(src, b.dataset.carol || 'home');
+  }));
+  onCarol((on) => btns.forEach((b) => {
+    b.setAttribute('aria-pressed', String(on));
+    const l = b.querySelector('[data-carol-label]');
+    if (l) l.textContent = on ? 'Oprește colindul' : (b.dataset.label || 'Ascultă colindul');
+  }));
+  // Viktoria starting stops the carol.
+  document.querySelectorAll('[data-play],[data-toggle],[data-solo],[data-fader],[data-mute]').forEach((el) =>
+    el.addEventListener(el.matches('input') ? 'input' : 'click', () => pauseCarol()));
+</script>

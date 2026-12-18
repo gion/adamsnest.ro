@@ -1,18 +1,27 @@
 ---
-// Shared end-of-game block: big rotating concert CTA, "Joacă din nou", "Alte jocuri", "Înapoi acasă".
+// Shared end-of-game block: big rotating CTA, "Joacă din nou", "Alte jocuri", "Înapoi acasă".
+// The CTA points to tickets when a show with tickets is announced in
+// src/data/concerts.ts, otherwise to the band on Spotify.
 // Put it inside the game's end panel. The "Joacă din nou" button carries
 // data-again, so the game's own restart handler picks it up (or pass againHref
 // to reload a page instead). The line rotates every time the block becomes visible.
 import { u } from '../../scripts/url';
-import { CONCERT, CTA_LINES } from './lines';
+import band from '../../data/band.json';
+import { nextTicketed, fmtShortRo, fmtTime } from '../../data/concerts';
+import { CTA_LINES, type CtaMode } from './lines';
 interface Props { againHref?: string; againLabel?: string }
 const { againHref, againLabel = 'Joacă din nou' } = Astro.props;
+const show = nextTicketed();
+const mode: CtaMode = show ? 'concert' : 'listen';
+const cta = show
+  ? { href: show.tickets!, kicker: `${show.name} · ${fmtShortRo(show.start)} · ${fmtTime(show.start)} · ${show.venue.name}, ${show.venue.city}`, go: 'Ia bilet ↗' }
+  : { href: band.links.spotify, kicker: 'Plecări · Irezistibil · pe Spotify', go: 'Ascultă ↗' };
 ---
-<div class="end-cta" data-end-cta>
-  <a class="end-cta__concert" href={CONCERT.tickets} target="_blank" rel="noopener">
-    <span class="end-cta__kicker">{CONCERT.event} · {CONCERT.when} · {CONCERT.venue}</span>
-    <span class="end-cta__line" data-end-cta-line>{CTA_LINES[0]}</span>
-    <span class="end-cta__go">Ia bilet ↗</span>
+<div class="end-cta" data-end-cta data-mode={mode}>
+  <a class="end-cta__concert" href={cta.href} target="_blank" rel="noopener">
+    <span class="end-cta__kicker">{cta.kicker}</span>
+    <span class="end-cta__line" data-end-cta-line>{CTA_LINES[mode][0]}</span>
+    <span class="end-cta__go">{cta.go}</span>
   </a>
   <div class="end-cta__actions">
     {againHref
@@ -44,14 +53,14 @@ const { againHref, againLabel = 'Joacă din nou' } = Astro.props;
 </style>
 
 <script>
-  import { nextCtaLine } from './lines';
+  import { nextCtaLine, type CtaMode } from './lines';
   // New line each time the block becomes visible (end panels toggle `hidden`).
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const el = e.target.querySelector<HTMLElement>('[data-end-cta-line]');
       if (!el) continue;
-      el.textContent = nextCtaLine();
+      el.textContent = nextCtaLine((e.target as HTMLElement).dataset.mode as CtaMode);
       el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     }
   });

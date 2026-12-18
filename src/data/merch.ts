@@ -134,5 +134,5 @@ export const ORDER = {
   instagram: 'adams.nest',
   /** Opens a DM to the band on Instagram (app or web). */
   dm: 'https://ig.me/m/adams.nest',
-  pickup: 'La concertul din 13 decembrie, Acaju Cafe, Iași',
+  pickup: 'La un concert, în Iași',
 };

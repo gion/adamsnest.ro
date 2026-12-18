@@ -12,15 +12,13 @@ export interface Game {
   /** Photo under src/assets/media (see Photo.astro). */
   photo: string;
   alt: string;
-  contest?: { path: string; line: string };
 }
 
 export const GAMES: Game[] = [
   {
-    id: 'flappy-viktoria', path: '/flappy-viktoria/', title: 'Viktoria, în zbor', kind: 'Concurs',
+    id: 'flappy-viktoria', path: '/flappy-viktoria/', title: 'Viktoria, în zbor', kind: 'Zbor',
     line: 'Ține rola de film în aer.', cta: 'Intră în joc',
     photo: 'viktoria/wide', alt: 'Adam’s Nest cântând „Viktoria” la TVR Iași',
-    contest: { path: '/flappy-viktoria/cum-participi/', line: 'Primii 5 câștigă câte 2 invitații la concertul din 13 decembrie.' },
   },
   {
     id: 'angry-manifest', path: '/angry-manifest/', title: 'Angry Manifest', kind: 'Praștie',

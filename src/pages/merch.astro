@@ -3,17 +3,19 @@ import { u } from '../scripts/url';
 import Base from '../layouts/Base.astro';
 import '../components/viktoria/viktoria.css';
 import { PRODUCTS, ORDER } from '../data/merch';
-import { CONTEST } from '../components/proto/joc/contest';
+import NextShowLink from '../components/next-show/NextShowLink.astro';
+import { nextTicketed, fmtDateRo, fmtTime } from '../data/concerts';
+const next = nextTicketed();
 ---
 <Base
   title="Merch Adam's Nest · tricouri, tote bags și accesorii"
-  description="Tricouri, tote bags, magneți, brelocuri și pene de chitară Adam's Nest. Comanzi pe Instagram, ridici la concertul din 13 decembrie de la Acaju Cafe, Iași."
+  description="Tricouri, tote bags, magneți, brelocuri și pene de chitară Adam's Nest. Comanzi pe Instagram, ridici la concert în Iași sau stabilim livrarea."
   image={u('/og.png')}
 >
   <div class="vk shop">
     <div class="shop__top">
       <a class="vk-mono" href={u('/')}>← Adam's Nest</a>
-      <a class="vk-mono" href={CONTEST.tickets} target="_blank" rel="noopener">13 dec · bilete ↗</a>
+      <NextShowLink />
     </div>
 
     <header class="shop__head">
@@ -22,11 +24,13 @@ import { CONTEST } from '../components/proto/joc/contest';
       <p class="shop__lead">Comanzi printr-un mesaj pe Instagram și ridici de la concert, sau stabilim livrarea în mesaj.</p>
     </header>
 
-    <a class="shop__tickets" href={CONTEST.tickets} target="_blank" rel="noopener">
-      <span class="vk-mono">Bilete</span>
-      <span class="vk-serif">{CONTEST.event}</span>
-      <span class="vk-mono">{CONTEST.when} · {CONTEST.venue} · iabilet ↗</span>
-    </a>
+    {next && (
+      <a class="shop__tickets" href={next.tickets} target="_blank" rel="noopener">
+        <span class="vk-mono">Bilete</span>
+        <span class="vk-serif">{next.name}</span>
+        <span class="vk-mono">{fmtDateRo(next.start)}, {fmtTime(next.start)} · {next.venue.name}, {next.venue.city} ↗</span>
+      </a>
+    )}
 
     <ul class="shop__grid">
       {PRODUCTS.map((p) => (
@@ -100,7 +104,7 @@ import { CONTEST } from '../components/proto/joc/contest';
 
     <footer class="shop__foot">
       <span class="vk-mono">© {new Date().getFullYear()} Adam's Nest · Iași</span>
-      <a class="vk-mono" href={u('/flappy-viktoria/cum-participi/')}>Concurs: 2 invitații →</a>
+      <a class="vk-mono" href={u('/cuibul-de-joaca/')}>Cuibul de joacă →</a>
     </footer>
   </div>
 </Base>

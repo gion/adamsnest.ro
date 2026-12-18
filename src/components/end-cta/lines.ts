@@ -1,29 +1,35 @@
-// Concert call-to-action lines for the end-of-game screen. One new line each
-// time the screen appears (rotation is kept in localStorage across games).
-export const CONCERT = {
-  event: 'Adam’s Nest Day',
-  when: 'dum. 13 dec · 14:00',
-  venue: 'Acaju Cafe, Iași',
-  tickets: 'https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/',
-};
+// Lines for the big end-of-game CTA. One new line each time the screen appears
+// (rotation is kept in localStorage across games). With an announced show that
+// sells tickets (src/data/concerts.ts) the block points to tickets; otherwise
+// it points to the music.
+export type CtaMode = 'concert' | 'listen';
 
-export const CTA_LINES: string[] = [
-  'Ne vedem la concert pe 13.',
-  'Cântăm în Acaju pe 13.',
-  'Jocul s-a terminat. Concertul abia începe.',
-  'Piesele sună mai bine live.',
-  'Duminică, 13, la 14:00. Vii?',
-  'Adu-ți prietenii la Acaju pe 13.',
-  'Ai mâini bune. Bate din palme cu ele pe 13.',
-  'Trupa e completă. Mai lipsești tu, pe 13.',
-];
+export const CTA_LINES: Record<CtaMode, string[]> = {
+  concert: [
+    'Ne vedem la concert.',
+    'Jocul s-a terminat. Concertul abia începe.',
+    'Piesele sună mai bine live.',
+    'Adu-ți prietenii la concert.',
+    'Ai mâini bune. Bate din palme cu ele la concert.',
+    'Trupa e completă. Mai lipsești tu.',
+  ],
+  listen: [
+    'Jocul s-a terminat. Piesele rămân.',
+    'Acum ascultă-le întregi.',
+    'Piesele sună și mai bine în căști.',
+    'Trupa e completă. Pune albumul.',
+    'Ai prins ritmul. Ascultă-l de la capăt.',
+    'Un joc scurt. Un album întreg.',
+  ],
+};
 
 const KEY = 'an-end-cta';
 
 /** Returns the next line in the rotation and advances it. */
-export function nextCtaLine(): string {
+export function nextCtaLine(mode: CtaMode = 'listen'): string {
+  const lines = CTA_LINES[mode] ?? CTA_LINES.listen;
   let i = 0;
-  try { i = (Number(localStorage.getItem(KEY)) || 0) % CTA_LINES.length; localStorage.setItem(KEY, String(i + 1)); }
-  catch { i = Math.floor(Math.random() * CTA_LINES.length); }
-  return CTA_LINES[i];
+  try { i = (Number(localStorage.getItem(KEY)) || 0) % lines.length; localStorage.setItem(KEY, String(i + 1)); }
+  catch { i = Math.floor(Math.random() * lines.length); }
+  return lines[i];
 }

@@ -286,10 +286,10 @@ export function initGame(): void {
     ui.over.classList.toggle('won', won);
     ui.overKicker.textContent = won ? 'Ai câștigat' : 'Sfârșitul rolei';
     ui.contest.textContent = won
-      ? `Ai ajuns la ${CONTEST.winAt}. Descarcă clipul și postează-l pe Instagram cu ${CONTEST.tag} și ${CONTEST.hashtag}. Primii ${CONTEST.prizes} primesc câte ${CONTEST.invitesEach} invitații (tu + un prieten) la ${CONTEST.event}.`
+      ? `Ai ajuns la ${CONTEST.winAt}. Descarcă clipul și pune-l pe Instagram cu ${CONTEST.tag} și ${CONTEST.hashtag}.`
       : autopilot
-        ? 'Rundă demo, pe autopilot. Nu intră în concurs.'
-        : `Concurs: ajungi la ${CONTEST.winAt} de coloane, postezi clipul cu ${CONTEST.tag} și poți câștiga ${CONTEST.invitesEach} invitații la ${CONTEST.event}.`;
+        ? 'Rundă demo, pe autopilot.'
+        : `Ținta e ${CONTEST.winAt} de coloane. Mai încearcă o dată.`;
     void finishClip();
     ui.overScore.textContent = String(score).padStart(2, '0');
     ui.overBest.textContent = score >= best && score > 0 ? 'Coloane · record nou' : `Coloane · record ${String(best).padStart(2, '0')}`;

@@ -138,6 +138,13 @@ const PAST_CONCERTS: Concert[] = [
     ],
   },
   {
+    id: 'day-concert-2026-12-13', name: "Adam's Nest Day Concert", start: '2026-12-13T14:00:00+02:00',
+    venue: ACAJU, kind: 'concert',
+    ro: "Concert de zi, un brunch muzical la Acaju, duminică după-amiază.",
+    en: "A daytime show: a Sunday afternoon musical brunch at Acaju.",
+    sources: [{ label: 'iabilet', url: 'https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/' }],
+  },
+  {
     id: 'rocanotherworld-2026-06-19', name: 'Rocanotherworld 2026', start: '2026-06-19T19:00:00+03:00',
     venue: {"name": "Rocanotherworld, Gramma Wines", "city": "Bârnova", "country": "RO"}, kind: 'festival',
     ro: 'Pe scena mare a festivalului Rocanotherworld, vineri seara.',
@@ -216,18 +223,9 @@ const PAST_CONCERTS: Concert[] = [
   { id: "tvr-play-2026-10-10", name: "PLAY, la TVR Iași", start: "2026-10-10T18:30:00+03:00", venue: {"name": "TVR Iași", "city": "Iași", "country": "RO"}, kind: "radio", with: ["Anca Medeleanu"], ro: "Ediția PLAY cu Adam's Nest, la televizor, sâmbătă seara.", en: '', sources: [{ label: "Program TVR Iași", url: "https://www.program24.ro/post/tvr-iasi/data-10.10.2026.html" }] },
 ];
 
+// Announced shows go above the spread. Once a show is over, move it into
+// PAST_CONCERTS (drop `tickets`, keep the ticket page under `sources`).
 export const CONCERTS: Concert[] = [
-  {
-    id: 'day-concert-2026-12-13',
-    name: "Adam's Nest Day Concert",
-    start: '2026-12-13T14:00:00+02:00',
-    doors: '2026-12-13T13:00:00+02:00',
-    venue: { name: 'Acaju Cafe', street: 'Strada Anastasie Fătu 2A', city: 'Iași', postalCode: '700128', country: 'RO' },
-    tickets: 'https://www.iabilet.ro/bilete-iasi-adam-s-nest-day-concert-135414/',
-    ro: "Concert de zi, un brunch muzical cu Adam's Nest la Acaju Cafe, în Iași. Accesul începe la 13:00, concertul la 14:00. Copiii până în 12 ani intră gratuit, însoțiți de un părinte cu bilet.",
-    en: "A daytime show: a musical brunch with Adam's Nest at Acaju Cafe in Iași. Doors at 13:00, music at 14:00. Children up to 12 get in free with a parent holding a ticket.",
-    kind: 'concert',
-  },
   ...PAST_CONCERTS,
 ];
 
@@ -263,6 +261,11 @@ export const past = (): Concert[] =>
   CONCERTS.filter((c) => endOf(c) <= now()).sort((a, b) => b.start.localeCompare(a.start));
 
 const TZ = 'Europe/Bucharest';
+/** Next announced show that sells tickets, or undefined. Drives the ticket links and CTAs. */
+export const nextTicketed = (): Concert | undefined => upcoming().find((c) => c.tickets);
+/** "13 dec" */
+export const fmtShortRo = (iso: string) =>
+  new Date(iso).toLocaleDateString('ro-RO', { timeZone: TZ, day: 'numeric', month: 'short' }).replace('.', '');
 export const fmtDateRo = (iso: string) =>
   new Date(iso).toLocaleDateString('ro-RO', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 export const fmtDateEn = (iso: string) =>

@@ -1,0 +1,9 @@
+---
+// Small top/footer link: tickets for the next announced show, or the concerts page when none is announced.
+import { u } from '../../scripts/url';
+import { nextTicketed, fmtShortRo } from '../../data/concerts';
+const next = nextTicketed();
+---
+{next
+  ? <a class="vk-mono" href={next.tickets} target="_blank" rel="noopener">{fmtShortRo(next.start)} · bilete ↗</a>
+  : <a class="vk-mono" href={u('/concerte/')}>Concerte →</a>}

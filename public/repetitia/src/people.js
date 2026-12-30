@@ -212,12 +212,21 @@ export class Person {
 
     if (L.trousers && !firstPerson) trousers(body, L.trousers);
     if (firstPerson) { // only the arms (and the legs of whoever is sitting)
-      head.visible = false; const G = body.geometry = body.geometry.clone(), ix = G.index.array, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, bn = body.skeleton.bones.map((b) => (firstPerson == 'legs' ? /Arm|Forearm|Hand|Finger|Thigh|Calf|Foot|Toe/i : /Arm|Forearm|Hand|Finger/i).test(b.name)), arm = (v) => { let w = 0; for (let j = 0; j < 4; j++) if (bn[si.getComponent(v, j)]) w += sw.getComponent(v, j); return w > .6; }, keep = [];
+      head.visible = false; const G = body.geometry = body.geometry.clone(), ix = G.index.array, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, bn = body.skeleton.bones.map((b) => (firstPerson == 'legs' ? /Arm|Forearm|Hand|Finger|Thigh|Calf|Foot|Toe/i : /Forearm|Hand|Finger/i).test(b.name)), arm = (v) => { let w = 0; for (let j = 0; j < 4; j++) if (bn[si.getComponent(v, j)]) w += sw.getComponent(v, j); return w > (firstPerson == 'legs' ? .6 : .5); }, keep = [];
       for (let i = 0; i < ix.length; i += 3) if (arm(ix[i]) && arm(ix[i + 1]) && arm(ix[i + 2])) keep.push(ix[i], ix[i + 1], ix[i + 2]); G.setIndex(keep);
+      if (firstPerson != 'legs') this.ownSleeves(L);
     }
     this.look = V(0, 1.6, 3); this.lookW = 0; this.yaw = 0; this.pit = 0; this.jaw = 0; this.nod = 0; this.brow = 0; this.blink = 2 + Math.random() * 3;
     if (L.arms) for (const s of 'LR') { this.b[s + '_UpperArm'].scale.set(1, L.arms, L.arms); this.b[s + '_Hand'].scale.set(1, 1 / L.arms, 1 / L.arms); } this.root.scale.x = L.wide || 1;
     this.setStyle(1);
+  }
+  /* first person: the scan's upper arm cannot be cut off cleanly, so a whole sleeve of its own runs from the cuff up to the shoulder */
+  ownSleeves(L) {
+    const cloth = (n) => { const t = new T.TextureLoader().load('tex/tesatura_' + n + '.jpg'); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 4); if (n == 'c') t.colorSpace = T.SRGBColorSpace; return t; }, M = new T.MeshStandardMaterial({ color: new T.Color(L.shirt).multiplyScalar(1.15), map: cloth('c'), normalMap: cloth('n'), normalScale: new T.Vector2(1.6, 1.6), roughness: .9, envMapIntensity: .5, side: T.DoubleSide }), fold = (g, u) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + .05 * Math.sin(y * 62 * u + Math.sin(a * 2) * 2.6) + .02 * Math.sin(a * 5 + y * 30 * u); P.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); return g; };
+    // the end by the shoulder goes past the eyes, below and behind them, where one's own shoulder is
+    const pts = [[0, -.13], [.03, -.12], [.05, -.07], [.0555, .02], [.053, .3], [.057, .62], [.064, 1], [.05, 1.12], [0, 1.16]].map(([r, y]) => new T.Vector2(r, y)), g = fold(new T.LatheGeometry(new T.SplineCurve(pts).getPoints(46).map((v) => new T.Vector2(Math.max(0, v.x), v.y)), 28), .3), Y = V(0, 1, 0), e = V(), a = V(), q = new T.Quaternion(), k = V(1, 1, 1);
+    for (const s of 'LR') { const m = new T.Mesh(g, M), el = this.b[s + '_Forearm']; m.frustumCulled = false; m.receiveShadow = true; m.matrixWorldAutoUpdate = false; this.root.add(m); m.onBeforeRender = () => { e.setFromMatrixPosition(el.matrixWorld); this.root.localToWorld(a.set(s == 'L' ? .21 : -.21, 1.2, -.3)).sub(e); k.y = a.length(); m.matrixWorld.compose(e, q.setFromUnitVectors(Y, a.normalize()), k); };
+      const c = new T.Mesh(fold(new T.LatheGeometry([[0, -.055], [.03, -.047], [.049, -.022], [.055, .005], [.053, .04], [.052, .085], [.047, .1]].map(([r, y]) => new T.Vector2(r, y)), 28), 1), M), h = this.b[s + '_Hand'], d = V(); c.frustumCulled = false; c.receiveShadow = true; c.matrixWorldAutoUpdate = false; this.root.add(c); c.onBeforeRender = () => { e.setFromMatrixPosition(el.matrixWorld); d.setFromMatrixPosition(h.matrixWorld).sub(e).normalize(); c.matrixWorld.compose(e, q.setFromUnitVectors(Y, d), a.set(1, 1, 1)); }; }
   }
   setStyle(s) {
     this.style = s; for (const m of this.meshes) if (this.styles[s][m.userData.k]) m.material = this.styles[s][m.userData.k];

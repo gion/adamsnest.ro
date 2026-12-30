@@ -190,7 +190,7 @@ export class Stage {
     if (G?.k == 'spin' && !G.out) st.rotateX(G.u * Math.PI * 4);
   }
   shake(m, on, bt, t, dn) {
-    const k = this.kit; if (this.crash > t - 4) { const c = Math.exp(-(t - this.crash) * 1.3) * .3; k.cr.rotation.x = -.3 + Math.sin(t * 15) * c; } else if (on) k.cr.rotation.x = -.3 + Math.sin(t * 17) * Math.exp(-((bt % 16) * .9)) * .22;
+    const k = this.kit; if (this.crash > t - 4) { const c = Math.exp(-(t - this.crash) * 1.3) * .3; k.cr.rotation.x = -.3 + Math.sin(t * 15) * c; } else k.cr.rotation.x = -.3 + (on && bt >= 0 ? Math.sin(t * 17) * Math.exp(-((bt % 16) * .9)) * .22 : 0); // before the count-in ends the beats are negative
     if (on) { k.hh.rotation.x = Math.sin(t * 60) * dn(bt * 2) * .02; k.rd.rotation.x = -.3 + Math.sin(t * 15) * .02; }
   }
   headOnScreen(id) { const p = this.P[id].wp('Head').add(V(0, .3, 0)).project(this.cam); return { x: (p.x * .5 + .5) * innerWidth, y: (-p.y * .5 + .5) * innerHeight, front: p.z < 1 }; }

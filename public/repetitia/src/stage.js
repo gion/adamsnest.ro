@@ -7,7 +7,7 @@ import { buildRoom, mic, nord, texturesReady, draw, mesh, rod, mat, box } from '
 import { bake } from './bake.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const dn0 = (b) => Math.max(0, 1 - (((b % 2) + 2) % 2) * 5);
-const DRUM = { kick: V(0, .3, .9), snare: V(.1, .71, .44), hat: V(.42, .92, .46), tom: V(-.05, .92, .72), floor: V(-.46, .67, .42), crash: V(.5, 1.24, .84) }; // in the kit's own frame
+const DRUM = { kick: V(0, .3, .9), snare: V(.1, .71, .44), hat: V(.42, .92, .46), tom: V(-.05, .92, .69), floor: V(-.46, .67, .42), crash: V(.52, 1.2, .82) }; // in the kit's own frame
 export const HORN = [1.0, .47, -2.45];
 // whoever plays standing up: where, facing where, with what, how the instrument sits in first person, and where it waits until picked up
 const SEATS = {
@@ -117,7 +117,7 @@ export class Stage {
       p.look.lerp(lk, 1 - Math.exp(-dt * 7)); p.brow = lerp(p.brow, p.mood > .65 ? 1 : p.mood < .3 ? -1.2 : 0, .1);
       p.face(dt); // before the arms: in this rig the shoulders hang from the neck
       if (id == 'andrei') this.drummer(p, m, on, bt, t); else if (id == 'gion') this.keysHands(p); else this.strum(p, id, m, on, bt, t);
-      if (!(id == 'vlad' && this.live)) life.hands(p, t, this.sticks[0]); if (id == 'vlad' && !this.live && p.life.g?.k == 'phone' && p.life.g.e > .45) { const h = p.wp('R_Hand'), f = p.wp('R_Finger21').sub(h).normalize(); this.phoneM.visible = true; this.phoneM.position.copy(h).addScaledVector(f, .115).addScaledVector(p.wp('Head').sub(h).normalize(), .022); this.phoneM.lookAt(p.wp('Head')); }
+      if (!(id == 'vlad' && this.live)) life.hands(p, t, this.sticks[0]); if (id == 'vlad' && !this.live && p.life.g?.k == 'phone' && p.life.g.e > .45) { const h = p.wp('R_Hand'), f = p.wp('R_Finger21').sub(h).normalize(); this.phoneM.visible = true; this.phoneM.children[3].visible = false; this.phoneM.position.copy(h).addScaledVector(f, .115).addScaledVector(p.wp('Head').sub(h).normalize(), .022); this.phoneM.lookAt(p.wp('Head')); this.phoneM.rotateY(Math.PI); } /* the screen towards his face */
     }
     // player
     for (const s of 'LR') this.hx[s] += (this.htx[s] - this.hx[s]) * (1 - Math.exp(-dt * 16)); this.pd = (this.pd || 0) + (this.press - (this.pd || 0)) * (1 - Math.exp(-dt * 26)); if (this.who == 'gion') { this.me.reset(); this.keysHands(this.me); } else if (this.who == 'andrei') this.myDrums(m, on, bt, t); else if (this.meS) this.myGuitar(dt, m, on, bt, t);
@@ -148,7 +148,7 @@ export class Stage {
   strum(p, id, m, on, bt, t) {
     const g = p.g, W = (x, y, z) => g.localToWorld(V(x, y, z)), D = (v) => v.transformDirection(p.root.matrixWorld), sp = m.kind == 'ska' ? 1 : m.kind == 'reggae' ? 1 : id == 'razvan-m' ? 1 : 2, off = m.kind == 'ska' || m.kind == 'reggae' ? .5 : 0, act = on ? 1 : 0, riff = p.life.g?.k == 'riff' && !p.life.g.out, k = p.life.on * Math.sin((bt * sp + off) * Math.PI * 2 / (id == 'razvan-m' ? 1 : 1)) + (1 - p.life.on) * (p.pk || 0) * .7, slot = ((Math.floor(bt / 4) % 4) + 4) % 4, /* the count-in has negative beats */ nx = [.86, .76, .92, .8][slot], u = g.userData, bass = id == 'razvan-m';
     p.nx = lerp(Number.isFinite(p.nx) ? p.nx : nx, act ? nx : riff ? .95 - (p.fr || 0) * .4 : .84, .12);
-    if (id == 'vlad' && this.live) { p.reach('R', p.root.localToWorld(V(-.24, 1.5, .5)), D(V(-1, -.6, 0))); p.hand('R', D(V(.1, .8, .5)), D(V(.2, -.2, 1)), .5); const h = p.wp('R_Hand'); this.phoneM.visible = true; this.phoneM.position.copy(h).addScaledVector(D(V(.1, .85, .5)), .1); const c = this.cam.position; this.phoneM.lookAt(c.x, c.y, c.z); this.phoneM.rotateZ(Math.PI / 2); }
+    if (id == 'vlad' && this.live) { p.reach('R', p.root.localToWorld(V(-.24, 1.5, .5)), D(V(-1, -.6, 0))); p.hand('R', D(V(.1, .8, .5)), D(V(.2, -.2, 1)), .5); const h = p.wp('R_Hand'); this.phoneM.visible = true; this.phoneM.children[3].visible = true; this.phoneM.position.copy(h).addScaledVector(D(V(.1, .85, .5)), .1); const c = this.cam.position; this.phoneM.lookAt(c.x, c.y, c.z); this.phoneM.rotateZ(Math.PI / 2); }
     else { if (id == 'vlad') this.phoneM.visible = false; const a = bass ? .015 : .05; p.reach('R', W(-.1 - (bass ? .02 : 0), .075 + k * a, u.top + (bass ? .075 : .07)), D(V(-1, -.35, -.35))); p.hand('R', D(V(.72, -.62, .05)), D(V(.1, .1, -1)), bass ? [.5 + k * .25, .5 - k * .25, .6, .7] : [.75, .85, .9, .95]); }
     p.reach('L', W(u.x0 + p.nx * (u.x1 - u.x0) * (bass ? .74 : 1), -.088, u.top - .028), D(V(.3, -1, 0))); p.hand('L', D(V(-.25, .55, .8)), D(V(-.1, .8, -.6)), [.75, .85 + k * .05, .8, .9]);
   }
@@ -190,8 +190,8 @@ export class Stage {
     if (G?.k == 'spin' && !G.out) st.rotateX(G.u * Math.PI * 4);
   }
   shake(m, on, bt, t, dn) {
-    const k = this.kit; if (this.crash > t - 4) { const c = Math.exp(-(t - this.crash) * 1.3) * .3; k.cr.rotation.x = .3 + Math.sin(t * 15) * c; } else if (on) k.cr.rotation.x = .3 + Math.sin(t * 17) * Math.exp(-((bt % 16) * .9)) * .22;
-    if (on) { k.hh.rotation.x = Math.sin(t * 60) * dn(bt * 2) * .02; k.rd.rotation.x = .3 + Math.sin(t * 15) * .02; }
+    const k = this.kit; if (this.crash > t - 4) { const c = Math.exp(-(t - this.crash) * 1.3) * .3; k.cr.rotation.x = -.3 + Math.sin(t * 15) * c; } else if (on) k.cr.rotation.x = -.3 + Math.sin(t * 17) * Math.exp(-((bt % 16) * .9)) * .22;
+    if (on) { k.hh.rotation.x = Math.sin(t * 60) * dn(bt * 2) * .02; k.rd.rotation.x = -.3 + Math.sin(t * 15) * .02; }
   }
   headOnScreen(id) { const p = this.P[id].wp('Head').add(V(0, .3, 0)).project(this.cam); return { x: (p.x * .5 + .5) * innerWidth, y: (-p.y * .5 + .5) * innerHeight, front: p.z < 1 }; }
   lookAtWho(id, k = .55) { if (!this.P[id]) return; const h = this.P[id].wp('Head'), d = h.sub(this.eye); let a = Math.atan2(-d.x, -d.z) - this.base; a = Math.atan2(Math.sin(a), Math.cos(a)); this.ty = a * k; }

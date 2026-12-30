@@ -5,6 +5,7 @@ import { Walk } from './walk.js';
 import { drums } from './drums.js';
 import { lead } from './guitar.js';
 import { singer, bassist } from './razvani.js';
+import { intro } from './intro.js';
 import { Idle } from './idle.js';
 import { room, mesh, box, mat } from './room.js';
 import * as T from 'three';
@@ -18,12 +19,7 @@ let paused = false;
 const wait = (ms) => { const r = run; let left = AUTO && qs.get('auto') == 'fast' ? ms * .25 : ms, t = performance.now(); return new Promise((ok, no) => { const f = () => { const n = performance.now(); if (!paused) left -= n - t; t = n; if (r != run) return no(new Gone()); if (left <= 1 && !paused) return ok(); setTimeout(f, paused ? 100 : clamp(left, 0, 200)); }; setTimeout(f, clamp(left, 0, 200)); }); };
 const tap = (b) => { const r = run; return new Promise((ok, no) => { b.addEventListener('click', () => (r == run ? ok() : no(new Gone())), { once: true }); if (AUTO) setTimeout(() => b.click(), 500); }); };
 /* ---------- title ---------- */
-function opts() {
-  const mk = (box, list, cur, set) => { box.innerHTML = ''; list.forEach(([v, a, b]) => { const e = el('button', v == cur ? 'on' : '', `<b>${a}</b><small>${b}</small>`); e.setAttribute('aria-pressed', v == cur); e.onclick = () => { set(v); opts(); }; box.append(e); }); };
-  mk($('oWho'), Object.entries(X.WHO).map(([v, [a, b]]) => [v, a, b]), S.who, (v) => (S.who = v)); $('intro').textContent = X.INTRO[S.who];
-  mk($('oSong'), [['mai-mult', 'Mai mult', 'cântă Răzvan R.'], ['viktoria', 'Viktoria', 'cântă Vlad']], S.song, (v) => (S.song = v));
-  mk($('oStyle'), [[0, 'Stil A', 'alb-negru, personaje ușor stilizate'], [1, 'Stil B', 'color, cât mai realist']], S.style, setStyle);
-}
+const opts = () => IN.place();
 function setStyle(v) { S.style = v; st?.setStyle(v); $('bStyle').textContent = v ? 'Stil B' : 'Stil A'; }
 /* ---------- speech ---------- */
 let bub = null, sayQ = Promise.resolve();
@@ -33,24 +29,27 @@ function placeBub() { if (!bub) return; const p = st.headOnScreen(bub.who), b = 
 /* ---------- phone: chat + calendar ---------- */
 async function chat() {
   for (const w of ['grup', ...Object.keys(COL)]) new Image().src = `img/av-${w}.jpg`;
-  $('phone').hidden = false; const s = $('scr'); s.innerHTML = `<div class="ph gr"><img src="img/av-grup.jpg" alt=""><div><b>ADAMS BAZA DE OPERATII</b><small>${['vlad', 'andrei', 'gion', 'razvan-m', 'razvan-r'].filter((w) => w != S.who).map((w) => X.NAME[w]).join(', ')}, tu</small></div></div><div class="ms"></div><div class="sd"><button disabled></button></div>`; const ms = s.querySelector('.ms'), bt = s.querySelector('.sd button'), add = (e) => { ms.append(e); ms.scrollTop = 1e6; }; let last;
+  $('phone').hidden = false; const s = $('scr'); s.innerHTML = `<div class="ph gr"><img src="img/av-grup.jpg" alt=""><div><b>ADAMS BAZA DE OPERATII</b><small>${['vlad', 'andrei', 'gion', 'razvan-m', 'razvan-r'].filter((w) => w != S.who).map((w) => X.NAME[w]).join(', ')}, tu</small></div></div><div class="ms"></div><div class="sd"><button disabled></button></div>`; const ms = s.querySelector('.ms'), sd = s.querySelector('.sd'), add = (e) => { ms.append(e); ms.scrollTop = 1e6; }; let last;
+  const them = (w, t) => { add(el('div', 'm fr' + (w != last ? ' nw' : ''), (w != last ? `<img src="img/av-${w}.jpg" alt=""><small style="color:${COL[w]}">${X.NAME[w]}</small>` : '') + t)); last = w; snd.tick(0); };
   for (const m of { gion: X.CHAT, andrei: X.CHAT_ANDREI, vlad: X.CHAT_VLAD, 'razvan-r': X.CHAT_RR, 'razvan-m': X.CHAT_RM }[S.who]) {
-    if (m.me) { bt.disabled = false; bt.innerHTML = `<span>${m.me}</span><b>Trimite</b>`; await tap(bt); bt.disabled = true; bt.innerHTML = '&nbsp;'; add(el('div', 'm me', m.me)); snd.tick(1); last = 0; await wait(700); }
+    if (m.me) { await IN.write(sd, m.me); add(el('div', 'm me', m.me)); snd.tick(1); last = 0; await wait(700); }
     else if (m.sys) { add(el('div', 'sy', m.sys)); await wait(m.wait || 900); }
-    else if (m.poll) { add(el('div', 'm pl', '<b>La ce oră?</b>' + m.poll.map(([a, b]) => `<div><span>${a}</span><u></u>${b}</div>`).join(''))); await wait(1500); }
-    else { await wait((m.wait || 0) + 420 + m.t.length * 20); add(el('div', 'm fr' + (m.who != last ? ' nw' : ''), (m.who != last ? `<img src="img/av-${m.who}.jpg" alt="">` : '') + (m.who != last ? `<small style="color:${COL[m.who]}">${X.NAME[m.who]}</small>` : '') + m.t)); last = m.who; snd.tick(0); await wait(420); }
+    else if (m.poll) { const e = el('div', 'm pl', '<b>La ce oră?</b>' + m.poll.map(([a, b]) => `<div><span>${a}</span><u></u><b>${b}</b></div>`).join('')); add(e); await IN.vote(e); }
+    else { await wait((m.wait || 0) + 420 + m.t.length * 20); them(m.who, m.t); await wait(420); }
   }
-  await wait(500);
+  if (S.who != 'vlad' && S.who != 'andrei') return IN.answer(async (w, t) => { if (w == S.who) { add(el('div', 'm me', t)); last = 0; snd.tick(1); return wait(450); } await wait(380 + t.length * 18); them(w, t); await wait(350); }); // looking for the hour is Vlad's job, or Andrei's
+  await wait(500); await calendar();
 }
 async function calendar() {
   const s = $('scr'), who = Object.keys(COL), r = run; let sd = 11; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-  s.innerHTML = `<div class="ph"><b>Un slot liber pentru toți cinci</b><div class="lg">${who.map((w) => `<span><i style="background:${COL[w]}"></i>${w == S.who ? 'Tu' : X.NAME[w]}</span>`).join('')}</div></div><div class="cd"><span></span>${X.DAYS.map((d) => `<span>${d}</span>`).join('')}</div><div class="cg"></div>`; const g = s.querySelector('.cg'); let n = 0, tm;
+  s.innerHTML = `<div class="ph"><b>Un slot liber pentru toți cinci</b><div class="lg">${who.map((w) => `<span><i style="background:${COL[w]}"></i>${w == S.who ? 'Tu' : X.NAME[w]}</span>`).join('')}</div></div><div class="cd"><span></span>${X.DAYS.map((d) => `<span>${d}</span>`).join('')}</div><div class="cg"></div>`; const g = s.querySelector('.cg'); let n = 0, tm; const B = new Map();
   const toast = (t, d = 2300) => { s.querySelector('.ts')?.remove(); const e = el('div', 'ts', t); e.setAttribute('role', 'status'); s.append(e); clearTimeout(tm); tm = setTimeout(() => e.remove(), d); };
   await new Promise((ok, no) => {
     for (let h = 10; h < 24; h++) { const row = el('div', 'cr', `<span>${h}:00</span>`); for (let d = 0; d < 7; d++) {
       const free = d == 2 && h == 23; let busy = free ? [] : who.filter((w) => R() < (h < 18 ? .62 : h > 21 ? .5 : .55)); if (!free && !busy.length) busy = [pick(who)]; if (!free && (h * 7 + d) % 9 == 0) busy = [who[(h + d) % 5]]; if (X.ANDREI[d] && !busy.includes('andrei')) busy = [...busy, 'andrei'];
       const b = el('button', '', busy.map((w) => `<i style="background:${COL[w]}"></i>`).join('')); b.setAttribute('aria-label', `${X.DAYS[d]} ${h}:00, ${busy.length ? 'ocupat: ' + busy.map((w) => X.NAME[w]).join(', ') : 'liber'}`);
-      b.onclick = () => { if (r != run) return no(new Gone()); if (free) { b.className = 'f'; snd.tick(2); toast('Miercuri, 23:00. Toți cinci. Normal.', 4000); return ok(); } b.className = 'x'; n++; const w = pick(busy); toast((busy.length == 1 ? X.ALMOST : '') + `<b>${w == S.who ? 'tu' : X.NAME[w]}</b>: „${w == 'andrei' && X.ANDREI[d] || pick(w == 'gion' && S.who != 'gion' ? X.EXCUSE_GION : X.EXCUSE[w])}”` + (n == 4 ? '<br>' + X.HINTS[0] : n == 8 ? '<br>' + X.HINTS[1] : '')); snd.tick(3); }; row.append(b); } g.append(row); }
+      B.set(b, { free, busy }); b.onclick = () => { if (r != run) return no(new Gone()); if (free) { gone_(); b.className = 'f'; snd.tick(2); toast('Miercuri, 23:00. Toți cinci. Normal.', 4000); return ok(); } b.className = 'x'; n++; const w = pick(busy); toast((busy.length == 1 ? X.ALMOST : '') + `<b>${w == S.who ? 'tu' : X.NAME[w]}</b>: „${w == 'andrei' && X.ANDREI[d] || pick(w == 'gion' && S.who != 'gion' ? X.EXCUSE_GION : X.EXCUSE[w])}”` + (n == 4 ? '<br>' + X.HINTS[0] : n == 8 ? '<br>' + X.HINTS[1] : '')); snd.tick(3); }; row.append(b); } g.append(row); }
+    const gone_ = IN.block(s, g, (c) => (B.get(c).free ? null : pick(B.get(c).busy)), (c) => { c.click(); return B.get(c).free; });
     if (AUTO) setTimeout(() => { g.querySelectorAll('.cr')[2].children[3].click(); g.scrollTop = 1e5; setTimeout(() => g.querySelectorAll('.cr')[13].children[3].click(), 1200); }, 900);
   });
   await wait(1900);
@@ -115,7 +114,7 @@ function onBar(kind, b, P) {
   } else { if (b == 0) goal(kind == 'B' ? 'Ca pe disc. Fără surprize.' : 'Tu ții acordul, contratimpul vine singur.'); if (b == 4 || b == 10) banter(kind == 'B' ? X.L.inB[b == 4 ? 0 : 1] : X.L.inGenre[b == 4 ? 0 : 1 + (Math.random() * 2 | 0)]); if (b % 4 == 3 && G.genre) feel({ andrei: .06, 'razvan-r': .06, vlad: .06, 'razvan-m': -.04 }); if (kind == 'B' && b % 4 == 3) feel({ 'razvan-m': .06 }); }
 }
 async function fans() { try { while (st.live) { $('views').textContent = G.v | 0; const p = el('p', '', pick({ gion: X.FANS, andrei: X.FANS_ANDREI, vlad: X.FANS_VLAD }[S.who] || X.FANS)); $('fans').append(p); while ($('fans').children.length > 3) $('fans').firstChild.remove(); await wait(1500); } } catch (e) { if (!(e instanceof Gone)) throw e; } }
-async function arrive() { st.bored = true; const sat = wander(true); $('veil').style.opacity = 0; await wait(900); ({ gion: X.L, andrei: X.DL, vlad: X.VL, 'razvan-r': X.RL, 'razvan-m': X.BL }[S.who]).idle.reduce((p, l) => p.then(() => (st.free && !G.met ? say(l) : 0)), Promise.resolve()).catch(() => {}); await sat; await wait(1300); st.tp = baseP(); }
+async function arrive() { st.bored = true; const sat = wander(true); sat.catch(() => {}); $('veil').style.opacity = 0; if (door) { door = false; wk.on = false; $('hud').hidden = true; await IN.door(); $('back').hidden = true; $('hud').hidden = false; wk.on = true; } await wait(900); ({ gion: X.L, andrei: X.DL, vlad: X.VL, 'razvan-r': X.RL, 'razvan-m': X.BL }[S.who]).idle.reduce((p, l) => p.then(() => (st.free && !G.met ? say(l) : 0)), Promise.resolve()).catch(() => {}); await sat; await wait(1300); st.tp = baseP(); }
 async function chapter() {
   snd.tone_ = 'rhodes'; G = { sp: 0, res: {}, good: 0, bad: 0, miss: 0, n: 0, spSum: 0, spiced: 0, flat: 0, hot: 0, known: {}, bar: -1, set: [] }; for (const w in mood) delete mood[w]; for (const w of band()) mood[w] = { 'razvan-m': .6, 'razvan-r': .6, vlad: .55 }[w] || .5; $('film').hidden = true; $('bBook').textContent = 'Agenda'; st.film = false; moods(); snd.brush = snd.noBass = false; snd.vinyl(false); $('song').textContent = X.SONG[S.song]; goal(''); $('hud').hidden = false; for (const k of ['play', 'live', 'ask', 'bBook']) $(k).hidden = true; $('fans').innerHTML = ''; $('moods').style.visibility = 'hidden'; $('spice').className = 'lock'; st.live = false; st.genre = null; st.lights(); page = 0; drawPage(0); if (S.who == 'andrei') { Object.assign(G, { hits: 0, fills: 0, rude: 0 }); await DR.chapter(); return finish(); } if (S.who == 'vlad') { Object.assign(G, { hits: 0, fills: 0, rude: 0, v: 0 }); await GT.chapter(); return finish(); } if (SEATED[S.who]) { await SEATED[S.who].chapter(); return finish(); } pads();
   await arrive();
@@ -224,25 +223,28 @@ function pause(on) {
   const seat = SEAT[S.who][0], roaming = st.free && strolling; $('pS').textContent = roaming ? 'Trupa te așteaptă. Nimeni nu pleacă la țigară.' : 'Toți stau pe loc până te întorci.'; $('pPlay').textContent = roaming ? `Cântă și tu, la ${seat}` : 'Ia-o de la capăt'; $('pStyle').textContent = 'Schimbă pe stil ' + (S.style ? 'A' : 'B'); $('pGo').focus({ preventScroll: true });
 }
 const leave = (f) => () => { pLock = false; pause(false); f(); };
-$('pGo').onclick = () => pause(false); $('pPlay').onclick = leave(() => start(true)); $('pM').onclick = leave(() => menu()); $('pStyle').onclick = () => { setStyle(S.style ? 0 : 1); opts(); $('pStyle').textContent = 'Schimbă pe stil ' + (S.style ? 'A' : 'B'); };
+$('pGo').onclick = () => pause(false); $('pPlay').onclick = leave(() => start(true)); $('pM').onclick = leave(() => menu()); $('pStyle').onclick = () => { setStyle(S.style ? 0 : 1); $('pStyle').textContent = 'Schimbă pe stil ' + (S.style ? 'A' : 'B'); };
 addEventListener('keydown', (e) => { if (e.code == 'Escape') { if (!e.repeat && performance.now() - pAt > 250) pause(!paused); e.preventDefault(); } if (paused) e.stopImmediatePropagation(); }, true);
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && wk?.on && !paused && performance.now() - (wk.freed || -1e4) > 400) { pLock = true; pause(true); } }); // Esc while the mouse is held
-function menu() { run++; snd.c && snd.vinyl(false); snd.noBass = false; idle.quiet(); snd.hush(); snd.stop(.1); G = null; wk.leave(); wk.busy = false; st.free = null; $('snap').hidden = $('pic').hidden = true; for (const k of ['hud', 'phone', 'end', 'book', 'bub']) $(k).hidden = true; bub = null; st.bookOpen = false; st.live = false; st.genre = null; st.playKeys(null); $('veil').style.opacity = 1; $('title').hidden = false; opts(); }
+function menu() { run++; snd.c && snd.vinyl(false); snd.noBass = false; idle.quiet(); snd.hush(); snd.stop(.1); G = null; wk.leave(); wk.busy = false; st.free = null; $('snap').hidden = $('pic').hidden = true; for (const k of ['hud', 'phone', 'end', 'book', 'bub']) $(k).hidden = true; bub = null; st.bookOpen = false; st.live = false; st.genre = null; st.playKeys(null); $('veil').style.opacity = 1; IN.clear(); $('title').hidden = false; opts(); }
 async function start(skip) {
   strolling = false;
-  run++; wk.leave(); wk.busy = false; st.free = null; $('snap').hidden = $('pic').hidden = true; const r = run; snd.hush(); snd.stop(.05); st.playKeys(null); st.setWho(S.who); $('title').hidden = true; $('end').hidden = true; $('phone').hidden = true; $('veil').style.opacity = 1; const go = $('go');
-  try { const ld = snd.init().then(() => Promise.all([snd.load(S.song), Promise.race([snd.loadVoices(), new Promise((ok) => setTimeout(ok, 4000))])])); /* the first line should already have its voice, but never hold the start for long */ ld.catch(() => {}); if (!skip) { await chat(); await calendar(); $('phone').hidden = true; await wait(500); } await ld; if (r != run) return; await chapter(); }
-  catch (e) { if (e instanceof Gone) return; console.error(e); if (r == run) { menu(); go.textContent = 'Ceva nu s-a încărcat. Încearcă din nou'; } }
+  run++; wk.leave(); wk.busy = false; st.free = null; $('snap').hidden = $('pic').hidden = true; const r = run; snd.hush(); snd.stop(.05); $('title').hidden = true; $('end').hidden = true; $('phone').hidden = true; $('veil').style.opacity = 1; IN.clear(); door = !skip;
+  try {
+    const vo = snd.init().then(() => Promise.race([snd.loadVoices(), new Promise((ok) => setTimeout(ok, 4000))])); vo.catch(() => {}); /* the first line should already have its voice, but never hold the start for long */ if (skip) snd.init().then(() => snd.load(S.song)).catch(() => {});
+    if (!skip) { $('back').hidden = false; await IN.ringing(); await chat(); $('phone').hidden = true; await IN.road(); } await ready; if (r != run) return; st.playKeys(null); st.setWho(S.who); await vo; await snd.load(S.song); if (r != run) return; await chapter();
+  }
+  catch (e) { if (e instanceof Gone) return; console.error(e); if (r == run) { menu(); $('hint').textContent = 'Ceva nu s-a încărcat. Încearcă din nou.'; } }
 }
 /* ---------- input + loop ---------- */
 const tapN = {}; let dr = null; const gl = $('gl'); gl.addEventListener('pointerdown', (e) => { if (st.free) return; if (G?.drum && !$('play').hidden) { const n = st.drumAt(e.clientX, e.clientY); if (n) return DR.hit(n); } dr = { x: e.clientX, y: e.clientY, ty: st.ty, tp: st.tp, m: 0 }; gl.setPointerCapture(e.pointerId); });
 gl.addEventListener('pointermove', (e) => { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; dr.m = Math.max(dr.m, Math.hypot(dx, dy)); if (dr.m > 6) { st.ty = clamp(dr.ty - dx * .0035, -1.5, 1.5); st.tp = clamp(dr.tp - dy * .003, -.95, .4); } });
 gl.addEventListener('pointerup', (e) => { if (dr && dr.m <= 6 && G?.idle) { const w = st.pick(e.clientX, e.clientY); if (w) { st.P[w].gaze = { at: 'cam', until: st.t + 3 }; { const n = (tapN[w] = (tapN[w] ?? -1) + 1); say([w, X.TAPS[w][n % X.TAPS[w].length]]).catch(() => {}); } } } dr = null; }); gl.addEventListener('pointercancel', () => (dr = null));
 addEventListener('keydown', (e) => { if (DR.key(e) || GT.key(e) || SEATED[S.who]?.key(e) || G?.drum || G?.gtr || G?.seat) return; if (e.repeat || !G || $('play').hidden) return; const n = +e.key; if (n >= 1 && n <= G.set.length) hit(n - 1); const q = 'qwert'.indexOf(e.key.toLowerCase()); if (q >= 0) spice(q); if (e.key == ' ' && e.target.tagName != 'BUTTON') { e.preventDefault(); if (G.canBook) book(!st.bookOpen); } });
-$('bBook').onclick = () => (G?.gtr ? GT.film() : G?.seat ? SEATED[S.who].film?.() : book(true)); $('pClose').onclick = () => book(false); $('pNext').onclick = () => drawPage((page + 1) % PAGES.length); $('pPrev').onclick = () => drawPage((page + PAGES.length - 1) % PAGES.length); $('pg').onclick = $('pNext').onclick; $('bStyle').onclick = () => { setStyle(S.style ? 0 : 1); opts(); }; $('bMenu').onclick = () => pause(true); $('go').onclick = () => start(false); $('skip').onclick = () => start(true);
+$('bBook').onclick = () => (G?.gtr ? GT.film() : G?.seat ? SEATED[S.who].film?.() : book(true)); $('pClose').onclick = () => book(false); $('pNext').onclick = () => drawPage((page + 1) % PAGES.length); $('pPrev').onclick = () => drawPage((page + PAGES.length - 1) % PAGES.length); $('pg').onclick = $('pNext').onclick; $('bStyle').onclick = () => { setStyle(S.style ? 0 : 1); }; $('bMenu').onclick = () => pause(true); $('back').onclick = () => menu(); $('skip').onclick = () => start(true);
 document.addEventListener('visibilitychange', () => { if (!snd.c) return; if (document.hidden) snd.c.suspend(); else if (!paused) snd.c.resume(); });
 let lt = 0, slow = 0, fc = 0, cut = null, steady = false; function frame(now) {
-  requestAnimationFrame(frame); const raw = (now - lt) / 1000, dt = Math.min(.05, raw); lt = now; if (!$('title').hidden || (!$('phone').hidden && !wk?.busy)) return; if (paused) return st.render(); // nothing 3D on screen / nobody moves
+  requestAnimationFrame(frame); const raw = (now - lt) / 1000, dt = Math.min(.05, raw); lt = now; if (!$('title').hidden || !$('way').hidden || (!$('phone').hidden && !wk?.busy)) return; if (paused) return st.render(); // nothing 3D on screen / nobody moves
   if (raw < .2) { slow += (raw - slow) * .03; if (++fc > 120 && !steady) { if (cut && slow > cut.slow * .9) { st.pr = cut.pr; st.resize(); steady = true; } /* fewer pixels did not help: the phone itself holds back the frame rate (battery saver), so give the sharpness back */ else if (slow > .026 && st.pr > .9) { cut = { pr: st.pr, slow }; st.pr = Math.max(.9, st.pr * .8); st.resize(); fc = 0; } } }
   if (st.walkT) { st.walk = Math.min(1, st.walk + dt / st.walkT); if (st.walk == 1) st.walkT = 0; }
   wk.tick(dt || .001); if (st.free && snd.part) { const q = st.P, o = (w) => q[w].root.position; snd.place(st.free.x, st.free.z, st.yaw, { drums: st.kit.g.position, bass: o('razvan-m'), guitar: S.song == 'viktoria' ? o('razvan-r') : o('vlad'), vocals: o(S.song == 'viktoria' ? 'vlad' : 'razvan-r') }); }
@@ -251,5 +253,6 @@ let lt = 0, slow = 0, fc = 0, cut = null, steady = false; function frame(now) {
   st.tick(dt, { on: !!P, beat, kind: snd.part?.kind || '', vox: snd.level('vocals'), singer: S.song == 'viktoria' ? 'vlad' : 'razvan-r' }); st.render(); placeBub();
 }
 addEventListener('resize', () => st?.resize());
-opts(); setStyle(S.style); st = new Stage(gl); wk = new Walk(st, snd); idle = new Idle(snd, st); st.load().then(() => { st.tp = baseP(); setStyle(S.style); moodsInit(); st.tick(.016, { on: false, beat: 0, kind: '', vox: 0 }); st.render(); $('go').disabled = $('skip').disabled = false; $('go').textContent = 'Scrie pe grup'; requestAnimationFrame(frame); window.__g = { roam, idle, st, snd, S, wk, get G() { return G; }, get fps() { return 1 / slow; } }; document.title = 'Repetiția · prototip'; if (AUTO) start(qs.has('sala')); }).catch((e) => { console.error(e); $('go').textContent = 'Nu s-a putut încărca sala. Reîncarcă pagina.'; });
+let door = false; const IN = intro({ $, S, el, snd, AUTO, COL, wait, pick, clamp, start: (k) => start(k), gone: () => new Gone(), live: () => { const r = run; return () => r == run; } });
+opts(); setStyle(S.style); st = new Stage(gl); wk = new Walk(st, snd); idle = new Idle(snd, st); const ready = st.load(); ready.then(() => { st.tp = baseP(); setStyle(S.style); moodsInit(); st.tick(.016, { on: false, beat: 0, kind: '', vox: 0 }); st.render(); $('skip').disabled = false; requestAnimationFrame(frame); window.__g = { roam, idle, st, snd, S, wk, get G() { return G; }, get fps() { return 1 / slow; } }; document.title = 'Repetiția · prototip'; if (AUTO) start(qs.has('sala')); }).catch((e) => { console.error(e); $('hint').textContent = 'Nu s-a putut încărca sala. Reîncarcă pagina.'; });
 function moodsInit() { for (const w of band()) mood[w] = .5; }

@@ -19,7 +19,9 @@ export const CHAT = [
   { me: 'ok, miercuri. la ce oră?', tap: 1 },
   { who: 'vlad', t: 'am făcut un poll' }, { poll: [['dimineața', 1], ['după-masa', 1], ['seara', 1], ['nu știu', 1]] },
   { who: 'razvan-m', t: 'n-am votat. opțiunile nu-s clare' },
-  { me: 'lăsați, caut eu un slot', tap: 1 },
+  { who: 'vlad', t: 'lăsați, caut eu un slot' },
+  { me: 'ce repetăm?', tap: 1 },
+  { who: 'andrei', t: 'v-ați pregătit?' }, { sys: 'Văzut de toți' },
 ];
 export const DAYS = ['Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ', 'Du'];
 export const EXCUSE = {
@@ -36,7 +38,7 @@ export const HINTS = ['Mai jos. Mult mai jos.', 'Oamenii normali dorm la ora aia
 export const TAPS = {
   vlad: ['Am un vers. Nu știu încă la ce piesă.', 'Vorbesc cu cineva pentru un concert. Ziceți că suntem liberi.', 'Pe refren pun un arpegiu. Simplu.', 'La început eu eram la tobe, știai?'],
   andrei: ['Eu sunt gata de douăzeci de minute.', 'Am fost la sală, am venit, am montat. Voi?', 'Gion, ții minte când cântam când eram mici? Nici atunci nu știai piesa.', 'Pot să pun un 7/8 aici? …Bine, nu.'],
-  'razvan-m': ['O cântăm ca pe disc. Atât.', 'Eu eram chitarist. Cineva trebuia să țină basul.', 'N-am pedale. Efectele le faceți voi.', 'Gion, un ton de synth ai? Nu pian. Synth.'],
+  'razvan-m': ['Ce repetăm întâi?', 'Eu eram chitarist. Cineva trebuia să țină basul.', 'N-am pedale. Efectele le faceți voi.', 'Gion, un ton de synth ai? Nu pian. Synth.'],
   'razvan-r': ['Mi-mi-mi, mo-mo-mo… gata, sunt cald.', 'Unde mi-e capodastrul? Fără el nu există acordul ăsta.', 'Las corzile libere să sune. Asta e toată șmecheria.', 'Rămânem noi doi după, când ies ei la țigară?', 'Am adus și trompeta. Pentru orice eventualitate.'],
 };
 export const TODO = { capo: 'Găsește capodastrul lui Răzvan R.', amp: 'Pornește amplificatorul de bas', photo: 'Fă-i lui Vlad o poză cu trupa' };
@@ -48,7 +50,7 @@ export const DO = {
   orange: [['vlad', 'Nu umbla la ăla. E pus fix cum trebuie.']], start: ['andrei', 'Hai, Gion, la clape. Se face joi.'], all: ['andrei', 'Uau. Ești mai util decât la refren.'],
 };
 export const L = {
-  idle: [['andrei', 'Gata? Sau vă mai acordați până mâine?'], ['razvan-m', 'O cântăm ca pe disc, da?']],
+  idle: [['andrei', 'Gata? Sau vă mai acordați până mâine?'], ['razvan-m', 'V-ați pregătit?']],
   firstBook: ['razvan-r', 'Gion, ești cu noi? Uită-te în agendă.'],
   good4: ['razvan-r', 'Merge. Exact așa.'],
   boredA: ['andrei', 'Corect. Dar mi-a adormit piciorul.'],
@@ -87,7 +89,7 @@ export const VERDICT = {
 };
 
 /* ---------- Andrei, la tobe ---------- */
-export const WHO = { gion: ['Gion', 'clape, cel mai nou în trupă'], andrei: ['Andrei', 'tobe, sala e a lui'], vlad: ['Vlad', 'chitară, pedale, telefon'], 'razvan-r': ['Răzvan R.', 'voce, acustică, capodastru'], 'razvan-m': ['Răzvan M.', 'bas, ca pe disc'] };
+export const WHO = { gion: ['Gion', 'clape, cel mai nou în trupă'], andrei: ['Andrei', 'tobe, sala e a lui'], vlad: ['Vlad', 'chitară, pedale, telefon'], 'razvan-r': ['Răzvan R.', 'voce, acustică, capodastru'], 'razvan-m': ['Răzvan M.', 'bas, vine mereu pregătit'] };
 export const INTRO = { gion: 'O seară la sală. Ești Gion, la clape. Ești cel mai nou și nu știi piesa.', andrei: 'O seară la sală. Ești Andrei, la tobe. Tu poți oricând, ceilalți nu înțeleg.', vlad: 'O seară la sală. Ești Vlad, la chitară. Ai un vers, un concert în discuție și telefonul nu mai știi unde.', 'razvan-r': 'O seară la sală. Ești Răzvan R., la voce și acustică. Mai întâi trebuie să te încălzești.', 'razvan-m': 'O seară la sală. Ești Răzvan M., la bas. Știi cum e pe disc. Ești singurul.' };
 export const CHAT_ANDREI = [
   { who: 'vlad', t: 'băieți, facem o repe săpt asta? 🔥' }, { who: 'vlad', t: 'filmăm și ceva' },
@@ -107,7 +109,7 @@ export const CHAT_ANDREI = [
   { who: 'gion', t: 'ok, miercuri. la ce oră?' },
   { who: 'vlad', t: 'am făcut un poll' }, { poll: [['dimineața', 1], ['după-masa', 1], ['seara', 1], ['nu știu', 1]] },
   { who: 'razvan-m', t: 'n-am votat. opțiunile nu-s clare' },
-  { who: 'gion', t: 'Andrei, sala e a ta. caută tu un slot' },
+  { who: 'vlad', t: 'Andrei, sala e a ta. cauți tu un slot?' },
   { me: 'orice slot. eu pot oricând', tap: 1 },
 ];
 export const EXCUSE_GION = ['am meeting', 'am call', 'repar ceva ce mergea', 'am deadline'];
@@ -121,7 +123,7 @@ export const DO_ANDREI = {
   start: ['gion', 'Andrei, la tobe! Se face joi.'], all: ['gion', 'Gata, suntem acordați. Aproape.'],
 };
 export const DL = {
-  idle: [['razvan-r', 'Stai puțin, mă acordez.'], ['razvan-m', 'O cântăm ca pe disc, da?'], ['vlad', 'Și eu mă acordez. Mai bate și tu în ceva.']],
+  idle: [['razvan-r', 'Stai puțin, mă acordez.'], ['razvan-m', 'V-ați pregătit?'], ['vlad', 'Și eu mă acordez. Mai bate și tu în ceva.']],
   warm: ['razvan-m', 'Bun, sunt toate acolo. Hai.'], unlock: ['gion', 'Bagă și un fill, te rog.'],
   wrong: [['razvan-m', 'Unde-i unu?'], ['vlad', 'M-am pierdut. Sau tu.'], ['razvan-r', 'Eu cântam pe doi.'], ['gion', 'E poliritmie? Îmi place. Dar nu e bine.']],
   miss: [['vlad', 'Andrei, mai ești?'], ['razvan-m', 'Se aude doar basul. În sfârșit.'], ['gion', 'Ce liniște e fără tobe.']],
@@ -164,7 +166,7 @@ export const CHAT_VLAD = [
   { who: 'gion', t: 'ok, miercuri. la ce oră?' },
   { me: 'fac un poll', tap: 1 }, { poll: [['dimineața', 1], ['după-masa', 1], ['seara', 1], ['nu știu', 1]] },
   { who: 'razvan-m', t: 'n-am votat. opțiunile nu-s clare' },
-  { who: 'gion', t: 'Vlad, caută tu un slot' }, { me: 'caut. dar să fie lumină bună', tap: 1 },
+  { who: 'andrei', t: 'Vlad, cauți tu un slot? eu pot oricând' }, { me: 'caut. voi v-ați pregătit?', tap: 1 }, { sys: 'Văzut de toți' },
 ];
 export const TODO_VLAD = { verse: 'Adună patru versuri, câte unul de la fiecare', tel: 'Găsește-ți telefonul (sună pe undeva)', gig: 'Răspunde-i organizatorului' };
 export const VERSE = {
@@ -179,7 +181,7 @@ export const GIG = [
   { o: 'noi facem concerte doar în weekend' }, { me: 'perfect, deci vorbim' }, { o: '👍' }, { me: 'la ce ai dat like?' },
 ];
 export const VL = {
-  idle: [['andrei', 'Eu sunt gata. De ieri.'], ['razvan-m', 'O cântăm ca pe disc, da?'], ['gion', 'Vlad, cumva îți sună telefonul?']],
+  idle: [['andrei', 'Eu sunt gata. De ieri.'], ['razvan-m', 'V-ați pregătit?'], ['gion', 'Vlad, cumva îți sună telefonul?']],
   warm: ['razvan-m', 'Merge. Acum fără pedale, dacă se poate.'], unlock: ['gion', 'Bagă și un solo mic la final.'],
   wrong: [['andrei', 'Eu sunt pe unu. Tu pe unde ești?'], ['razvan-m', 'Pe disc e altfel.'], ['razvan-r', 'Aproape. Dar pe altă coardă.'], ['gion', 'Asta era din altă piesă. Îmi place.']],
   miss: [['andrei', 'Vlad, mai ești?'], ['razvan-m', 'S-a oprit chitara.'], ['gion', 'Iar scrie un vers.']],
@@ -203,10 +205,10 @@ export const END_VLAD = {
 };
 export const NOTES_VLAD = ['am un vers, vi-l zic mâine', 'cine are un clip în care Andrei nu face mușchi?', 'deci vineri nu, sâmbătă nu. am înțeles', 'postez mâine. sau poimâine'];
 
-const COMUN = (me) => CHAT.slice(4).map((m) => { const x = m.me ? { who: 'gion', t: m.me } : m; return x.who == me ? { me: x.t, tap: 1 } : x; });
+const COMUN = (me) => CHAT.slice(4, -3).map((m) => { const x = m.me ? { who: 'gion', t: m.me } : m; return x.who == me ? { me: x.t, tap: 1 } : x; });
 
 /* ---------- Răzvan R., la voce și acustică ---------- */
-export const CHAT_RR = [...CHAT.slice(0, 4), ...COMUN('razvan-r'), { me: 'gata, vin. aduc și trompeta', tap: 1 }];
+export const CHAT_RR = [...CHAT.slice(0, 4), ...COMUN('razvan-r'), { who: 'gion', t: 'ce repetăm?' }, { who: 'andrei', t: 'v-ați pregătit?' }, { me: 'eu da. aduc și trompeta', tap: 1 }];
 export const TODO_RR = { warm: 'Încălzește-ți vocea la microfon', capo: 'Găsește capodastrul și alege tasta', jam: 'Cântă ceva cu Gion cât ies ceilalți la țigară' };
 export const DO_RR = {
   warm: [['andrei', 'S-a stricat ceva la boxe?'], ['vlad', 'Mai sus! Se cutremură paharele.']], warmDone: ['gion', 'E în alt ton decât piesa, dar e frumos.'],
@@ -230,7 +232,7 @@ export const END_RR = {
 export const NOTES_RR = ['cine mi-a mutat capodastrul?', 'mi-mi-mi, mo-mo-mo. atât. noapte bună', 'trompeta a rămas la sală. să doarmă și ea', '👍'];
 
 /* ---------- Răzvan M., la bas ---------- */
-export const CHAT_RM = [...CHAT.slice(0, 4), ...COMUN('razvan-m'), { me: 'vin. dar o cântăm ca pe disc', tap: 1 }];
+export const CHAT_RM = [...CHAT.slice(0, 4), ...COMUN('razvan-m'), { who: 'gion', t: 'ce repetăm?' }, { me: 'ce am zis data trecută. v-ați pregătit?', tap: 1 }, { sys: 'Văzut de toți' }];
 export const TODO_RM = { fx: 'Cere câte un efect de la fiecare (tu n-ai pedale)', disc: 'Găsește discul, să le arăți cum e', amp: 'Pornește-ți amplificatorul' };
 export const FX = {
   vlad: 'Îți dau un delay. Dar îl vreau înapoi, înapoi, înapoi.', gion: 'Îți fac eu wah din gură. Ua, ua. Gata.', andrei: 'Reverb? Du-te să cânți în duș.', 'razvan-r': 'Distorsiune am doar când sunt răcit.',
@@ -255,3 +257,11 @@ export const END_RM = {
   jam: ['A fost și reggae', 'O dată. Și încă o dată. Rămâne între noi.'], blando: ['Azi ai fost blând', 'Au trecut toate pe lângă tine. Sau te-ai făcut că nu auzi.'], rusty: ['Discul e de vină', 'Se mai zgârie. Miercurea viitoare, tot la 23:00.'],
 };
 export const NOTES_RM = ['a fost bine.', 'ascultați discul până miercuri. atât', 'cine a cântat trompeta la măsura unșpe?', 'n-am pedale și nici nu-mi trebuie'];
+
+/* ---------- intrarea în joc, pas cu pas ---------- */
+export const WAY = {
+  pick: 'Glisează. Atinge omul care ești azi.', pickWide: 'Alege omul care ești azi.', day: 'duminică', memo: [['Mementouri', 'Propune o repetiție. Au trecut două săptămâni.', '']], open: 'Trage mesajul în sus', type: 'Apasă pe orice tastă',
+  block: 'Ia repetiția și plimb-o prin calendar.', blockTap: 'Ține degetul pe ea și trage-o peste o oră.', when: 'miercuri, 22:41', road: 'Pe drum', drop: 'Ce repetați azi? Pune discul pe platan.', listen: 'Mai asculți o dată, să nu zică Răzvan M. ceva.', listenM: 'Așa trebuie să sune. Exact așa.', skip: 'Atinge ecranul și ai ajuns.',
+  seek: 'miercuri, ', hours: [['10:00', ['razvan-r', 'gion']], ['17:00', ['andrei', 'razvan-m']], ['21:00', ['razvan-m', 'razvan-r']]], late: '23:00', yes: 'pot', no: 'nu pot', swipe: 'Trage la dreapta dacă poți, la stânga dacă nu.', only: 'e singura oră la care pot toți', done: [['andrei', 'v-am zis. oricând'], ['vlad', 'superrr. 23:00 🔥']],
+  push: 'Împinge ușa', sign: 'Se repetă', knock: ['Nu te aude nimeni. Împinge.', 'Tot nu. Împinge ușa.', 'Bine, hai.'],
+};

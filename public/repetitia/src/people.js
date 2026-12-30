@@ -42,9 +42,9 @@ const skinish = (r, g, b) => r > 120 && r > b * 1.35 && r > g * 1.12;
 export const LOOKS = {
   andrei: { body: 'b', h: 1.77, wide: 1.09, arms: 1.2, shirt: '#c9c4b8', stripe: '#2b2c30', plaid: 1, legs: '#24262c', iris: '#915733', hair: { col: '#281913' }, shape: [.92, 1.018, 1], skin: '#fffffa' },
   'razvan-m': { body: 'b', h: 1.8, shirt: '#161c2c', legs: '#7f9bb8', hair: { col: '#33241a', low: 1 }, shape: [.93, 1.04, 1], beard: { col: '#33241a', len: .007, a: .41 }, skin: '#fff' },
-  'razvan-r': { body: 'b', h: 1.79, shirt: '#5a1620', legs: '#3a3d42', hair: { col: '#241811', len: .006, dens: 220, layers: 7 }, shape: [.995, .989, 1], iris: '#745234', beard: { col: '#2b1912', len: .0043, a: .19, goatee: true }, skin: '#fffaf6' },
+  'razvan-r': { body: 'b', h: 1.79, shirt: '#5a1620', legs: '#3a3d42', trousers: { thigh: .8, knee: .76, hem: .68 }, hair: { col: '#241811', len: .006, dens: 220, layers: 7 }, shape: [.995, .989, 1], iris: '#745234', beard: { col: '#2b1912', len: .0043, a: .19, goatee: true }, skin: '#fffaf6' },
   vlad: { body: 'b', h: 1.83, wide: 1.03, shirt: '#c99c86', legs: '#1b1c20', under: '#121214', hair: { col: '#3b2a1e', len: .008, dens: 200, layers: 7 }, shape: [1.05, .99, 1.02], beard: { col: '#3b2a1e', len: .0052, a: .55, stubble: true }, glasses: 1, skin: '#ffeee4' },
-  gion: { body: 'b', h: 1.82, shirt: '#5a5038', legs: '#4a4436', skin: '#fffaf6', hair: { col: '#1d1512', len: .007, dens: 240, droop: .5, layers: 8 }, shape: [.94, 1.03, 1], beard: { col: '#1d1512', len: .013, a: .48, droop: .93, layers: 13 }, bun: 1 },
+  gion: { body: 'b', h: 1.82, shirt: '#5a5038', legs: '#4a4436', trousers: { thigh: 1.28, knee: 1.6, hem: 1.95 }, skin: '#fffaf6', hair: { col: '#1d1512', len: .007, dens: 240, droop: .5, layers: 8 }, shape: [.94, 1.03, 1], beard: { col: '#1d1512', len: .013, a: .48, droop: .93, layers: 13 }, bun: 1 },
 };
 function bodyTex(src, L, clay) {
   const S = 1024, [c, g] = canvas(S); clay ? soft(g, src, S, 7) : g.drawImage(src, 0, 0, S, S);
@@ -146,6 +146,16 @@ function shells(head, mask, ch, o, up, unit, clay) {
   M.customProgramCacheKey = () => ['sh', ch, clay, JSON.stringify(o)].join();
   const m = new T.SkinnedMesh(g, M); m.bind(head.skeleton, head.bindMatrix); m.frustumCulled = false; m.castShadow = o.len > .02; m.receiveShadow = true; head.parent.add(m); return m;
 }
+/* the cut of the trousers: the cloth is moved around the leg bones, `thigh`, `knee` and `hem` say how wide it is there compared with the scan */
+function trousers(body, cut) {
+  const G = (body.geometry = body.geometry.clone()), S = body.skeleton, P = G.attributes.position = G.attributes.position.clone(), si = G.attributes.skinIndex, sw = G.attributes.skinWeight, inv = body.bindMatrix.clone().invert(), at = (r) => { const i = S.bones.findIndex((b) => r.test(b.name)); return V().setFromMatrixPosition(S.boneInverses[i].clone().invert()); };
+  const nm = S.bones.map((b) => b.name), leg = ['L', 'R'].map((s) => ({ h: at(new RegExp(s + '_?.?Thigh$')), k: at(new RegExp(s + '_?.?Calf$')), a: at(new RegExp(s + '_?.?Foot$')), w: nm.map((n) => (new RegExp(s + '_?.?(Thigh|Calf)').test(n) ? 1 : 0)) })), mid = leg[0].h.clone().add(leg[1].h).multiplyScalar(.5), side = leg[0].h.clone().sub(leg[1].h).normalize(), p = V(), c = V(), d = V(), ss = T.MathUtils.smoothstep;
+  for (let i = 0; i < P.count; i++) for (const g of leg) {
+    let w = 0; for (let j = 0; j < 4; j++) w += g.w[si.getComponent(i, j)] * sw.getComponent(i, j); if (w < .02) continue; p.fromBufferAttribute(P, i).applyMatrix4(body.bindMatrix);
+    const up = c.copy(g.k).sub(g.h), a = p.clone().sub(g.h).dot(up) / up.lengthSq(), low = V().copy(g.a).sub(g.k), b = p.clone().sub(g.k).dot(low) / low.lengthSq(), t = a < 1 ? clamp(a, 0, 1) : 1 + clamp(b, 0, 1.1), f = t < 1 ? 1 + (cut.thigh - 1) * ss(t, .08, .4) + (cut.knee - cut.thigh) * ss(t, .45, 1) : cut.knee + (cut.hem - cut.knee) * Math.min(1, t - 1);
+    if (t < 1) c.copy(g.h).addScaledVector(up.clone(), t); else c.copy(g.k).addScaledVector(low, t - 1); d.copy(p).sub(c); const x = d.dot(side) * Math.sign(g.h.clone().sub(mid).dot(side)), fold = f > 1 ? 1 + .05 * Math.sin(Math.atan2(d.z, d.x) * 5 + t * 5) * Math.min(1, t) : 1; let k = (f * fold - 1) * w; if (k > 0 && x < 0) k *= t < 1 ? .35 + .3 * t : .65; p.addScaledVector(d, k); p.applyMatrix4(inv); P.setXYZ(i, p.x, p.y, p.z);
+  }
+}
 export class Person {
   constructor(id, { firstPerson = false } = {}) {
     const L = this.L = LOOKS[id]; this.id = id; const src = base[L.body]; this.root = new T.Group(); const o = this.o = skClone(src.scene); this.root.add(o);
@@ -186,6 +196,7 @@ export class Person {
     }
     if (L.glasses && !firstPerson) this.glasses();
     if (L.bun && !firstPerson) { const h = this.b.Head, c = h.getWorldPosition(V()), q = new T.Mesh(new T.SphereGeometry(.036, 20, 16), new T.MeshStandardMaterial({ color: '#17100d', roughness: .8, envMapIntensity: .4 })); q.scale.set(1, .85, .9); q.position.copy(c).add(V(0, .125, -.105)); q.castShadow = true; this.root.add(q); this.root.updateMatrixWorld(true); h.attach(q); }
+    if (L.trousers && !firstPerson) trousers(body, L.trousers);
     if (firstPerson) { // only the arms (and the legs of whoever is sitting)
       head.visible = false; const G = body.geometry = body.geometry.clone(), ix = G.index.array, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, bn = body.skeleton.bones.map((b) => (firstPerson == 'legs' ? /Arm|Forearm|Hand|Finger|Thigh|Calf|Foot|Toe/i : /Arm|Forearm|Hand|Finger/i).test(b.name)), arm = (v) => { let w = 0; for (let j = 0; j < 4; j++) if (bn[si.getComponent(v, j)]) w += sw.getComponent(v, j); return w > .6; }, keep = [];
       for (let i = 0; i < ix.length; i += 3) if (arm(ix[i]) && arm(ix[i + 1]) && arm(ix[i + 2])) keep.push(ix[i], ix[i + 1], ix[i + 2]); G.setIndex(keep);

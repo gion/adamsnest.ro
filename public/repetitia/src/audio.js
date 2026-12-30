@@ -1,4 +1,5 @@
 // Real stems from the two songs + synthesized Rhodes, organ, drums and bass for the genre switch.
+import { moan } from './trompeta.js';
 import SONGS from './songs.js';
 export { SONGS };
 export const N = { C: 0, 'C#': 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
@@ -61,7 +62,11 @@ export class Sound {
   mouth(who) { const V = this.vo; if (!V || V.who != who) return -1; V.a.getFloatTimeDomainData(V.d); let s = 0; for (const x of V.d) s += x * x; const v = Math.min(1, Math.sqrt(s / 512) * 5); return (V.v += (v - V.v) * .5); }
   step() { if (this.c) { const t = this.now; this.noise(t, .018, 240 + Math.random() * 90, .8, .16, 'lowpass', this.out); this.noise(t + .05, .01, 900, 1, .02, 'bandpass', this.out); } }
   crashHit() { const t = this.now; this.noise(t, .55, 4200, .5, .16, 'highpass', this.out); this.noise(t, .25, 1100, .8, .07, 'bandpass', this.out); }
-  blow() { const t = this.now, m = [[67, .12], [72, .12], [76, .12], [79, .5]]; let q = t; for (const [n, d] of m) { for (const o of [n]) this.horn([o], q, d); q += d + .05; } }
+  /* the trumpet in the room; `can` = Răzvan R., everybody else only makes it suffer. Returns how long it lasts */
+  blow(can) {
+    const c = this.c, t = this.now, o = c.createGain(), w = c.createGain(); o.gain.value = can ? 5 : .62; w.gain.value = .3; o.connect(this.out); o.connect(w); w.connect(this.rv); if (can) { let q = t; for (const [n, d] of [[67, .12], [72, .12], [76, .12], [79, .5]]) { this.horn([n], q, d, o); q += d + .05; } return 1.2; }
+    const d = moan(c.sampleRate), b = c.createBuffer(1, d.length, c.sampleRate), s = c.createBufferSource(); b.copyToChannel(d, 0); s.buffer = b; s.connect(o); s.start(t); (this.wind = s).onended = () => (this.wind = null); return b.duration;
+  }
   key() { if (!this.c) return; const t = this.now; this.noise(t, .008, 1900 + Math.random() * 900, 2, .22, 'bandpass', this.out); }
   /* a phone vibrating on a table */
   buzz() { if (!this.c) return; const t = this.now; for (const d of [0, .26]) for (let i = 0; i < 9; i++) { this.tone(t + d + i * .021, 158, 150, .009, .2, 'square', this.out); this.noise(t + d + i * .021, .006, 420, 1, .12, 'lowpass', this.out); } }
@@ -97,7 +102,7 @@ export class Sound {
   hat(t, v = .16, d = .018) { this.noise(t, d, 7500, .8, v); }
   bassN(m, t, d) { if (this.noBass) return; const c = this.c, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = o2.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.setTargetAtTime(240, t, .08); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .008); g.gain.setTargetAtTime(.0, t + d, .03); o.connect(f); o2.connect(f); f.connect(g); g.connect(this.band); for (const x of [o, o2]) { x.start(t); x.stop(t + d + .3); } }
   organ(ms, t, d, v) { const c = this.c; for (const m of ms) { const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setTargetAtTime(0, t + d, .018); g.connect(this.keys); for (const [k, a] of [[1, .5], [2, .32], [3, .16], [4, .1]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = hz(m) * k * (1 + (k - 2) * .0006); q.gain.value = a; o.connect(q); q.connect(g); o.start(t); o.stop(t + d + .15); } } }
-  horn(ms, t, d) { const c = this.c, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.Q.value = 1; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(3200, t + .05); f.frequency.setTargetAtTime(1400, t + .06, .1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .025); g.gain.setTargetAtTime(0, t + d, .03); f.connect(g); g.connect(this.band); for (const m of ms) for (const k of [-4, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = k; o.connect(f); o.start(t); o.stop(t + d + .3); } }
+  horn(ms, t, d, to = this.band) { const c = this.c, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.Q.value = 1; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(3200, t + .05); f.frequency.setTargetAtTime(1400, t + .06, .1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .025); g.gain.setTargetAtTime(0, t + d, .03); f.connect(g); g.connect(to); for (const m of ms) for (const k of [-4, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = k; o.connect(f); o.start(t); o.stop(t + d + .3); } }
   /* band for reggae and ska, scheduled a little ahead; `latched` is what the player holds */
   ahead() {
     const S = this.part; if (!S) return; const { P, kind } = S, T0 = this.t0, lim = this.now + .16; S.ev ??= (() => { const e = []; for (let i = 0; i < P.c.length; i++) for (let s = 0; s < 8; s++) e.push([P.t[i] + (P.t[i + 1] - P.t[i]) * s / 8, i, s]); return e; })(); S.ei ??= 0;

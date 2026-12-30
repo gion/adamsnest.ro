@@ -80,7 +80,7 @@ export function intro(E) {
   }
   /* ---------- 6. the door ---------- */
   async function door() {
-    const d = $('door'); d.className = ''; d.hidden = false; d.innerHTML = `<i class="wl"></i><button class="leaf" aria-label="${W.push}"><span class="gs"></span><span class="sg">${W.sign}</span><span class="hl"></span></button><i class="wl"></i><p>${W.push}</p>`; const f = d.querySelector('.leaf'), h = d.querySelector('p'); let k = 0, n = 0, base = 0, done = false; snd.muffle(0);
+    const d = $('door'); d.className = ''; d.hidden = false; d.innerHTML = `<i class="wl"></i><button class="leaf" aria-label="${W.push}"><img class="gs" src="tex/sigla.webp" alt="Studioul de bază" draggable="false"><span class="sg">${W.sign}</span><span class="hl"></span></button><i class="wl"></i><p>${W.push}</p>`; const f = d.querySelector('.leaf'), h = d.querySelector('p'); let k = 0, n = 0, base = 0, done = false; snd.muffle(0);
     const set = (v) => { k = clamp(v, 0, 1); f.style.transform = `perspective(1500px) rotateY(${k * 86}deg)`; snd.muffle(k); };
     await till((ok) => {
       const run = (to, end) => { const a = k, t0 = performance.now(), r = live(), g = () => { if (!r()) return; const u = Math.min(1, (performance.now() - t0) / (to ? 480 : 260)), e = 1 - (1 - u) ** 3; set(a + (to - a) * e); u < 1 ? requestAnimationFrame(g) : end?.(); }; g(); }, open = () => { if (done) return; done = true; h.textContent = ''; run(1, () => { d.classList.add('out'); setTimeout(ok, 380); }); };

@@ -35,8 +35,9 @@ export const EXCUSE = {
 export const ANDREI = { 0: 'am zis: nu luni', 1: 'nici marți', 3: 'joi nu. am scris pe grup', 4: 'vineri am sală', 5: 'nu în weekend', 6: 'nu în weekend. și duminica e weekend' };
 export const ALMOST = 'Atât de aproape. Doar ';
 export const HINTS = ['Mai jos. Mult mai jos.', 'Oamenii normali dorm la ora aia. Voi nu.'];
+export const NEW_FX = 'Stai să-ți arăt un efect nou la pedală.'; // he shows it right after
 export const TAPS = {
-  vlad: ['Am un vers. Nu știu încă la ce piesă.', 'Vorbesc cu cineva pentru un concert. Ziceți că suntem liberi.', 'Pe refren pun un arpegiu. Simplu.', 'La început eu eram la tobe, știai?'],
+  vlad: ['Am un vers. Nu știu încă la ce piesă.', 'Vorbesc cu cineva pentru un concert. Ziceți că suntem liberi.', NEW_FX, 'La început eu eram la tobe, știai?'],
   andrei: ['Eu sunt gata de douăzeci de minute.', 'Am fost la sală, am venit, am montat. Voi?', 'Gion, ții minte când cântam când eram mici? Nici atunci nu știai piesa.', 'Pot să pun un 7/8 aici? …Bine, nu.'],
   'razvan-m': ['Ce repetăm întâi?', 'Eu eram chitarist. Cineva trebuia să țină basul.', 'N-am pedale. Efectele le faceți voi.', 'Gion, un ton de synth ai? Nu pian. Synth.'],
   'razvan-r': ['Mi-mi-mi, mo-mo-mo… gata, sunt cald.', 'Unde mi-e capodastrul? Fără el nu există acordul ăsta.', 'Las corzile libere să sune. Asta e toată șmecheria.', 'Rămânem noi doi după, când ies ei la țigară?', 'Am adus și trompeta. Pentru orice eventualitate.'],
@@ -46,7 +47,7 @@ export const DO = {
   capoAsk: ['razvan-r', 'Gion, n-ai văzut capodastrul? Era aici. Undeva.'], capoGot: 'L-ai găsit. Du-i-l lui Răzvan R.', capoGive: ['razvan-r', 'Ăsta e! Fără el cântam în alt cântec.'],
   ampAsk: ['razvan-m', 'Nu se aude basul. Poți să te uiți la amplificator? E în spatele meu.'], ampOn: ['razvan-m', 'Acum da. Vezi ce simplu e fără pedale?'],
   photoAsk: ['vlad', 'Ia telefonul și fă-ne o poză. Toți patru în cadru!'], photoFew: ['vlad', 'Nu suntem toți. Du-te mai în spate, în colț.'], photoOk: ['vlad', 'Asta merge pe Insta. Mersi!'],
-  horn: [['razvan-r', 'Ușor. E și ea obosită.'], ['razvan-r', 'Nu-i rău! Buzele mai strânse.'], ['razvan-m', 'Vă rog. Nu.']], crash: [['andrei', 'Mâinile acasă.'], ['andrei', 'Ăla e scump. Încă o dată, dar pe doi și patru.'], ['razvan-m', 'S-a auzit și la parter.']],
+  horn: [['razvan-r', 'Ușor. E și ea obosită.'], ['razvan-r', 'Poate ar trebui să cânți cu Sukar Nation.'], ['razvan-r', 'Buzele mai strânse. Și fără scuipat.'], ['razvan-m', 'Vă rog. Nu.']], crash: [['andrei', 'Mâinile acasă.'], ['andrei', 'Ăla e scump. Încă o dată, dar pe doi și patru.'], ['razvan-m', 'S-a auzit și la parter.']],
   orange: [['vlad', 'Nu umbla la ăla. E pus fix cum trebuie.']], start: ['andrei', 'Hai, Gion, la clape. Se face joi.'], all: ['andrei', 'Uau. Ești mai util decât la refren.'],
 };
 export const L = {

@@ -1,0 +1,14 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><title>Repetiția · prototip</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.js","three/addons/":"./vendor/jsm/"}}</script></head><body>
+<canvas id="gl"></canvas><div id="veil"></div>
+<div id="hud" hidden><div id="top"><div><b id="song"></b><i id="goal"></i></div><div id="btns"><button id="bStyle"></button><button id="bMenu" aria-label="Pauză">Pauză<kbd>Esc</kbd></button></div></div>
+<div id="moods"></div><div id="live" hidden><span>LIVE</span><b id="views">3</b><div id="fans"></div></div>
+<div id="play" hidden><div id="lane"></div><div id="spice"></div><div id="pads"></div></div><div id="todo" hidden></div><div id="dot" hidden></div><button id="act" hidden></button><div id="joy" hidden><i></i></div><div id="snap" hidden><div class="fr"></div><p></p><button id="shot">Fă poza</button><button id="noShot">Renunță</button></div><button id="bBook" hidden>Agenda</button><div id="ask" hidden></div></div>
+<div id="bub" hidden><small></small><p></p></div>
+<div id="book" hidden><canvas id="pg" width="900" height="620"></canvas><div><button id="pPrev">‹ înapoi</button><span id="pNo"></span><button id="pNext">înainte ›</button><button id="pClose">Închide</button></div></div>
+<div id="phone" hidden><div id="scr"></div></div>
+<main id="title"><div class="in"><p class="k">Adam’s Nest · prototip</p><h1>Repetiția</h1><p class="s" id="intro"></p><div class="opt" id="oWho"></div><div class="opt" id="oSong"></div><div class="opt" id="oStyle"></div><button id="go" class="big" disabled>Se încarcă…</button><button id="skip" class="lnk" disabled>Sari direct în sală</button><p class="n">Mai bine cu căști.</p></div></main>
+<main id="pic" hidden><div class="in"><img alt="Poza trupei"><div class="row"><a id="pSave" download="adams-nest-repetitie.jpg">Salvează poza</a><button id="pOk">Dă-i telefonul înapoi</button></div></div></main>
+<main id="pause" hidden><div class="in"><h2>Pauză</h2><p class="s" id="pS"></p><button class="big" id="pGo">Continuă</button><div class="row"><button id="pPlay"></button><button id="pStyle"></button></div><button class="lnk" id="pM">Ieși la început</button></div></main>
+<main id="end" hidden><div class="in"></div></main>
+<script type="module" src="src/main.js"></script></body></html>

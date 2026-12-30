@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Andrei Hâncu · Repetiția</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.js","three/addons/":"./vendor/jsm/"}}</script>
+  <style>
+    #gl { cursor: grab; touch-action: none }
+    #gl:active { cursor: grabbing }
+    header, footer { position: fixed; inset-inline: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 4vw }
+    header { top: 0; padding-top: max(22px,env(safe-area-inset-top)); background: linear-gradient(#060606ca,transparent) }
+    footer { bottom: 0; padding-bottom: max(22px,env(safe-area-inset-bottom)); background: linear-gradient(transparent,#060606ed) }
+    h1 { font: italic 400 clamp(34px,5vw,68px)/1 var(--s); margin: 0 }
+    small, a { color: inherit; font-size: 12px }
+    small { display: block; margin-top: 6px }
+    button, a { padding: 12px 14px; background: #060606ba; text-decoration: none }
+    nav { display:flex; gap:4px; align-items:center }
+    nav button { font: 22px/1 var(--s); padding: 8px 12px }
+    [hidden] { display:none !important }
+    #flex { border: 1px solid #efe9dc66 }
+    #toggle { font: 400 22px/1 var(--s); color: #080808; background: var(--p); min-width: 154px }
+    button:disabled { opacity: .7 }
+    @media (max-width: 460px) { footer,header { gap: 6px } small { font-size: 10px } button { padding: 12px 8px; font-size: 11px } #toggle { min-width: 122px; font-size: 18px } }
+  </style>
+</head>
+<body>
+  <canvas id="gl" aria-label="Portret 3D al lui Andrei la tobe"></canvas>
+  <header>
+    <div><h1>Andrei Hâncu</h1><small>Adam's Nest · tobe</small></div>
+    <nav><button id="prev" aria-label="Precedentul">←</button><button id="next" aria-label="Următorul">→</button><a href="./">În joc ↗</a></nav>
+  </header>
+  <footer>
+    <button id="mode">Alb-negru</button>
+    <button id="flex" disabled>Se plictisește</button>
+    <button id="toggle" disabled>Se încarcă…</button>
+  </footer>
+  <script type="module">
+    import { Stage } from './src/stage.js';
+    import { V } from './src/people.js';
+    const canvas = document.querySelector('#gl'), toggle = document.querySelector('#toggle'), mode = document.querySelector('#mode');
+    const stage = new Stage(canvas);
+    try { await stage.load(); } catch (e) { toggle.textContent = 'Reîncarcă pagina'; throw e; }
+    const names = {
+      andrei: ['Andrei Hâncu', 'tobe'],
+      'razvan-m': ['Răzvan M.', 'bas'],
+      'razvan-r': ['Răzvan R.', 'chitară acustică, voce și trompetă'],
+      vlad: ['Vlad', 'chitară electrică și voce'],
+      gion: ['Gion', 'clape']
+    };
+    const ids = Object.keys(names), flex = document.querySelector('#flex');
+    const centre = V();
+    let p, angle, drag, wide, last = performance.now();
+    stage.setWho('all');
+    for (const id of ['vlad', 'razvan-r']) stage.cast[id].kin[0].visible = false;
+    for (const member of Object.values(stage.cast)) {
+      member.life.next = member.life.look = Infinity;
+      member.life.tgt = member.shades ? 'cam' : 'mic';
+      member.look.copy(member.root.localToWorld(V(0, 1.65, 2)));
+      member.ph = 1;
+      member.mood = .5;
+    }
+    function show(id) {
+      p = stage.cast[id];
+      const [name, role] = names[id];
+      document.querySelector('h1').textContent = name;
+      document.querySelector('small').textContent = "Adam's Nest · " + role;
+      document.title = name + ' · Repetiția';
+      canvas.setAttribute('aria-label', 'Portret 3D · ' + name);
+      toggle.hidden = flex.hidden = !p.shades;
+      angle = p.shades ? -.32 : -.12;
+      stage.bored = !!p.shades;
+      wide = 0;
+      drag = null;
+      const url = new URL(location.href);
+      url.searchParams.set('membru', id);
+      history.replaceState(null, '', url);
+    }
+    const selected = new URLSearchParams(location.search).get('membru');
+    show(ids.includes(selected) ? selected : 'andrei');
+    const step = n => show(ids[(ids.indexOf(p.id) + n + ids.length) % ids.length]);
+    document.querySelector('#prev').onclick = () => step(-1);
+    document.querySelector('#next').onclick = () => step(1);
+    flex.onclick = () => { p.life.flexIn = 0; };
+    const resize = () => stage.resize();
+    resize();
+    addEventListener('resize', resize);
+    canvas.onpointerdown = e => {
+      canvas.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, angle };
+    };
+    canvas.onpointermove = e => {
+      if (drag) angle = Math.min(1.45, Math.max(-1.45, drag.angle - (e.clientX - drag.x) * 3 / innerWidth));
+    };
+    canvas.onlostpointercapture = () => drag = null;
+    mode.onclick = () => {
+      stage.setStyle(1 - stage.style);
+      mode.textContent = stage.style ? 'Alb-negru' : 'Color';
+    };
+    toggle.onclick = () => { p.shades.pending = true; toggle.disabled = true; };
+    function frame(now) {
+      const dt = Math.min(.05, (now - last) / 1000);
+      last = now;
+      // Keep the gaze still while orbiting the head.
+      stage.cam.position.set(-.70, 1.285, -1.52);
+      stage.tick(dt, { on: false, beat: 0, vox: 0 });
+      if (p.shades) centre.set(-.93, 1.215, -2.52);
+      else {
+        centre.copy(p.wp('LEye')).lerp(p.wp('REye'), .5);
+        centre.y -= p.id == 'gion' ? .039 : .025;
+      }
+      // Pull back before the elbows spread. Keep the sticks in frame on phones too.
+      const g = p.life.g;
+      const reveal = g?.k == 'flex' ? Math.min(1, g.e * 2) : 0;
+      wide += (reveal - wide) * (1 - Math.exp(-dt * (reveal > wide ? 13 : 5)));
+      const camera = stage.cam, a = angle * (1 - .86 * wide) + p.home;
+      const portrait = 32 + Math.max(0, .86 - camera.aspect) * 55;
+      const full = 2 * Math.atan(Math.max(.61, .8 / camera.aspect) / 1.18) * 180 / Math.PI;
+      camera.fov = portrait + (full - portrait) * wide;
+      camera.updateProjectionMatrix();
+      const distance = .85 + wide * .33;
+      camera.position.copy(centre).add(V(distance * Math.sin(a), .04 + .23 * wide, distance * Math.cos(a)));
+      camera.lookAt(centre.clone().add(V(0, .04 * wide, 0)));
+      stage.render();
+      if (p.shades) {
+        toggle.disabled = flex.disabled = !!g || p.shades.pending;
+        toggle.textContent = p.shades.worn ? 'Ridică ochelarii' : 'Pune ochelarii';
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

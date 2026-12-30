@@ -68,6 +68,7 @@ main{position:fixed;inset:0;overflow:auto;display:flex;z-index:20;touch-action:p
 .opt#oWho{grid-template-columns:repeat(3,1fr)}@media(max-width:480px){.opt#oWho button{padding:11px 9px}}
 #film{position:absolute;inset:0}#film .fr{position:absolute;inset:172px 5vw 292px;border:2px solid #efe9dc;outline:100vmax solid #06060666}#film b{position:absolute;left:calc(5vw + 12px);top:182px;color:#fff;background:var(--r);font-size:11px;padding:3px 8px}#film p{position:absolute;left:0;right:0;bottom:302px;margin:0;text-align:center;text-shadow:0 1px 5px #000}
 @media(min-width:900px){#film .fr{inset:62px 18vw 292px}#film b{left:calc(18vw + 12px);top:72px}}
+#lane .sg{box-shadow:inset 0 -4px 0 var(--r)}#pads.voce{grid-auto-columns:auto;grid-template-columns:1fr 1fr 1.5fr}#pads.voce button{font-size:26px}#pads .hold{background:var(--r);color:#fff;box-shadow:0 5px 0 #7c1610}#pads .hold.dn{background:#ff5140}#pads.mut .hold{opacity:.3;pointer-events:none}
 #pads.off button{opacity:.35}
 .ph.org b{font-size:17px}.sd.two{display:grid;gap:8px}.poem{border-left:2px solid var(--r);padding-left:14px;margin:18px 0;font:italic 400 21px/1.35 var(--s)}.poem small{display:block;font:11px var(--m);opacity:.65;margin-top:6px}
 

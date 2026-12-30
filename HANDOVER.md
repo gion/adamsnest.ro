@@ -200,7 +200,7 @@ Verificare: `npx astro check` și `npx astro build`.
 
 ## Jocul „Repetiția” (prototip, `/repetitia/`)
 
-- Publicat pe 30 dec 2026, la cererea lui gion. Nu are link din site, are `noindex` și nu e în sitemap.
+- Publicat pe 30 dec 2026, la cererea lui gion. Singurul link spre el e în lista de prototipuri `/v/`; are `noindex` și nu e în sitemap.
 - `public/repetitia/` e o copie. Sursa e repo-ul git separat, local, din folderul `repetitia/` de pe Mac-ul lui gion (branch `repetitia`): modificările se fac acolo, apoi se copiază aici doar fișierele de care are nevoie jocul. Fără build: module ES și Three.js din `vendor/`.
 - Nu se copiază `tools/`, pozele și înregistrările brute sau mostrele de voce.
 - Vocile din `voci/` sunt generate cu un model cu licență necomercială (CC-BY-NC). De refăcut înainte de orice variantă comercială. Replicile sunt provizorii.

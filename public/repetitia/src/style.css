@@ -65,12 +65,18 @@ main{position:fixed;inset:0;overflow:auto;display:flex;z-index:20;touch-action:p
 
 .home{display:inline-block;color:inherit;padding:14px 0;margin:-14px 0;text-underline-offset:4px}.home:hover{color:#fff}
 
+.opt#oWho{grid-template-columns:repeat(3,1fr)}@media(max-width:480px){.opt#oWho button{padding:11px 9px}}
+#film{position:absolute;inset:0}#film .fr{position:absolute;inset:172px 5vw 292px;border:2px solid #efe9dc;outline:100vmax solid #06060666}#film b{position:absolute;left:calc(5vw + 12px);top:182px;color:#fff;background:var(--r);font-size:11px;padding:3px 8px}#film p{position:absolute;left:0;right:0;bottom:302px;margin:0;text-align:center;text-shadow:0 1px 5px #000}
+@media(min-width:900px){#film .fr{inset:62px 18vw 292px}#film b{left:calc(18vw + 12px);top:72px}}
+#pads.off button{opacity:.35}
+.ph.org b{font-size:17px}.sd.two{display:grid;gap:8px}.poem{border-left:2px solid var(--r);padding-left:14px;margin:18px 0;font:italic 400 21px/1.35 var(--s)}.poem small{display:block;font:11px var(--m);opacity:.65;margin-top:6px}
+
 /* a phone held sideways: the buttons go under the thumbs, at the two edges, and the middle stays free for the band and the drums */
 @media(max-height:520px) and (orientation:landscape){
 #play{max-width:none;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:clamp(104px,15vw,150px) minmax(0,1fr) clamp(104px,15vw,150px);grid-template-rows:repeat(3,minmax(0,58px));gap:9px 14px;align-items:end}#play[hidden]{display:none}
 #pads,#pads.dr{display:contents}#pads button,#pads.dr button{grid-row:var(--r);grid-column:1;height:100%;min-height:0;font-size:21px;opacity:.9}#pads button.r,#pads.dr button.r{grid-column:3}#pads button small,#pads.dr button small{display:none}
 #lane{grid-column:2;grid-row:2;margin:0 auto;width:min(100%,440px)}#lane div{height:26px}#spice{grid-column:2;grid-row:3;margin:0 auto;width:min(100%,440px)}#spice[hidden]+#pads,#spice[hidden]{display:none}#spice[hidden]+#pads{display:contents}#play:has(#spice[hidden]) #lane{grid-row:3}
 #moods,#live{top:max(10px,env(safe-area-inset-top))}#moods{left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:10px}#moods div{grid-template-columns:62px 42px}#live{top:58px}
-#top b{font-size:22px}#top i{max-width:27vw;font-size:11.5px;margin-top:3px}#ask.up{bottom:76px}#ask{gap:6px}#ask button{padding:9px 14px;font-size:19px}#bBook{bottom:122px;padding:9px 14px}#todo{top:58px}
+#top b{font-size:22px}#top i{max-width:27vw;font-size:11.5px;margin-top:3px}#ask.up{bottom:76px}#ask{gap:6px}#ask button{padding:9px 14px;font-size:19px}#bBook{bottom:122px;padding:9px 14px}#film .fr{inset:8px 19vw 48px}#film b{left:calc(19vw + 12px);top:18px}#film p{bottom:58px}#play:has(#spice[hidden])~#bBook{bottom:52px}#todo{top:58px}
 }
 @media(max-width:560px){#moods{background:#06060673;padding:7px 8px;margin-left:-8px}}

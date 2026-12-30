@@ -41,7 +41,7 @@ export class Sound {
   /* walking around: each stem gets louder near its player and sits on the right side of the head */
   place(x, z, yaw, at) { const S = this.part; if (!S?.base) return; const t = this.now; for (const n in S.base) { const p = at[n]; if (!p) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); S.gains[n].gain.setTargetAtTime(S.base[n] * Math.min(1.35, Math.max(.3, 2.1 / (.75 + d))), t, .08); S.pan[n].pan.setTargetAtTime(Math.max(-.8, Math.min(.8, (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / (d + .8))), t, .08); } }
   /* how loud the recorded (or synthesized) drums are: when the player holds the sticks, the groove is theirs to keep */
-  duck(v, f = .03) { const S = this.part; if (!S) return; const t = this.now; S.gains.drums?.gain.setTargetAtTime(S.base.drums * v, t, f); this.dk.gain.setTargetAtTime(v, t, f); }
+  duck(v, f = .03, n = 'drums') { const S = this.part; if (!S) return; const t = this.now; S.gains[n]?.gain.setTargetAtTime(S.base[n] * v, t, f); if (n == 'drums') this.dk.gain.setTargetAtTime(v, t, f); }
   /* one-shots cut at run time from the band's own drum tracks; toms and hat are synthesized */
   drum(n, v = 1, O = this.out) {
     if (!this.c) return; const t = this.now, cut = { kick: ['viktoria-drums', 2.268, .34, 1.5], snare: ['viktoria-drums', 5.06, .25, 2], crash: ['mai-mult-drums', 0, 1.7, 2] }[n]; if (n == 'tom') { this.tone(t, 215, 128, .13, .5 * v, 'sine', O); this.noise(t, .02, 900, .8, .2 * v, 'bandpass', O); this.noise(t, .05, 320, 1, .12 * v, 'bandpass', this.rv); } if (n == 'floor') { this.tone(t, 128, 74, .2, .62 * v, 'sine', O); this.noise(t, .02, 600, .8, .2 * v, 'bandpass', O); this.noise(t, .07, 200, 1, .14 * v, 'bandpass', this.rv); } if (n == 'hat') this.noise(t, .03, 7500, .8, .1 * v, 'highpass', O);
@@ -62,6 +62,8 @@ export class Sound {
   step() { if (this.c) { const t = this.now; this.noise(t, .018, 240 + Math.random() * 90, .8, .16, 'lowpass', this.out); this.noise(t + .05, .01, 900, 1, .02, 'bandpass', this.out); } }
   crashHit() { const t = this.now; this.noise(t, .55, 4200, .5, .16, 'highpass', this.out); this.noise(t, .25, 1100, .8, .07, 'bandpass', this.out); }
   blow() { const t = this.now, m = [[67, .12], [72, .12], [76, .12], [79, .5]]; let q = t; for (const [n, d] of m) { for (const o of [n]) this.horn([o], q, d); q += d + .05; } }
+  /* a phone on the floor of somebody else's rehearsal */
+  ring(g, pan) { const c = this.c, t = this.now, o = c.createGain(), p = c.createStereoPanner(); o.gain.value = g; p.pan.value = pan; o.connect(p); p.connect(this.out); for (const [d, m] of [[0, 82], [.16, 86], [.32, 89], [.48, 94]]) this.tone(t + d, hz(m), hz(m), .1, .2, 'sine', o); for (const d of [0, .7]) for (let i = 0; i < 14; i++) this.tone(t + d + i * .02, 165, 160, .008, .1, 'square', o); setTimeout(() => o.disconnect(), 3000); }
   hum() { const t = this.now; this.noise(t, .02, 300, 1, .3, 'lowpass', this.out); this.tone(t + .1, 55, 55, .5, .16, 'triangle', this.out); this.tone(t + .1, 82.4, 82.4, .35, .09, 'sine', this.out); }
   level(n) { const l = this.lv[n]; if (!l || !this.part) return 0; l.a.getFloatTimeDomainData(l.d); let s = 0; for (const x of l.d) s += x * x; const v = Math.min(1, Math.sqrt(s / 512) * 7); return (l.v += (v - l.v) * (v > l.v ? .6 : .2)); }
   stop(f = .15, tape = false) {

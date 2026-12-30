@@ -1,4 +1,4 @@
-import { Stage } from './stage.js';
+import { Stage, HORN } from './stage.js';
 import { Sound, SONGS, voicing, chordName, root, minor } from './audio.js';
 import * as X from './text.js';
 import { Walk } from './walk.js';
@@ -72,7 +72,9 @@ const feel = (o) => { for (const k in o) if (k in mood) mood[k] = clamp(mood[k] 
 const goal = (t) => ($('goal').textContent = t);
 function ask(list, up = false) { const a = $('ask'), r = run; a.className = up ? 'up' : ''; a.innerHTML = ''; a.hidden = false; return new Promise((ok, no) => { list.forEach(([v, t, s]) => { const b = el('button', '', t + (s ? `<small>${s}</small>` : '')); b.onclick = () => { a.hidden = true; r == run ? ok(v) : no(new Gone()); }; a.append(b); }); if (AUTO) setTimeout(() => a.children[Math.max(0, list.findIndex((l) => l[0] == qs.get('gen')))]?.click(), 700); }); }
 /* ---------- the chapter ---------- */
-function pads() { const P = SONGS[S.song], set = [...new Set([...P.A.c, ...P.B.c])].sort((a, b) => 'CDEFGAB'.indexOf(a[0]) - 'CDEFGAB'.indexOf(b[0])), b = $('pads'); G.set = set; b.innerHTML = ''; b.className = ''; $('spice').hidden = false; set.forEach((c, i) => { const e = el('button', '', `<span></span><small>${matchMedia('(pointer:fine)').matches ? i + 1 : '&nbsp;'}</small>`); e.onpointerdown = (v) => { v.preventDefault(); hit(i); }; e.onclick = (v) => { if (v.detail == 0) hit(i); }; b.append(e); }); names(); const s = $('spice'); s.innerHTML = ''; ['simplu', '7', '9', '11', '13'].forEach((t, i) => { const e = el('button', i == 0 ? 'on' : '', t); e.onclick = () => spice(i); s.append(e); }); }
+function pads() { const P = SONGS[S.song], set = [...new Set([...P.A.c, ...P.B.c])].sort((a, b) => 'CDEFGAB'.indexOf(a[0]) - 'CDEFGAB'.indexOf(b[0])), b = $('pads'); G.set = set; b.innerHTML = ''; b.className = ''; $('spice').hidden = false; set.forEach((c, i) => { const e = el('button', '', `<span></span><small>${matchMedia('(pointer:fine)').matches ? i + 1 : '&nbsp;'}</small>`); e.onpointerdown = (v) => { v.preventDefault(); hit(i); }; e.onclick = (v) => { if (v.detail == 0) hit(i); }; b.append(e); }); edges(b); names(); const s = $('spice'); s.innerHTML = ''; ['simplu', '7', '9', '11', '13'].forEach((t, i) => { const e = el('button', i == 0 ? 'on' : '', t); e.onclick = () => spice(i); s.append(e); }); }
+/* which edge and row each button takes on a phone held sideways */
+const edges = (b) => { const n = b.children.length, k = Math.ceil(n / 2); [...b.children].forEach((e, i) => { const r = i >= k, m = r ? n - k : k; e.classList.toggle('r', r); e.style.setProperty('--r', 3 - m + (r ? i - k : i) + 1); }); };
 const names = () => [...$('pads').children].forEach((e, i) => { e.firstChild.textContent = chordName(G.set[i], G.sp); e.firstChild.style.fontSize = chordName(G.set[i], G.sp).length > 4 ? '.68em' : ''; });
 function spice(i) { if (!G || !G.free) return; G.sp = i; [...$('spice').children].forEach((e, j) => e.classList.toggle('on', i == j)); names(); }
 function lane() { const l = $('lane'); l.innerHTML = ''; for (let i = 0; i < 8; i++) l.append(el('div', '', '<i></i><span>?</span>')); }
@@ -122,9 +124,9 @@ async function chapter() {
   const g = await ask([['reggae', 'O tragem în reggae', 'Andrei zâmbește, Răzvan M. nu'], ['ska', 'Ska, mai repede', 'trompeta e deja scoasă'], ['B', 'La fel, ca pe disc', 'varianta sigură']]); G.genreSel = g; for (const l of X.L[g]) await say(l); if (g != 'B') feel({ andrei: .2, 'razvan-r': .2, vlad: .15, 'razvan-m': -.15 }); else feel({ 'razvan-m': .25, andrei: -.15 }); if (G.canBook) $('bBook').hidden = false;
   await playPart(g); $('play').hidden = true; $('bBook').hidden = true; book(false); await wait(1700); finish();
 }
-const DR = drums({ $, S, snd, el, wait, say, banter, feel, goal, ask, pick, AUTO, voicing, baseP, raf: (f) => requestAnimationFrame(f), gone: () => new Gone(), live: () => { const r = run; return () => r == run; }, askLive, arrive, get st() { return st; }, get G() { return G; } });
+const DR = drums({ edges, $, S, snd, el, wait, say, banter, feel, goal, ask, pick, AUTO, voicing, baseP, raf: (f) => requestAnimationFrame(f), gone: () => new Gone(), live: () => { const r = run; return () => r == run; }, askLive, arrive, get st() { return st; }, get G() { return G; } });
 /* ---------- walking around the room ---------- */
-const SPOTS = [[2.72, .612, .5], [.25, .425, 2.34], [1.98, 1.235, -3.54]]; let capo = null;
+const SPOTS = [[1.6, .612, 2.1], [.25, .425, 2.34], [1.98, 1.235, -3.54]]; let capo = null;
 function wander(tasks) {
   const r = run, done = {}, P = st.P, A = S.who == 'andrei', D = tasks && A ? X.DO_ANDREI : X.DO, TD = A ? X.TODO_ANDREI : X.TODO, n = {}, next = (k, l) => l[(n[k] = (n[k] ?? -1) + 1) % l.length], pt = (x, z) => () => ({ x, z }), who = (w) => () => P[w].root.position, talk = (l) => { G && (G.met = 1); P[l[0]].gaze = { at: 'cam', until: st.t + 4 }; say(l).catch(() => {}); };
   const kn = {}; const list = () => { $('todo').innerHTML = tasks ? Object.keys(TD).map((k) => `<span class="${done[k] ? 'ok' : ''}">${done[k] ? '✓' : '○'} ${TD[k]}${k == 'knock' && !done[k] ? ` (${Object.keys(kn).length}/4)` : ''}</span>`).join('') : ''; };
@@ -139,7 +141,7 @@ function wander(tasks) {
     { at: who('razvan-m'), r: 1.5, t: 'Vorbește cu Răzvan M.', fn: () => tapWho('razvan-m') },
     { at: who('vlad'), r: 1.5, t: () => (!done.photo && n.vl ? 'Ia telefonul pentru poză' : 'Vorbește cu Vlad'), fn: () => { if (!done.photo) { if (n.vl) photo().then((v) => v && ok('photo', D.photoOk)).catch(() => {}); else { n.vl = 1; talk(D.photoAsk); } } else tapWho('vlad'); } },
     { at: who('gion'), r: 1.9, t: 'Vorbește cu Gion', fn: () => tapWho('gion') },
-    knock('sofa', 'soft', -.9, 2.25, 1.25), knock('nord', 'keys', -.42, .95, 1.1), knock('bass', 'box', -3.1, -.75, 1.25), knock('horn', 'box', 1.42, -2.15, 1.15), knock('orange', 'wood', 2.7, .45, 1.05), knock('mic', 'metal', () => P['razvan-r'].kin[0].position, 0, .8),
+    knock('sofa', 'soft', -.9, 2.25, 1.25), knock('nord', 'keys', -.42, .95, 1.1), knock('bass', 'box', -3.1, -.75, 1.25), knock('horn', 'box', HORN[0], HORN[2], 1.15), knock('orange', 'wood', 1.62, 2.12, 1.05), knock('mic', 'metal', () => P['razvan-r'].kin[0].position, 0, .8),
     { at: () => capo.position, r: 1.35, t: 'Ia cheia de tobe', on: () => !!capo?.parent && !has, fn: () => { has = true; capo.removeFromParent(); snd.tick(2); goal(D.keyGot); } },
   ] : [
     { at: tasks ? pt(0, .95) : pt(-.3, 2.45), r: tasks ? 1.25 : 1.3, t: tasks ? 'Treci la clape' : 'Încă o tură, de la capăt', fn: () => { wk.leave(); if (tasks) st.sit(); capo?.removeFromParent(); end(); } },
@@ -148,17 +150,17 @@ function wander(tasks) {
     { at: who('vlad'), r: 1.5, t: () => (tasks && !done.photo && n.vl ? 'Ia telefonul pentru poză' : 'Vorbește cu Vlad'), fn: () => { if (tasks && !done.photo) { if (n.vl) photo().then((v) => v && ok('photo', D.photoOk)).catch(() => {}); else { n.vl = 1; talk(D.photoAsk); } } else tapWho('vlad'); } },
     { at: pt(-.84, -2.2), r: 1.75, t: 'Vorbește cu Andrei', fn: () => { if (tasks) P.andrei.shades.pending = true; tapWho('andrei'); } },
     { at: () => { const c = st.kit.cr.getWorldPosition(new T.Vector3()); return c; }, r: .95, t: 'Lovește cinelul', fn: () => { snd.crashHit(); st.crash = st.t; talk(next('cr', D.crash)); } },
-    { at: pt(1.42, -2.15), r: 1.15, t: 'Suflă în trompetă', fn: () => { snd.blow(); talk(next('ho', D.horn)); } },
+    { at: pt(HORN[0], HORN[2]), r: 1.15, t: 'Suflă în trompetă', fn: () => { snd.blow(); talk(next('ho', D.horn)); } },
     { at: pt(-3.1, -.75), r: 1.25, t: 'Pornește amplificatorul', on: () => tasks && !done.amp, fn: () => { room.bassAmp.userData.led.material.color.set('#ff3a24'); snd.hum(); ok('amp', D.ampOn); } },
-    { at: pt(2.7, .45), r: 1.05, t: 'Umblă la butoane', on: () => !(capo?.parent && capo.position.x > 2.5), fn: () => { snd.tick(3); talk(D.orange[0]); } },
+    { at: pt(1.62, 2.12), r: 1.05, t: 'Umblă la butoane', on: () => !(capo?.parent && capo.position.z > 2 && capo.position.x > 1), fn: () => { snd.tick(3); talk(D.orange[0]); } },
     { at: () => capo.position, r: 1.35, t: 'Ia capodastrul', on: () => !!capo?.parent && !has, fn: () => { has = true; capo.removeFromParent(); snd.tick(2); goal(D.capoGot); } },
     ...(tasks ? [] : [{ at: who('gion'), r: 1.9, t: 'Vorbește cu Gion', fn: () => tapWho('gion') }]),
   ];
-  if (tasks && !A) room.bassAmp?.userData.led.material.color.set('#2a0a08'); if (tasks && A && room.bassAmp) room.bassAmp.userData.led.material.color.set('#ff3a24'); wk.enter(2.55, 1.35, .95, items); list(); goal(wk.fine ? 'W A S D ca să mergi. Click și mișcă mouse-ul ca să te uiți. E ca să atingi.' : 'Stânga: mergi. Dreapta: te uiți în jur.');
+  if (tasks && !A) room.bassAmp?.userData.led.material.color.set('#2a0a08'); if (tasks && A && room.bassAmp) room.bassAmp.userData.led.material.color.set('#ff3a24'); wk.enter(2.85, -.45, 1.4, items); list(); goal(wk.fine ? 'W A S D ca să mergi. Click și mișcă mouse-ul ca să te uiți. E ca să atingi.' : 'Stânga: mergi. Dreapta: te uiți în jur.');
   if (tasks) setTimeout(() => { if (r == run && st.free && !AUTO) talk(D.start); }, 100000); if (AUTO) setTimeout(() => r == run && items[0].fn(), 900); return p;
 }
 async function photo() {
-  const r = run; wk.busy = true; wk.free(); $('snap').hidden = false; $('bub').hidden = true; $('todo').hidden = true; wk.busy = false; st.cam.fov = innerWidth < innerHeight ? 104 : 70; st.cam.updateProjectionMatrix(); const items = wk.items; wk.items = []; let tm;
+  const r = run; wk.busy = true; wk.free(); $('snap').hidden = false; $('bub').hidden = true; $('todo').hidden = true; wk.busy = false; st.cam.fov = innerWidth < innerHeight ? 113 : 74; st.cam.updateProjectionMatrix(); const items = wk.items; wk.items = []; let tm;
   const back = () => { clearInterval(tm); $('snap').hidden = true; st.resize(); if (wk.on) { $('todo').hidden = false; wk.items = items; } };
   const n = await new Promise((yes, no) => { tm = setInterval(() => { if (r != run) { back(); return no(new Gone()); } const k = st.inFrame(); $('snap').querySelector('p').textContent = `${k} din 4 în cadru`; }, 120); $('noShot').onclick = () => { back(); yes(0); }; $('shot').onclick = () => { const k = st.inFrame(); if (k < 4) { say(X.DO.photoFew).catch(() => {}); return; } yes(k); }; });
   if (!n) return 0; st.render(); const c = document.createElement('canvas'), W = gl.width, H = gl.height, x = W * .07, y = H * .09, w = W * .86, h = H * .71, s = Math.min(1.6, 1600 / w); c.width = w * s; c.height = h * s; const k = c.getContext('2d'); k.drawImage(gl, x, y, w, h, 0, 0, c.width, c.height); const f = Math.max(26, c.width * .034); k.font = `italic ${f}px "Instrument Serif"`; k.fillStyle = '#efe9dc'; k.shadowColor = '#000'; k.shadowBlur = 8; k.fillText('Adam’s Nest, la repetiție. Miercuri, 23:19', f * .8, c.height - f * .8);
@@ -200,9 +202,9 @@ gl.addEventListener('pointerup', (e) => { if (dr && dr.m <= 6 && G?.idle) { cons
 addEventListener('keydown', (e) => { if (DR.key(e) || G?.drum) return; if (e.repeat || !G || $('play').hidden) return; const n = +e.key; if (n >= 1 && n <= G.set.length) hit(n - 1); const q = 'qwert'.indexOf(e.key.toLowerCase()); if (q >= 0) spice(q); if (e.key == ' ' && e.target.tagName != 'BUTTON') { e.preventDefault(); if (G.canBook) book(!st.bookOpen); } });
 $('bBook').onclick = () => book(true); $('pClose').onclick = () => book(false); $('pNext').onclick = () => drawPage((page + 1) % PAGES.length); $('pPrev').onclick = () => drawPage((page + PAGES.length - 1) % PAGES.length); $('pg').onclick = $('pNext').onclick; $('bStyle').onclick = () => { setStyle(S.style ? 0 : 1); opts(); }; $('bMenu').onclick = () => pause(true); $('go').onclick = () => start(false); $('skip').onclick = () => start(true);
 document.addEventListener('visibilitychange', () => { if (!snd.c) return; if (document.hidden) snd.c.suspend(); else if (!paused) snd.c.resume(); });
-let lt = 0, slow = 0, fc = 0; function frame(now) {
+let lt = 0, slow = 0, fc = 0, cut = null, steady = false; function frame(now) {
   requestAnimationFrame(frame); const raw = (now - lt) / 1000, dt = Math.min(.05, raw); lt = now; if (!$('title').hidden || !$('phone').hidden) return; if (paused) return st.render(); // nothing 3D on screen / nobody moves
-  if (raw < .2) { slow += (raw - slow) * .03; if (++fc > 120 && slow > .026 && st.pr > .75) { st.pr = Math.max(.75, st.pr * .85); st.resize(); fc = 0; } }
+  if (raw < .2) { slow += (raw - slow) * .03; if (++fc > 120 && !steady) { if (cut && slow > cut.slow * .9) { st.pr = cut.pr; st.resize(); steady = true; } /* fewer pixels did not help: the phone itself holds back the frame rate (battery saver), so give the sharpness back */ else if (slow > .026 && st.pr > .9) { cut = { pr: st.pr, slow }; st.pr = Math.max(.9, st.pr * .8); st.resize(); fc = 0; } } }
   if (st.walkT) { st.walk = Math.min(1, st.walk + dt / st.walkT); if (st.walk == 1) st.walkT = 0; }
   wk.tick(dt || .001); if (st.free && snd.part) { const q = st.P, o = (w) => q[w].root.position; snd.place(st.free.x, st.free.z, st.yaw, { drums: st.kit.g.position, bass: o('razvan-m'), guitar: S.song == 'viktoria' ? o('razvan-r') : o('vlad'), vocals: o(S.song == 'viktoria' ? 'vlad' : 'razvan-r') }); }
   const P = snd.part?.P, p = snd.pos; let beat = 0; if (P) { let b = 0; while (b + 1 < P.c.length && P.t[b + 1] <= p) b++; beat = b * 4 + (p - P.t[b]) / (P.t[b + 1] - P.t[b]) * 4; }

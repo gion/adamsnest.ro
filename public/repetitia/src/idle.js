@@ -13,7 +13,7 @@ export class Idle {
     const t = this.s.now, cam = this.st.cam.position, y = this.st.cam.rotation.y, v = !active ? 0 : this.s.vo ? .4 : 1; for (const b of [this.bus, this.wet]) b.gain.setTargetAtTime(v, t, .08); // lines come first
     const rel = (x, z) => { const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz); return [Math.min(1.3, 2.4 / (1 + d * .7)), clamp((dx * Math.cos(y) - dz * Math.sin(y)) / (d + .8) * .85, -.85, .85), d]; };
     for (const w in this.st.P) { const p = this.st.P[w].root.position, s = this.spot(w), [g, pan] = rel(p.x, p.z); s.i.gain.setTargetAtTime(g, t, .06); s.p.pan.setTargetAtTime(pan, t, .06); }
-    let g = 0, pan = 0; for (const [x, z] of [[-3.1, -.75], [.98, -3.4], [1.68, -3.4], [3.26, -2.3], [2.7, .45]]) { const [, b, d] = rel(x, z), k = 1 / (1 + d * d * 1.6); if (k > g) { g = k; pan = b; } } this.hg.gain.setTargetAtTime(active && !this.s.part ? g * .05 : 0, t, .15); this.hp.pan.setTargetAtTime(pan, t, .15);
+    let g = 0, pan = 0; for (const [x, z] of [[-3.1, -.75], [.98, -3.4], [1.68, -3.4], [3.26, -2.3], [1.62, 2.12], [3.1, .35]]) { const [, b, d] = rel(x, z), k = 1 / (1 + d * d * 1.6); if (k > g) { g = k; pan = b; } } this.hg.gain.setTargetAtTime(active && !this.s.part ? g * .05 : 0, t, .15); this.hp.pan.setTargetAtTime(pan, t, .15);
   }
   quiet() { if (!this.bus) return; const t = this.s.now; for (const g of [this.bus.gain, this.wet.gain, this.hg.gain]) g.setTargetAtTime(0, t, .03); }
   /* tube amps left on: mains hum and a little hiss */

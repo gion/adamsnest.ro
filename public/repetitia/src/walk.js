@@ -1,8 +1,7 @@
 // Walking around the room in first person: keys + mouse on a computer, floating stick + drag on a phone.
 const $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const R = .22, CIRC = [[1.85, -.7, .36], [.72, -1.5, .36], [-1.95, -.75, .36], [-.84, -2.1, .92], [-.95, -2.75, .5], [1.42, -2.15, .26], [2.7, .45, .4], [3.05, -1.05, .42], [-3.1, 1.0, .2], [2.62, -3.2, .25], [-3.1, -.75, .42], [-3.0, .55, .22]];
+const R = .22, CIRC = [[-.84, -2.1, .92], [-.95, -2.75, .5], [1.0, -2.45, .26], [1.62, 2.12, .4], [3.1, .35, .42], [.98, 2.56, .2], [-3.1, 1.0, .2], [2.62, -3.2, .25], [-3.1, -.75, .42], [-3.0, .55, .22]];
 const RECT = [[-.62, .72, .62, 1.16], [-1.3, 2.05, .7, 2.9], [2.95, -3.3, 3.6, -1.4], [-.45, -3.7, 2.15, -3.12]];
-const MORE = [...CIRC, [0, 1.4, .3]]; // Gion stands at the keys
 export class Walk {
   constructor(st, snd) {
     this.st = st; this.snd = snd; this.k = {}; this.v = { x: 0, z: 0 }; this.st2 = null; this.look = null; this.items = []; this.near = null; this.dist = 0; this.fine = matchMedia('(pointer:fine)').matches; const gl = this.gl = $('gl');
@@ -29,7 +28,7 @@ export class Walk {
   leave() { this.on = false; this.near = null; this.stick = this.look = null; $('joy').hidden = true; $('act').hidden = true; $('todo').hidden = true; $('dot').hidden = true; this.free(); }
   act() { const n = this.near; if (n && this.on && !this.busy) { this.snd.tick?.(0); n.fn(); } }
   hit(x, z) { // push the player out of whatever they walked into
-    for (let n = 0; n < 3; n++) { for (const [a, b, r] of this.st.who == 'gion' ? CIRC : MORE) { const dx = x - a, dz = z - b, d = Math.hypot(dx, dz), m = r + R; if (d < m) { x = a + (dx / (d || 1)) * m; z = b + (dz / (d || 1)) * m; } } for (const [x0, z0, x1, z1] of RECT) { const px = clamp(x, x0, x1), pz = clamp(z, z0, z1), dx = x - px, dz = z - pz, d = Math.hypot(dx, dz); if (d == 0) { const o = [[x0 - R - x, 0], [x1 + R - x, 0], [0, z0 - R - z], [0, z1 + R - z]].sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1]))[0]; x += o[0]; z += o[1]; } else if (d < R) { x = px + dx / d * R; z = pz + dz / d * R; } } x = clamp(x, -3.32, 3.32); z = clamp(z, -3.4, 2.62); } return [x, z];
+    for (let n = 0; n < 3; n++) { for (const [a, b, r] of [...CIRC, ...this.st.standing()]) { const dx = x - a, dz = z - b, d = Math.hypot(dx, dz), m = r + R; if (d < m) { x = a + (dx / (d || 1)) * m; z = b + (dz / (d || 1)) * m; } } for (const [x0, z0, x1, z1] of RECT) { const px = clamp(x, x0, x1), pz = clamp(z, z0, z1), dx = x - px, dz = z - pz, d = Math.hypot(dx, dz); if (d == 0) { const o = [[x0 - R - x, 0], [x1 + R - x, 0], [0, z0 - R - z], [0, z1 + R - z]].sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1]))[0]; x += o[0]; z += o[1]; } else if (d < R) { x = px + dx / d * R; z = pz + dz / d * R; } } x = clamp(x, -3.32, 3.32); z = clamp(z, -3.4, 2.62); } return [x, z];
   }
   tick(dt) {
     if (!this.on) return; const s = this.st, k = this.k, j = this.stick; let r = (k.r || 0) - (k.l || 0) + (j ? j.dx : 0), f = (k.f || 0) - (k.b || 0) - (j ? j.dy : 0); const l = Math.hypot(r, f); if (l > 1) { r /= l; f /= l; } if (this.busy) r = f = 0;

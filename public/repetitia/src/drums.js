@@ -7,7 +7,7 @@ const ROCK = [[0, 'kick'], [1, 'snare'], [2, 'kick'], [3, 'snare']], WANT = { A:
 const SAY = { kick: 'bum', snare: 'tac' };
 export function drums(E) {
   const { $, S, snd, el, wait, live, say, banter, feel, goal, ask, raf, pick, AUTO } = E, st = () => E.st;
-  const pads = () => { const b = $('pads'); b.innerHTML = ''; b.className = 'dr'; for (const [n, t, k] of PADS) { const e = el('button', '', `<span>${t}</span><small>${matchMedia('(pointer:fine)').matches ? k : '&nbsp;'}</small>`); e.dataset.n = n; e.onpointerdown = (v) => { v.preventDefault(); hit(n); }; e.onclick = (v) => { if (v.detail == 0) hit(n); }; b.append(e); } };
+  const pads = () => { const b = $('pads'); b.innerHTML = ''; b.className = 'dr'; for (const [n, t, k] of PADS) { const e = el('button', '', `<span>${t}</span><small>${matchMedia('(pointer:fine)').matches ? k : '&nbsp;'}</small>`); e.dataset.n = n; e.onpointerdown = (v) => { v.preventDefault(); hit(n); }; e.onclick = (v) => { if (v.detail == 0) hit(n); }; b.append(e); } E.edges(b); };
   const lane = (want, fill) => { const l = $('lane'); l.innerHTML = ''; for (let i = 0; i < 8; i++) { const w = want.find((x) => x[0] * 2 == i); l.append(el('div', fill && i > 3 ? 'fl' : '', `<i></i><span>${fill && i > 3 ? (i == 4 ? 'fill' : '♪') : w ? SAY[w[1]] : '·'}</span>`)); } };
   function hit(n) {
     const G = E.G; if (!G?.drum || !snd.c) return; snd.drum(n, n == 'hat' ? .9 : 1); st().strike(n); G.hits++; G.onHit?.(); const e = [...$('pads').children].find((x) => x.dataset.n == n); e?.classList.add('dn'); setTimeout(() => e?.classList.remove('dn'), 110);

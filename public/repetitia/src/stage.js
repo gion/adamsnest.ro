@@ -74,7 +74,7 @@ export class Stage {
   setStyle(s) { this.style = s; for (const p of [...Object.values(this.cast), this.me, this.meA, ...Object.values(this.own || {}).map((o) => o.p)]) p.setStyle(s); this.cu.st.value = s == 0 ? 1 : 0; this.scene.environmentIntensity = s ? 1.25 : .8; this.lights(true); }
   lights() {
     const L = this.L, a = this.style == 0, g = this.genre, S = (l, c, i) => { l.color.set(c); l.userData.t = i; };
-    S(L.key, a ? '#fff' : '#ffdfba', a ? 34 : 25); S(L.back, a ? '#fff' : '#9fb8ff', a ? 34 : 13); S(L.warm, a ? '#fff' : '#ffb27a', a ? 2.5 : 4); S(L.red, '#ff3a26', a ? .8 : 1); S(L.me, '#ffe2bf', a ? 2 : 3); L.hemi.userData.t = a ? .35 : .4;
+    S(L.key, a ? '#fff' : '#ffdfba', a ? 34 : 25); S(L.back, a ? '#fff' : '#9fb8ff', a ? 34 : 13); S(L.warm, '#fff', a ? 2.5 : 4); S(L.red, '#ff3a26', a ? .8 : 1); S(L.me, '#ffe2bf', a ? 2 : 3); L.hemi.userData.t = a ? .35 : .4;
     if (g == 'reggae') { S(L.key, a ? '#fff' : '#ffc861', 26); S(L.back, a ? '#fff' : '#3fd06a', 40); S(L.warm, a ? '#fff' : '#ffb52e', 7); S(L.red, '#ff2a14', 5); }
     if (g == 'ska') { S(L.key, '#fff6e6', 38); S(L.back, a ? '#fff' : '#cfe0ff', 48); S(L.warm, '#fff', 4); S(L.red, '#ff2a14', 5); }
   }

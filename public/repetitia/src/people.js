@@ -41,10 +41,10 @@ function dye(g, S, [x, y, w, h], col, o = {}) {
 const skinish = (r, g, b) => r > 120 && r > b * 1.35 && r > g * 1.12;
 export const LOOKS = {
   andrei: { body: 'b', h: 1.77, wide: 1.09, arms: 1.2, shirt: '#c9c4b8', stripe: '#2b2c30', plaid: 1, legs: '#24262c', iris: '#915733', hair: { col: '#281913' }, shape: [.92, 1.018, 1], skin: '#fffffa' },
-  'razvan-m': { body: 'b', h: 1.8, shirt: '#161c2c', legs: '#7f9bb8', hair: { col: '#33241a', low: 1 }, shape: [.93, 1.04, 1], beard: { col: '#33241a', len: .007, a: .41 }, skin: '#fff' },
-  'razvan-r': { body: 'b', h: 1.79, shirt: '#5a1620', legs: '#3a3d42', trousers: { thigh: .8, knee: .76, hem: .68 }, hair: { col: '#241811', len: .006, dens: 220, layers: 7 }, shape: [.995, .989, 1], iris: '#745234', beard: { col: '#2b1912', len: .0043, a: .19, goatee: true }, skin: '#fffaf6' },
-  vlad: { body: 'b', h: 1.83, wide: 1.03, shirt: '#c99c86', legs: '#1b1c20', under: '#121214', hair: { col: '#3b2a1e', len: .008, dens: 200, layers: 7 }, shape: [1.05, .99, 1.02], beard: { col: '#3b2a1e', len: .0052, a: .55, stubble: true }, glasses: 1, skin: '#ffeee4' },
-  gion: { body: 'b', h: 1.82, shirt: '#5a5038', legs: '#4a4436', trousers: { thigh: 1.28, knee: 1.6, hem: 1.95 }, skin: '#fffaf6', hair: { col: '#1d1512', len: .007, dens: 240, droop: .5, layers: 8 }, shape: [.94, 1.03, 1], beard: { col: '#1d1512', len: .013, a: .48, droop: .93, layers: 13 }, bun: 1 },
+  'razvan-m': { body: 'b', h: 1.8, shirt: '#161c2c', legs: '#7f9bb8', hair: { col: '#33241a', low: 1 }, shape: [.945, .985, 1], beard: { col: '#33241a', len: .007, a: .41 }, skin: '#fff' },
+  'razvan-r': { body: 'b', h: 1.79, shirt: '#5a1620', legs: '#3a3d42', trousers: { thigh: .8, knee: .76, hem: .68 }, hair: { col: '#241811', len: .006, dens: 220, layers: 7 }, shape: [1, .99, 1], iris: '#77543a', lid: .2, beard: { col: '#36251d', len: .0046, a: .23, dens: 1120, goatee: true }, skin: '#fffaf6' },
+  vlad: { body: 'b', h: 1.83, wide: 1.03, shirt: '#c99c86', legs: '#1b1c20', under: '#121214', hair: { col: '#100f12', len: .0035, dens: 700, layers: 5 }, shape: [1.01, 1.01, 1], beard: { col: '#201a19', len: .0048, a: .42, dens: 1190, stubble: true }, glasses: 1, skin: '#fffaf6', iris: '#755137', lid: .15 },
+  gion: { body: 'b', h: 1.82, shirt: '#5a5038', legs: '#4a4436', trousers: { thigh: 1.28, knee: 1.6, hem: 1.95 }, skin: '#fffaf6', hair: { col: '#1d1512', len: .007, dens: 240, droop: .5, layers: 8 }, shape: [.95, 1.03, 1], iris: '#9a8151', lid: .143, beard: { col: '#1d1512', len: .013, a: .48, droop: .93, layers: 13 }, bun: 1 },
 };
 function bodyTex(src, L, clay) {
   const S = 1024, [c, g] = canvas(S); clay ? soft(g, src, S, 7) : g.drawImage(src, 0, 0, S, S);
@@ -55,11 +55,14 @@ function bodyTex(src, L, clay) {
 }
 function masks(src, L, face) {
   // red = hair, green = beard, in head UV space
+  const short = !!L.hair?.len;
   const S = 256, [c, g] = canvas(S); g.drawImage(src, 0, 0, S, S); const im = g.getImageData(0, 0, S, S), d = im.data, low = L.hair?.low;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = (y * S + x) * 4, u = x / S, v = y / S, l = (d[i] + d[i + 1] + d[i + 2]) / 765, side = Math.abs(u - .5);
     const hairy = v < .47 && !(side < .23 && v > .30) && (l < .36 || v < .1) && !(side < .185 && v > .16) && !(side > .2 && side < .3 && v > .29 && v < .43 && !(low && side < .31 && v < .36));
-    d[i] = hairy || (low && v < .44 && side > .3) ? 255 : 0; d[i + 1] = d[i + 2] = 0; d[i + 3] = 255;
+    // The short cuts need continuous coverage underneath the locks at the temples.
+    const temple = short && side > .115 && side < .23 && y < Math.min(71, 34 + (side * S - 30) * 1.75);
+    d[i] = temple || hairy || (low && v < .44 && side > .3) ? 255 : 0; d[i + 1] = d[i + 2] = 0; d[i + 3] = 255;
   }
   g.putImageData(im, 0, 0);
   if (L.beard) {
@@ -79,14 +82,18 @@ function masks(src, L, face) {
       const moustache = (1 - ramp(side, 15, 21)) * ramp(y, 93, 98) * (1 - ramp(y, 103, 106));
       let beard;
       if (L.beard.goatee) {
-        beard = (1 - ramp(side, 4, 14)) * ramp(y, 107, 112) * (.31 + .48 * dark);
+        const patch = (1 - ramp(side, 1, 6)) * ramp(y, 109, 112) * (1 - ramp(y, 113, 117));
+        const chin = (1 - ramp(side, 6, 19)) * ramp(y, 114, 125);
+        beard = (.72 * patch + chin) * (.17 + .67 * dark);
       } else {
         const cheek = ramp(y, 102 - side * .64, 117 - side * .56);
-        const chin = L.beard.stubble ? ramp(y, 106, 116) * .78 : 0;
+        const chin = L.beard.stubble ? ramp(y, 109, 119) * .71 : 0;
         const coverage = Math.max(cheek * (.48 + .52 * dark), chin, jaw);
         beard = coverage * (.53 + .47 * Math.max(dark, jaw, chin));
       }
-      const strength = Math.max(beard, moustache * dark * (L.beard.stubble ? .46 : .62));
+      // A soft transition from the sideburns to the shorter growth on Vlad's cheeks.
+      if (L.beard.stubble) beard *= .53 + .41 * ramp(y, 97, 124);
+      const strength = Math.max(beard, moustache * dark * (L.beard.stubble ? .48 : .62));
       mask.data[i + 1] = 255 * strength * edge * (1 - lip);
     }
     g.putImageData(mask, 0, 0);
@@ -189,13 +196,20 @@ export class Person {
         body: new T.MeshStandardMaterial({ map: bt, normalMap: body.material.normalMap, normalScale: new T.Vector2(1, 1).multiplyScalar(clay ? .55 : 1), roughness: clay ? .62 : .86, envMapIntensity: .6 }),
         head: new T.MeshPhysicalMaterial({ map: ht, normalMap: clay ? null : head.material.normalMap, roughness: clay ? .5 : .58, envMapIntensity: .6, sheen: clay ? 0 : .25, sheenRoughness: .5, sheenColor: new T.Color('#ff9a7a') }),
       };
+      // The bass position is right above the red floor light. Desaturate its
+      // reflection before the monochrome pass picks it up as a red accent.
+      if (clay && id == 'razvan-m' && !firstPerson) {
+        this.styles[st].head.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+            'outgoingLight = vec3(dot(outgoingLight, vec3(.36, .52, .12)));\n#include <opaque_fragment>');
+        };
+      }
       if (!firstPerson) {
         if (L.hair?.len) this.fur[st].push(shells(head, mask, 0, L.hair, up, this.unit, clay));
         if (L.beard && L.beard.len > .004) this.fur[st].push(shells(head, mask, 1, { layers: 9, dens: 840, droop: .7, ...L.beard }, up, this.unit, clay));
       }
     }
-    if (L.glasses && !firstPerson) this.glasses();
-    if (L.bun && !firstPerson) { const h = this.b.Head, c = h.getWorldPosition(V()), q = new T.Mesh(new T.SphereGeometry(.036, 20, 16), new T.MeshStandardMaterial({ color: '#17100d', roughness: .8, envMapIntensity: .4 })); q.scale.set(1, .85, .9); q.position.copy(c).add(V(0, .125, -.105)); q.castShadow = true; this.root.add(q); this.root.updateMatrixWorld(true); h.attach(q); }
+
     if (L.trousers && !firstPerson) trousers(body, L.trousers);
     if (firstPerson) { // only the arms (and the legs of whoever is sitting)
       head.visible = false; const G = body.geometry = body.geometry.clone(), ix = G.index.array, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, bn = body.skeleton.bones.map((b) => (firstPerson == 'legs' ? /Arm|Forearm|Hand|Finger|Thigh|Calf|Foot|Toe/i : /Arm|Forearm|Hand|Finger/i).test(b.name)), arm = (v) => { let w = 0; for (let j = 0; j < 4; j++) if (bn[si.getComponent(v, j)]) w += sw.getComponent(v, j); return w > .6; }, keep = [];
@@ -208,22 +222,6 @@ export class Person {
   setStyle(s) {
     this.style = s; for (const m of this.meshes) if (this.styles[s][m.userData.k]) m.material = this.styles[s][m.userData.k];
     this.fur.forEach((f, i) => f.forEach((m) => (m.visible = i == s))); this.headScale = s == 0 ? 1.13 : 1;
-  }
-  glasses() {
-    const h = this.b.Head, l = this.b.LEye.getWorldPosition(V()), r = this.b.REye.getWorldPosition(V()), mid = l.clone().add(r).multiplyScalar(.5), g = new T.Group();
-    const M = new T.MeshStandardMaterial({ color: '#0c0c0e', roughness: .3 }), gl = new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .025, roughness: .1, envMapIntensity: .15, specularIntensity: .3, depthWrite: false });
-    const dx = Math.abs(l.x - r.x) / 2 || .032;
-    for (const s of [-1, 1]) {
-      const t = new T.Mesh(new T.TorusGeometry(.024, .0027, 8, 40), M); t.scale.x = 1.16; t.position.set(s * dx * 1.05, 0, 0); g.add(t);
-      const q = new T.Mesh(new T.CircleGeometry(.0235, 24), gl); q.scale.x = 1.16; q.position.copy(t.position); g.add(q);
-      const curve = new T.CatmullRomCurve3([
-        V(s * (dx * 1.05 + .025), .009, 0), V(s * .066, .009, -.004),
-        V(s * .075, .008, -.055), V(s * .08, .003, -.12), V(s * .078, -.01, -.137)
-      ]);
-      g.add(new T.Mesh(new T.TubeGeometry(curve, 16, .0024, 7), M));
-    }
-    const br = new T.Mesh(new T.CylinderGeometry(.0018, .0018, .018, 6), M); br.rotation.z = Math.PI / 2; br.position.y = .008; g.add(br);
-    g.position.copy(mid).add(V(0, -.004, .036)); this.root.add(g); this.root.updateMatrixWorld(true); h.attach(g);
   }
   wp(k) { return this.b[k].getWorldPosition(V()); }
   /* rotate bone so that the segment bone->child points along dir (world) */
@@ -263,7 +261,7 @@ export class Person {
     { const ex = clamp(tp - this.pit, -.25, .3), ey = clamp(ty - this.yaw, -.42, .42); this.turn('LEye', ex, ey); this.turn('REye', ex, ey); } // the eyes get there first
     if (this.jaw > .01) this.turn('MJaw', this.jaw * (this.id == 'andrei' ? .155 : .28), 0);
     this.blink -= dt; const bl = this.blink < .12 ? 1 : 0; if (this.blink < 0) this.blink = 1.5 + Math.random() * 4;
-    const lid = bl ? .5 : this.id == 'razvan-r' ? .19 : this.id == 'gion' ? .115 : .075;
+    const lid = bl ? .5 : this.L.lid ?? .075;
     if (lid) for (const e of ['LEyeBlinkTop', 'REyeBlinkTop']) this.b[e] && this.turn(e, lid, 0);
     this.swayHair?.(dt);
     if (this.brow) for (const e of ['LInnerEyebrow', 'RInnerEyebrow', 'MMiddleEyebrow', 'LOuterEyebrow', 'ROuterEyebrow']) { const b = this.b[e]; if (b) { b.position.y += 0; const w = b.getWorldPosition(V()); w.y += this.brow * .007; b.position.copy(b.parent.worldToLocal(w)); } }

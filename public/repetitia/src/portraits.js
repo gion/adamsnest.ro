@@ -1,5 +1,6 @@
 // Bind-pose measurements in millimetres from the midpoint of the eyes.
 import * as T from 'three';
+import { bake } from './bake.js';
 import { fitAndrei } from './andrei.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const smooth = T.MathUtils.smoothstep;
@@ -9,7 +10,7 @@ export function fitPortrait(p, toWorld) {
   const head = p.head;
   // Deform the bind mesh only. The jaw, eyelids and brows keep their own weights.
   const geometry = head.geometry = head.geometry.clone();
-  const pos = geometry.attributes.position, toBind = toWorld.clone().invert();
+  const { position: pos, uv } = geometry.attributes, toBind = toWorld.clone().invert();
   for (let i = 0; i < pos.count; i++) {
     const v = V().fromBufferAttribute(pos, i).applyMatrix4(toWorld).sub(centre).multiplyScalar(1000);
     const { x, y, z } = v, a = Math.abs(x);
@@ -26,23 +27,34 @@ export function fitPortrait(p, toWorld) {
       v.x *= 1 - .09 * jaw - .12 * nose - .04 * cheeks;
       v.z += nose * 3 + jaw * 3;
       v.y -= nose * 4 + jaw * 3;
-    } else if (p.id == 'razvan-r') {
-      v.x *= 1 - .13 * jaw + .025 * cheeks + .1 * lips + .09 * nose;
-      // Raise the mouth corners and the lower lids together.
+    } else if (p.id == 'razvan-r' && uv.getY(i) < .6) {
+      // A longer, rounder chin with one cheek raised more than the other.
       const smile = smooth(a, 9, 29) * (1 - smooth(a, 36, 57)) * smooth(z, 0, 21);
-      v.y += smile * (1 - smooth(Math.abs(y + 64), 5, 32)) * 2.4;
-      v.y += smile * smooth(-y, 3, 10) * (1 - smooth(-y, 12, 28)) * 2.5;
-      v.z += lips * 2 + jaw * 3 - nose * 5;
-      v.y += jaw * 4 + nose * 2;
-    } else if (p.id == 'gion') {
-      v.x *= 1 - .06 * jaw + .03 * nose;
-      v.y -= smooth(a, 32, 52) * (1 - smooth(Math.abs(y), 4, 27)) * smooth(z, -5, 14) * 2.8;
-      v.z += nose * 7 + jaw * 6;
-      v.y -= jaw * 10 + nose * 4;
-    } else if (p.id == 'vlad') {
-      v.x *= 1 + .04 * jaw + .07 * cheeks + .09 * nose;
-      v.z += jaw * 3 + lips * 2;
-      v.y += jaw * 2;
+      const corner = smile * (1 - smooth(Math.abs(y + 64), 5, 32));
+      const lid = smile * smooth(-y, 2, 9) * (1 - smooth(-y, 11, 28));
+      const tip = nose * smooth(-y, 5, 34);
+      // Soften the hollow below the cheek, keeping the jaw narrower at the chin.
+      const lowerCheek = smooth(a, 25, 48) * smooth(z, -51, 0) * (1 - smooth(Math.abs(y + 59), 4, 38));
+      v.x *= 1 - .043 * jaw + .035 * cheeks + .065 * lowerCheek + .08 * lips + .055 * tip;
+      v.y += corner * (2.65 - Math.sign(x) * .78) + 3.8 * lid - jaw * 2.8 + tip * 1.3;
+      v.z += lips * 1.8 + jaw * 1.4 - tip * 3.2 + lid * 2 + cheeks * 2.5 + lowerCheek * 4;
+      v.z += nose * 2.1 * (1 - smooth(Math.abs(y), 4, 21));
+      v.z -= smile * (1 - smooth(Math.abs(y - 17), 3, 15)) * 2;
+    } else if (p.id == 'gion' && uv.getY(i) < .6) {
+      const outer = smooth(a, 24, 46) * (1 - smooth(a, 49, 66));
+      const eye = (1 - smooth(Math.abs(y), 5, 25)) * smooth(z, -5, 10);
+      v.x *= 1 - .065 * jaw + .02 * nose;
+      v.y -= jaw * 10 + nose * 4 + outer * eye * 3.45;
+      v.z += nose * (5.5 - 4.5 * smooth(a, 6, 18)) + jaw * 6;
+      // Blend the ridge into the forehead. Leave the nostrils and tip rounded.
+      const bridge = (1 - smooth(a, 2, 14)) * smooth(z, 23, 33);
+      const height = smooth(v.y, -44, -33) * (1 - smooth(v.y, 23, 48));
+      v.z = T.MathUtils.lerp(v.z, 47 - .388 * v.y, bridge * height);
+    } else if (p.id == 'vlad' && uv.getY(i) < .6) {
+      const tip = nose * smooth(-y, 7, 34);
+      v.x *= 1 - .04 * jaw + .025 * cheeks - .08 * nose - .065 * lips;
+      v.z += jaw * 4 + lips * 2 + tip * 1.5;
+      v.y -= jaw * 4 + tip * 2;
     }
     v.multiplyScalar(.001).add(centre).applyMatrix4(toBind);
     pos.setXYZ(i, v.x, v.y, v.z);
@@ -55,6 +67,7 @@ export function fitPortrait(p, toWorld) {
   p.root.add(mount);
   p.b.Head.attach(mount);
   if (p.id == 'andrei') fitAndrei(p, mount);
+  if (p.L.glasses) glasses(mount);
   if (p.id == 'gion') {
     const beard = hair('beard', p.L.beard.col);
     mount.add(beard);
@@ -75,6 +88,61 @@ export function fitPortrait(p, toWorld) {
     crown.rotation.x = T.MathUtils.clamp((pitch - p.pit - p.nod) * .32, -.08, .08);
     crown.rotation.z = T.MathUtils.clamp((yaw - p.yaw) * .28, -.09, .09);
   };
+}
+
+// Vlad's acetate frames. Shape both rims around the eye line and sweep the
+// outer corners back to the hinges. Fit the bridge just above the nose.
+function glasses(mount) {
+  const frame = new T.Group();
+  frame.position.set(0, -3, 41);
+  mount.add(frame);
+  const black = new T.MeshStandardMaterial({ color: '#101014', roughness: .43 });
+  const lenses = new T.MeshPhysicalMaterial({
+    color: '#adbfdf', transparent: true, opacity: .045, roughness: .1,
+    envMapIntensity: .25, specularIntensity: .38, depthWrite: false, side: T.DoubleSide
+  });
+  const metal = new T.MeshStandardMaterial({ color: '#77736d', metalness: .65, roughness: .38 });
+  const extrude = shape => new T.ExtrudeGeometry(shape, {
+    depth: 3, bevelSize: .45, bevelThickness: .55, bevelSegments: 2, curveSegments: 10
+  });
+  const wrap = geo => {
+    const a = geo.attributes.position;
+    for (let i = 0; i < a.count; i++) a.setZ(i, a.getZ(i) - .0023 * a.getX(i) ** 2);
+    geo.computeVertexNormals();
+    return geo;
+  };
+  for (const s of [-1, 1]) {
+    const rim = new T.Shape();
+    rim.moveTo(s * 5, 11);
+    rim.bezierCurveTo(s * 16, 29, s * 48, 25, s * 66, 17);
+    rim.lineTo(s * 66, 9);
+    rim.bezierCurveTo(s * 58, 8, s * 65, -23, s * 35, -24);
+    rim.bezierCurveTo(s * 11, -25, s * 7, -5, s * 5, 11);
+    const lens = new T.Shape();
+    lens.moveTo(s * 10, 7);
+    lens.bezierCurveTo(s * 12, 23, s * 54, 25, s * 57, 8);
+    lens.bezierCurveTo(s * 60, -8, s * 50, -22, s * 35, -22);
+    lens.bezierCurveTo(s * 17, -22, s * 9, -9, s * 10, 7);
+    rim.holes.push(lens);
+    frame.add(new T.Mesh(wrap(extrude(rim)), black));
+    frame.add(new T.Mesh(wrap(new T.ShapeGeometry(lens, 12)), lenses));
+    const arm = new T.CatmullRomCurve3([
+      V(s * 64, 13, -9), V(s * 69, 13, -15), V(s * 76, 11, -53),
+      V(s * 81, 5, -120), V(s * 78, -12, -145)
+    ]);
+    frame.add(new T.Mesh(new T.TubeGeometry(arm, 18, 2.4, 8), black));
+    const hinge = new T.Mesh(new T.BoxGeometry(5, 6.4, 21), metal);
+    hinge.position.set(s * 70.7, 12.6, -23);
+    hinge.rotation.y = -s * .19;
+    frame.add(hinge);
+  }
+  const bridge = new T.Shape();
+  bridge.moveTo(-9, 14);
+  bridge.quadraticCurveTo(0, 12, 9, 14);
+  bridge.lineTo(7, 3);
+  bridge.bezierCurveTo(6, 10, -6, 10, -7, 3);
+  frame.add(new T.Mesh(extrude(bridge), black));
+  bake(frame);
 }
 
 // Locks flow from a loose centre part. A swept, tapered core and fine
@@ -109,7 +177,7 @@ function hair(id, tint) {
       const tangent = points[Math.min(i + 1, steps)].clone().sub(points[Math.max(i - 1, 0)]).normalize();
       const bin = V().crossVectors(tangent, n).normalize();
       n = V().crossVectors(bin, tangent).normalize();
-      const root = curly ? 1 : .16 + .84 * smooth(t, 0, .13);
+      const root = curly ? 1 : .16 + .84 * smooth(t, 0, id == 'vlad' ? .26 : .13);
       const w = root * width * (.79 + .2 * Math.sin(t * 3)) * (1 - smooth(t, .74, 1));
       for (let j = 0; j <= sides; j++) {
         const a = 2 * Math.PI * j / sides;
@@ -131,7 +199,7 @@ function hair(id, tint) {
   }
   function tuft(points, width, r) {
     const curve = new T.CatmullRomCurve3(points);
-    const phase = rand() * 6.28, waves = (rand() > .5 ? 1 : -1) * (curly ? 17 + rand() * 11 : beard ? 11 + rand() * 6 : 5 + rand() * 3);
+    const phase = rand() * 6.28, waves = (rand() > .5 ? 1 : -1) * (curly ? 17 + rand() * 11 : beard ? 13 + rand() * 6 : 5 + rand() * 3);
     lock(curve, width, waves, r, phase, false);
     for (let i = 0; i < (curly ? 4 : beard ? 2 : 3); i++) lock(curve, .28 + rand() * .79, waves, r, phase + jitter(.55), true);
   }
@@ -144,11 +212,51 @@ function hair(id, tint) {
         const end = -190 + 49 * edge + layer * 6 + jitter(12);
         tuft([V(x, -89 + 39 * edge, z - 10), V(x, -108 + 28 * edge, z),
           V(x * .96, -136 + 34 * edge, z + 4), V(x * .84, end + 21, z + 6 + jitter(5)),
-          V(x * .72 + jitter(6), end, z + jitter(6))], 3 + rand() * 3.5, 1 + rand() * 2.5);
+          V(x * .72 + jitter(6), end, z + jitter(6))], 2.7 + rand() * 2.9, 1.5 + rand() * 2.7);
       }
     }
   } else if (curly) curls();
-  else if (id == 'razvan-m') {
+  else if (id == 'razvan-r') {
+    // Short waves fan out from a side part, with a loose forelock.
+    for (let i = 0; i < 110; i++) {
+      const t = i / 110, z = 14 - 164 * t;
+      const front = 1 - smooth(t, 0, .28), back = smooth(t, .62, 1);
+      const lift = jitter(4) - front * 24 - back * 31;
+      const side = i % 3 ? 1 : -1;
+      const start = -36 + 21 * t;
+      tuft([
+        V(start, 101 + lift, z - 20),
+        V(side > 0 ? -21 : -45, 118 + lift, z - 6),
+        V(side > 0 ? 9 : -55, (side > 0 ? 128 : 105) + lift, z + jitter(7) + front * 8),
+        V(side * (side > 0 ? 44 : 66), (side > 0 ? 114 : 85) + lift, z - front * 12),
+        V(side * (74 - back * 19), 69 + lift, z - 23),
+        V(side * (75 - back * 34), 30 + lift, z - 46)
+      ], 2.3 + rand() * 3.8, 2 + rand() * 4);
+    }
+    for (const sign of [-1, 1]) {
+      for (let i = 0; i < 34; i++) {
+        const d = i / 34, y = 55 - 64 * d;
+        tuft([V(sign * (53 + d * 13), y, -20 - 19 * d),
+          V(sign * (69 + 7 * d), y + 13, -35 - d * 10),
+          V(sign * (76 + 4 * d), y + 30, -85),
+          V(sign * 69, y + 13, -132), V(sign * 48, y - 22, -160)],
+          2.4 + rand() * 3, 2 + rand() * 3);
+      }
+    }
+    // Cover the part with a lower layer that follows the front hairline.
+    for (let i = 0; i < 22; i++) {
+      const t = i / 22, z = 20 - t * 38, lift = jitter(3) + 32 * t;
+      tuft([V(-37, 78 + lift, z - 17), V(-21, 86 + lift, z + 4),
+        V(-3, 90 + lift, z + 9), V(25, 87 + lift, z + 8), V(46, 67 + lift, z - 10)],
+        3 + rand() * 2, 2 + rand() * 2);
+    }
+    for (let i = 0; i < 34; i++) {
+      const y = jitter(8), reach = jitter(12);
+      tuft([V(-33, 75, -16), V(-22, 100 + y, 13), V(-2, 87 + y, 25),
+        V(14 + reach, 72 + y, 28), V(32 + reach, 80 + y, 18),
+        V(40 + reach, 61 + y, 14)], .8 + rand() * 1.8, 2 + rand() * 3);
+    }
+  } else if (id == 'razvan-m') {
     // Close the centre seam with crossed roots under the parted locks.
     for (let i = 0; i < 17; i++) {
       const t = i / 17, z = 22 - t * 88, side = i % 2 ? 1 : -1;
@@ -178,19 +286,57 @@ function hair(id, tint) {
           7 + rand() * 6, 3 + rand() * 4);
       }
     }
-  } else {
-    // A low swept-back crown for Gion, a side wave for Rusu and a higher quiff for Vlad.
-    const tied = id == 'gion', high = id == 'vlad';
+  } else if (id == 'vlad') {
+    // Short, irregular waves swept to one side. Each group has a different
+    // length so the ends overlap instead of making a single straight fringe.
+    for (let i = 0; i < 122; i++) {
+      const x = jitter(63), edge = (x / 65) ** 2, sweep = (1 - edge) * (20 + jitter(15));
+      const lift = jitter(6) - edge * 34, z = jitter(6) - edge * 44;
+      tuft([
+        V(x * .92, 59 + lift * .42, 4 + z * .9),
+        V(x, 88 + lift, 15 + z),
+        V(x + .52 * sweep, 108 + lift, 4 + z),
+        V(x + sweep, 130 + lift, -41 + z),
+        V(x + sweep * .4, 125 + lift, -94 + z),
+        V(x * .6, 82 + lift, -156 + jitter(9))
+      ], 1.75 + rand() * 2.8, 2 + rand() * 4);
+    }
+    for (const s of [-1, 1]) {
+      // Blend the clipped sides into the crown, following the skull at the part.
+      for (let i = 0; i < 26; i++) {
+        const d = i / 26, y = 89 - 43 * d;
+        tuft([V(s * (29 + 25 * d), y - 16, -16 - d * 18),
+          V(s * (45 + 19 * d), y + 6, -8 - d * 22),
+          V(s * (47 + 26 * d), y + 24, -45 - d * 16),
+          V(s * (51 + 24 * d), y + 22, -86),
+          V(s * (45 + 16 * d), y + 7, -137)], 2.2 + rand() * 2.8, 2 + rand() * 3);
+      }
+      for (let i = 0; i < 38; i++) {
+        const d = i / 38, y = 61 - 75 * d;
+        tuft([V(s * (48 + 19 * d), y, -17 - 21 * d), V(s * (62 + 11 * d), y + 9, -27 - 17 * d),
+          V(s * 76, y + 20, -66), V(s * 75, y + 15, -114), V(s * 53, y + jitter(16), -149)],
+          2 + rand() * 2.5, 1 + rand() * 3);
+      }
+    }
+    // Fine locks curve across the hairline, starting below the scalp.
+    for (let i = 0; i < 72; i++) {
+      const x = jitter(45), lift = jitter(13), tip = jitter(12);
+      const z = 22 - x * x * .0105;
+      tuft([V(x - 5, 65, z - 11), V(x, 80 + lift * .25, z + 1),
+        V(x + 15, 91 + lift * .45, z + 5), V(x + 16 + tip, 105 + lift, z + 3),
+        V(x + 19 + tip, 117 + lift, z - 11), V(x + 30 + tip, 107 + lift, z - 36)],
+        .7 + rand() * 1.65, 2 + rand() * 2);
+    }
+  } else if (id == 'gion') {
     for (let i = 0; i < 93; i++) {
       const x = (i / 92 - .5) * 131, edge = (x / 66) ** 2;
-      const lift = (tied ? 2 : high ? 16 : 4) * (1 - edge) + jitter(tied ? 3 : 7);
-      const sweep = tied ? 0 : (high ? 27 : 21) * (1 - edge);
-      tuft([V(x * .91, 62 - edge * 26 + jitter(4), 14 - edge * 52),
-        V(x + sweep * .45, 99 + lift - edge * 36, 16 - edge * 39 + jitter(4)),
-        V(x + sweep, 123 + lift - edge * 42, -63),
+      const lift = jitter(3);
+      tuft([V(x * .91, 71 - edge * 26 + jitter(4), 14 - edge * 52),
+        V(x, 99 + lift - edge * 36, 10 - edge * 39 + jitter(4)),
+        V(x, 123 + lift - edge * 42, -63),
         V(x * .91, 113 - edge * 32 + lift * .3, -120),
-        V(x * (tied ? .16 : .8), 38 + jitter(8), -172 + (tied ? 0 : edge * 20))],
-      3 + rand() * 4, tied ? 2 : 3 + rand() * 4);
+        V(x * .16, 38 + jitter(8), -172)],
+      2 + rand() * 4, 2);
     }
     for (const sign of [-1, 1]) {
       for (let i = 0; i < 23; i++) {
@@ -199,22 +345,16 @@ function hair(id, tint) {
           V(sign * (58 + 14 * d), 64 - d * 73 + jitter(6), -22 - 20 * d + jitter(5)),
           V(sign * (67 + 11 * d), 81 - d * 62 + jitter(6), -69),
           V(sign * (55 + 21 * d), 76 - d * 56, -123),
-          V(sign * (tied ? 12 : 44), 47 - d * 46, -157)], 3 + rand() * 4, 2 + rand() * 3);
+          V(sign * 12, 47 - d * 46, -157)], 3 + rand() * 4, 2 + rand() * 3);
       }
     }
-    if (high) {
-      for (let i = 0; i < 36; i++) {
-        const x = jitter(47), tip = jitter(13);
-        tuft([V(x, 69, -1), V(x + 4, 100, 8), V(x + tip, 120 + jitter(11), -26),
-          V(x + tip * 2, 130 + jitter(14), -50 + jitter(24))], 2 + rand() * 3, 5);
-      }
-    }
-    if (id == 'razvan-r') {
-      for (let i = 0; i < 12; i++) {
-        const x = -24 + jitter(11);
-        tuft([V(x, 88, -34), V(x + 15, 110, 10), V(x + 29, 71 + jitter(6), 28),
-          V(x + 53, 78 + jitter(6), 23)], 2 + rand() * 3, 3);
-      }
+    // Gather the swept hair into the knot just behind the skull.
+    for (let i = 0; i < 53; i++) {
+      const a = i / 53 * 2 * Math.PI;
+      const loop = (angle, r, depth) => V(Math.sin(angle) * r, 40 + Math.cos(angle) * r, depth);
+      tuft([loop(a, 50, -146), loop(a, 18, -184),
+        loop(a + .6, 33 + jitter(4), -205), loop(a + 1.45, 28, -226),
+        loop(a + 2.7, 12, -233), loop(a + 3, 5, -208)], 4 + rand() * 4, 3);
     }
   }
   function curls() {
@@ -260,7 +400,10 @@ function hair(id, tint) {
   map.needsUpdate = map.generateMipmaps = true;
   map.minFilter = T.LinearMipmapLinearFilter;
   map.magFilter = T.LinearFilter;
-  const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ map, vertexColors: true, roughness: beard ? .94 : .76, envMapIntensity: beard ? .18 : .35 }));
+  const material = id == 'vlad'
+    ? new T.MeshPhysicalMaterial({ map, vertexColors: true, roughness: .85, specularIntensity: .35, envMapIntensity: .22 })
+    : new T.MeshStandardMaterial({ map, vertexColors: true, roughness: beard ? .94 : .76, envMapIntensity: beard ? .18 : .35 });
+  const mesh = new T.Mesh(geo, material);
   mesh.castShadow = mesh.receiveShadow = true;
   // Skip sub-pixel flyaways at the keyboard and in wider shots.
   const centre = V();

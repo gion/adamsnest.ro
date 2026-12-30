@@ -106,7 +106,7 @@ const pb = {}; pb['razvan-r'] = pedalboard(g, 1.16, -1.03, -.95, [['#2f7d4f', 3]
   const bm = glow;
   /* lights */
   const L = {}; const spot = (c, i, x, y, z, tx, ty, tz, a, sh) => { const l = new T.SpotLight(c, i, 12, a, .7, 1.6); l.position.set(x, y, z); l.target.position.set(tx, ty, tz); scene.add(l, l.target); if (sh) { l.castShadow = true; l.shadow.mapSize.set(sh, sh); l.shadow.bias = -.0004; l.shadow.normalBias = .02; l.shadow.radius = 4; l.shadow.camera.near = .4; l.shadow.camera.far = 9; } return l; };
-  L.key = spot('#ffd2a0', 70, 1.2, 3.3, 1.9, -.1, .7, -1.4, .95, 2048); L.back = spot('#9fb8ff', 26, -2.7, 3.0, -2.6, .7, .6, -.6, .72, 1024); L.warm = new T.PointLight('#ff9d55', 7, 7, 1.7); L.warm.position.set(2.0, 2.2, .9); L.red = new T.PointLight('#ff3a26', 4, 5, 1.8); L.red.position.set(-2.9, .9, -1.2); L.me = spot('#ffe2bf', 9, .5, 2.6, 2.3, 0, .95, 1.1, .5, 0); L.hemi = new T.HemisphereLight('#cfd6e6', '#4a3323', .5); scene.add(L.warm, L.red, L.hemi);
+  L.key = spot('#ffd2a0', 70, 1.2, 3.3, 1.9, -.1, .7, -1.4, .95, 2048); L.back = spot('#9fb8ff', 26, -2.7, 3.0, -2.6, .7, .6, -.6, .72, 1024); L.warm = new T.PointLight('#ff9d55', 7, 7, 1.7); L.warm.position.set(1.76, 2.34, .05); L.red = new T.PointLight('#ff3a26', 4, 5, 1.8); L.red.position.set(-2.9, .9, -1.2); L.me = spot('#ffe2bf', 9, .5, 2.6, 2.3, 0, .95, 1.1, .5, 0); L.hemi = new T.HemisphereLight('#cfd6e6', '#4a3323', .5); scene.add(L.warm, L.red, L.hemi);
   L.bulb = bm; Object.defineProperty(L, 'room', { value: g }); Object.defineProperty(L, 'pb', { value: pb }); for (const k in L) L[k].userData && (L[k].userData.i = L[k].intensity); return L;
 }
 /* ---- instruments ---- */

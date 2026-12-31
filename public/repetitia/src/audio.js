@@ -24,10 +24,13 @@ export class Sound {
     this.keys = c.createGain(); this.keys.gain.value = .5; const tr = c.createStereoPanner(), lf = c.createOscillator(), lg = c.createGain(); lf.frequency.value = 4.6; lg.gain.value = .35; lf.connect(lg); lg.connect(tr.pan); lf.start(); this.keys.connect(tr); tr.connect(this.out); tr.connect(this.rv);
     this.newBand(); return c.resume();
   }
+  /* what the first round needs; the later parts follow in the background, and until one is here start() uses the first part instead */
   async load(song) {
-    const st = ['drums', 'bass', 'guitar', 'vocals'], f = [...st.map((s) => s), ...st.map((s) => s + '-b'), 'vocals-reggae', 'vocals-ska'], kit = ['viktoria-drums', 'mai-mult-drums'];
-    await Promise.all([...new Set([...f.map((n) => `${song}-${n}`), ...kit])].map(async (k) => { if (!this.buf[k]) this.buf[k] = await this.c.decodeAudioData(await (await fetch(`audio/${k}.mp3`)).arrayBuffer()); })); this.song = song;
+    const st = ['drums', 'bass', 'guitar', 'vocals'], get = (k) => (this.got ??= {})[k] ??= (this.early?.[k] || this.bytes(`audio/${k}.mp3`)).then((b) => this.c.decodeAudioData(b)).then((b) => { this.buf[k] = b; if (this.early) delete this.early[k]; }).catch((e) => { delete this.got[k]; if (this.early) delete this.early[k]; throw e; });
+    await Promise.all([...new Set([...st.map((n) => `${song}-${n}`), 'viktoria-drums', 'mai-mult-drums'])].map(get)); this.song = song; (async () => { for (const n of [...st.map((s) => s + '-b'), 'vocals-reggae', 'vocals-ska']) await get(`${song}-${n}`); })().catch(() => {});
   }
+  /* the drums are cut from both songs whichever is played, so they can come before the choice */
+  loadEarly() { this.early ??= {}; for (const k of ['viktoria-drums', 'mai-mult-drums']) if (!this.buf[k] && !this.early[k]) { const b = (this.early[k] = this.bytes(`audio/${k}.mp3`)); b.catch(() => delete this.early[k]); } }
   get now() { return this.c.currentTime; }
   get pos() { return this.part ? this.now - this.t0 : -9; }
   /* start a part at bar `from`, after one bar of sticks */
@@ -35,7 +38,7 @@ export class Sound {
     this.stop(.02); const P = SONGS[this.song][kind], c = this.c, bar = P.t[from + 1] - P.t[from], bt = bar / 4, t = this.now + .15, S = this.part = { kind, P, src: [], done: from - 1, gains: {} };
     for (let i = 0; i < 4; i++) this.stick(t + i * bt); this.t0 = t + bar - P.t[from]; const g = kind == 'reggae' || kind == 'ska';
     for (const n of g ? ['vocals'] : ['drums', 'bass', 'guitar', 'vocals']) {
-      const b = this.buf[`${this.song}-${n}${g ? '-' + kind : kind == 'B' ? '-b' : ''}`], s = c.createBufferSource(), a = c.createAnalyser(), v = c.createGain(); s.buffer = b; a.fftSize = 512; v.gain.value = { drums: 2.1, bass: 2.6, guitar: 2.3, vocals: 2.5 }[n] * (g ? 1.0 : 1); const pn = c.createStereoPanner(); s.connect(v); v.connect(a); v.connect(pn); pn.connect(this.mus); if (g) v.connect(this.rv); (S.pan ??= {})[n] = pn; (S.base ??= {})[n] = v.gain.value; s.start(this.t0 + P.t[from], P.t[from]); S.src.push(s); S.gains[n] = v; this.lv[n] = { a, d: new Float32Array(512), v: 0 };
+      const b = this.buf[`${this.song}-${n}${g ? '-' + kind : kind == 'B' ? '-b' : ''}`] || this.buf[`${this.song}-${n}`], s = c.createBufferSource(), a = c.createAnalyser(), v = c.createGain(); s.buffer = b; a.fftSize = 512; v.gain.value = { drums: 2.1, bass: 2.6, guitar: 2.3, vocals: 2.5 }[n] * (g ? 1.0 : 1); const pn = c.createStereoPanner(); s.connect(v); v.connect(a); v.connect(pn); pn.connect(this.mus); if (g) v.connect(this.rv); (S.pan ??= {})[n] = pn; (S.base ??= {})[n] = v.gain.value; s.start(this.t0 + P.t[from], P.t[from]); S.src.push(s); S.gains[n] = v; this.lv[n] = { a, d: new Float32Array(512), v: 0 };
     }
     if (g) this.tm = setInterval(() => this.ahead(), 50);
   }
@@ -50,14 +53,26 @@ export class Sound {
   }
   /* sticks on things that are not drums */
   knock(k) { const t = this.now, O = this.out, n = (d, f, q, v, y = 'bandpass') => this.noise(t, d, f, q, v, y, O), o = (a, b, d, v, y = 'sine') => this.tone(t, a, b, d, v, y, O); if (k == 'soft') { n(.03, 260, 1, .5, 'lowpass'); o(95, 70, .05, .3); } if (k == 'wood') { n(.012, 1500, 3, .5); o(520, 430, .035, .35, 'triangle'); } if (k == 'box') { n(.015, 700, 2, .5); o(170, 120, .09, .5); n(.12, 3200, 8, .05); } if (k == 'foam') n(.02, 180, 1, .16, 'lowpass'); if (k == 'metal') { n(.01, 4200, 4, .35); for (const f of [1240, 1890, 2710]) o(f, f, .11, .08, 'triangle'); } if (k == 'keys') { n(.012, 1200, 2, .5); this.rhodes(61, t, .4); this.rhodes(62, t, .4); } }
-  /* spoken lines, if the folder with voices is there; without it the game stays with text only */
-  loadVoices() { return (this.vp ??= this.getVoices()); }
-  async getVoices() { this.vx = {}; try { const r = await fetch('voci/index.json'); if (!r.ok) return; const ids = await r.json(); await Promise.all(ids.map(async (k) => { try { this.vx[k] = await this.c.decodeAudioData(await (await fetch(`voci/${k}.mp3`)).arrayBuffer()); } catch (e) {} })); } catch (e) {} }
-  speak(who, text) {
-    this.hush(); const b = this.vx?.[vid(who, text)]; if (!b || this.c.state != 'running') return 0; const c = this.c, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), a = c.createAnalyser(), w = c.createGain(); s.buffer = b; a.fftSize = 512; w.gain.value = .5; s.connect(g); g.connect(a); g.connect(p); p.connect(this.out); p.connect(w); w.connect(this.rv);
-    const V = (this.vo = { who, s, g, p, a, d: new Float32Array(512), v: 0, end: this.now + b.duration }); this.mus.gain.setTargetAtTime(.5, this.now, .06); s.onended = () => { if (this.vo == V) { this.vo = null; this.mus.gain.setTargetAtTime(1, this.now, .2); } }; s.start(); return b.duration;
+  /* Spoken lines come in packs (tools/voci.mjs): the common one and one for each member. Fetching starts with the page, before there is any
+     sound; a line is unpacked only when somebody says it. Without the packs the game stays with text only. */
+  loadVoices(who) { this.vi ??= this.bytes('voci/index.json', { cache: 'no-cache' }).then((b) => (this.vx = JSON.parse(new TextDecoder().decode(b)))).catch(() => { this.vi = null; }); return this.vi.then(() => this.vx && Promise.all(['comun', who].map((p) => this.pack(p)))); }
+  /* whatever is left, one at a time, once the player's own lines are here */
+  async restVoices() { await this.vi; for (const p in this.vx?.packs || {}) await this.pack(p); }
+  pack(p) { const P = (this.vp ??= {}), n = this.vx.packs[p]; return (P[p] ??= this.bytes('voci/' + n).then((b) => { (this.vb ??= {})[p] = b; }).catch(() => { P[p] = null; })); }
+  /* the file, trying again when the connection stumbles */
+  async bytes(url, o) { for (let k = 0; ; k++) { try { const r = await fetch(url, o); if (!r.ok) throw new Error(url + ' ' + r.status); return await r.arrayBuffer(); } catch (e) { if (k > 2) throw e; await new Promise((ok) => setTimeout(ok, 400 * 3 ** k)); } } }
+  /* one line: from its pack, or straight from the server when the pack is still on its way */
+  async clip(id) {
+    const [p, at, n] = this.vx.l[id]; let b = this.vb?.[p]; if (b) b = b.slice(at, at + n); else { const r = await fetch('voci/' + this.vx.packs[p], { cache: 'no-store', headers: { Range: `bytes=${at}-${at + n - 1}` } }); if (!r.ok) throw new Error('voce'); b = await r.arrayBuffer(); if (r.status == 200) b = b.slice(at, at + n); }
+    return this.c.decodeAudioData(b);
   }
-  hush() { const V = this.vo; if (!V) return; this.vo = null; const t = this.now; V.g.gain.setTargetAtTime(0, t, .02); V.s.stop(t + .12); this.mus.gain.setTargetAtTime(1, t, .2); }
+  speak(who, text) {
+    this.hush(); const id = vid(who, text), e = this.vx?.l[id]; if (!e || !this.c) return 0; if (this.c.state != 'running') { if (!document.hidden) this.c.resume(); return 0; }
+    const c = this.c, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), a = c.createAnalyser(), w = c.createGain(), d = e[3] / 1000, t0 = this.now; a.fftSize = 512; w.gain.value = .5; s.connect(g); g.connect(a); g.connect(p); p.connect(this.out); p.connect(w); w.connect(this.rv);
+    const V = (this.vo = { who, s, g, p, a, d: new Float32Array(512), v: 0, end: t0 + d }), over = () => { if (this.vo == V) { this.vo = null; this.mus.gain.setTargetAtTime(1, this.now, .2); } }; this.mus.gain.setTargetAtTime(.5, t0, .06); s.onended = over;
+    this.clip(id).then((b) => { if (this.vo != V) return; if (this.now - t0 > 1.2) return over(); s.buffer = b; V.on = 1; V.end = this.now + b.duration; s.start(); }).catch(over); return d; // too late is worse than silent
+  }
+  hush() { const V = this.vo; if (!V) return; this.vo = null; const t = this.now; V.g.gain.setTargetAtTime(0, t, .02); if (V.on) V.s.stop(t + .12); this.mus.gain.setTargetAtTime(1, t, .2); }
   voiceAt(gain, pan) { const V = this.vo; if (!V) return; const t = this.now; V.g.gain.setTargetAtTime(gain, t, .06); V.p.pan.setTargetAtTime(pan, t, .06); }
   mouth(who) { const V = this.vo; if (!V || V.who != who) return -1; V.a.getFloatTimeDomainData(V.d); let s = 0; for (const x of V.d) s += x * x; const v = Math.min(1, Math.sqrt(s / 512) * 5); return (V.v += (v - V.v) * .5); }
   step() { if (this.c) { const t = this.now; this.noise(t, .018, 240 + Math.random() * 90, .8, .16, 'lowpass', this.out); this.noise(t + .05, .01, 900, 1, .02, 'bandpass', this.out); } }

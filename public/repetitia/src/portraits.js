@@ -1,12 +1,14 @@
 // Bind-pose measurements in millimetres from the midpoint of the eyes.
 import * as T from 'three';
+import { LITE } from './hairs.js';
 import { bake } from './bake.js';
 import { fitAndrei } from './andrei.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const smooth = T.MathUtils.smoothstep;
 
-export function fitPortrait(p, toWorld) {
+export function fitPortrait(p, toWorld, cap) {
   const centre = p.wp('LEye').lerp(p.wp('REye'), .5);
+  p.cap = { toWorld, centre }; // for tools/fata
   const head = p.head;
   // Deform the bind mesh only. The jaw, eyelids and brows keep their own weights.
   const geometry = head.geometry = head.geometry.clone();
@@ -56,6 +58,7 @@ export function fitPortrait(p, toWorld) {
       v.z += jaw * 4 + lips * 2 + tip * 1.5;
       v.y -= jaw * 4 + tip * 2;
     }
+    if (!globalThis.NOCAP) v.add(V(cap[i * 3], cap[i * 3 + 1], cap[i * 3 + 2]).multiplyScalar(.01));
     v.multiplyScalar(.001).add(centre).applyMatrix4(toBind);
     pos.setXYZ(i, v.x, v.y, v.z);
   }
@@ -68,11 +71,6 @@ export function fitPortrait(p, toWorld) {
   p.b.Head.attach(mount);
   if (p.id == 'andrei') fitAndrei(p, mount);
   if (p.L.glasses) glasses(mount);
-  if (p.id == 'gion') {
-    const beard = hair('beard', p.L.beard.col);
-    mount.add(beard);
-    p.b.MJaw.attach(beard);
-  }
   const crown = new T.Group(), curls = hair(p.id, p.L.hair.col);
   crown.position.set(0, 77, -68);
   curls.position.copy(crown.position).negate();
@@ -172,13 +170,19 @@ function hair(id, tint) {
     }
     const color = new T.Color(curly ? '#291b17' : tint).multiplyScalar((fine ? 1.65 : 1) * (.62 + rand() * 1.1));
     let n = V(0, 0, 1);
+    // Flat strands lying on the lock, so up close it reads as hair instead of a rope.
+    const strands = fine ? [] : Array.from({ length: LITE ? 3 : curly ? 5 : 8 }, () => ({ a: rand() * 6.28, out: .82 + rand() * .55, w: .45 + rand() * .6, twist: jitter(2.2), tone: .6 + rand() ** 2 * 1.7, end: .78 + rand() * .34, ph: rand() * 6.28, at: [] }));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps, p = points[i];
       const tangent = points[Math.min(i + 1, steps)].clone().sub(points[Math.max(i - 1, 0)]).normalize();
       const bin = V().crossVectors(tangent, n).normalize();
       n = V().crossVectors(bin, tangent).normalize();
-      const root = curly ? 1 : .16 + .84 * smooth(t, 0, id == 'vlad' ? .26 : .13);
+      const root = curly ? 1 : .16 + .84 * smooth(t, 0, id == 'vlad' || id == 'razvan-r' ? .26 : .13);
       const w = root * width * (.79 + .2 * Math.sin(t * 3)) * (1 - smooth(t, .74, 1));
+      for (const q of strands) {
+        const a = q.a + q.twist * t, d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(bin, Math.sin(a));
+        q.at.push({ p: p.clone().addScaledVector(d, root * width * q.out * (.85 + .25 * Math.sin(t * 9 + q.ph)) * (1 - .55 * smooth(t, .7, 1))).addScaledVector(tangent, width * (q.end - 1) * 3 * t), d, s: V().crossVectors(tangent, d).normalize(), w: q.w * (1 - smooth(t, .72, 1) * .85) });
+      }
       for (let j = 0; j <= sides; j++) {
         const a = 2 * Math.PI * j / sides;
         const d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(bin, Math.sin(a));
@@ -195,6 +199,18 @@ function hair(id, tint) {
         const k = start + i * (sides + 1) + j;
         if (i && j) ix.push(k - sides - 2, k - sides - 1, k, k - sides - 2, k, k - 1);
       }
+    }
+    for (const q of strands) {
+      const first = pos.length / 3;
+      q.at.forEach(({ p, d, s, w }, i) => {
+        for (const e of [-1, 1]) {
+          if (curly && p.y > 55 && (p.y + 6) * up.y + (p.z + 78) * up.z > 139 - p.x ** 2 * .0026) w = 0;
+          pos.push(p.x + s.x * e * w, p.y + s.y * e * w, p.z + s.z * e * w);
+          norm.push(d.x + s.x * e * .5, d.y + s.y * e * .5, d.z + s.z * e * .5);
+          rgb.push(color.r * q.tone, color.g * q.tone, color.b * q.tone); uv.push(.5, i / steps);
+        }
+        if (i) { const k = first + i * 2; wisps.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+      });
     }
   }
   function tuft(points, width, r) {
@@ -216,47 +232,7 @@ function hair(id, tint) {
       }
     }
   } else if (curly) curls();
-  else if (id == 'razvan-r') {
-    // Short waves fan out from a side part, with a loose forelock.
-    for (let i = 0; i < 110; i++) {
-      const t = i / 110, z = 14 - 164 * t;
-      const front = 1 - smooth(t, 0, .28), back = smooth(t, .62, 1);
-      const lift = jitter(4) - front * 24 - back * 31;
-      const side = i % 3 ? 1 : -1;
-      const start = -36 + 21 * t;
-      tuft([
-        V(start, 101 + lift, z - 20),
-        V(side > 0 ? -21 : -45, 118 + lift, z - 6),
-        V(side > 0 ? 9 : -55, (side > 0 ? 128 : 105) + lift, z + jitter(7) + front * 8),
-        V(side * (side > 0 ? 44 : 66), (side > 0 ? 114 : 85) + lift, z - front * 12),
-        V(side * (74 - back * 19), 69 + lift, z - 23),
-        V(side * (75 - back * 34), 30 + lift, z - 46)
-      ], 2.3 + rand() * 3.8, 2 + rand() * 4);
-    }
-    for (const sign of [-1, 1]) {
-      for (let i = 0; i < 34; i++) {
-        const d = i / 34, y = 55 - 64 * d;
-        tuft([V(sign * (53 + d * 13), y, -20 - 19 * d),
-          V(sign * (69 + 7 * d), y + 13, -35 - d * 10),
-          V(sign * (76 + 4 * d), y + 30, -85),
-          V(sign * 69, y + 13, -132), V(sign * 48, y - 22, -160)],
-          2.4 + rand() * 3, 2 + rand() * 3);
-      }
-    }
-    // Cover the part with a lower layer that follows the front hairline.
-    for (let i = 0; i < 22; i++) {
-      const t = i / 22, z = 20 - t * 38, lift = jitter(3) + 32 * t;
-      tuft([V(-37, 78 + lift, z - 17), V(-21, 86 + lift, z + 4),
-        V(-3, 90 + lift, z + 9), V(25, 87 + lift, z + 8), V(46, 67 + lift, z - 10)],
-        3 + rand() * 2, 2 + rand() * 2);
-    }
-    for (let i = 0; i < 34; i++) {
-      const y = jitter(8), reach = jitter(12);
-      tuft([V(-33, 75, -16), V(-22, 100 + y, 13), V(-2, 87 + y, 25),
-        V(14 + reach, 72 + y, 28), V(32 + reach, 80 + y, 18),
-        V(40 + reach, 61 + y, 14)], .8 + rand() * 1.8, 2 + rand() * 3);
-    }
-  } else if (id == 'razvan-m') {
+  else if (id == 'razvan-m') {
     // Close the centre seam with crossed roots under the parted locks.
     for (let i = 0; i < 17; i++) {
       const t = i / 17, z = 22 - t * 88, side = i % 2 ? 1 : -1;
@@ -286,7 +262,9 @@ function hair(id, tint) {
           7 + rand() * 6, 3 + rand() * 4);
       }
     }
-  } else if (id == 'vlad') {
+  } else if (id == 'vlad' || id == 'razvan-r') {
+    // Răzvan R. wears the same cut lower on the crown, combed the other way, with a few locks on the forehead.
+    const low = id == 'razvan-r', dir = low ? -1 : 1, flat = low ? 9 : 0;
     // Short, irregular waves swept to one side. Each group has a different
     // length so the ends overlap instead of making a single straight fringe.
     for (let i = 0; i < 122; i++) {
@@ -295,9 +273,9 @@ function hair(id, tint) {
       tuft([
         V(x * .92, 59 + lift * .42, 4 + z * .9),
         V(x, 88 + lift, 15 + z),
-        V(x + .52 * sweep, 108 + lift, 4 + z),
-        V(x + sweep, 130 + lift, -41 + z),
-        V(x + sweep * .4, 125 + lift, -94 + z),
+        V(x + .52 * sweep * dir, 108 + lift - flat * .6, 4 + z),
+        V(x + sweep * dir, 130 + lift - flat, -41 + z),
+        V(x + sweep * .4 * dir, 125 + lift - flat * .6, -94 + z),
         V(x * .6, 82 + lift, -156 + jitter(9))
       ], 1.75 + rand() * 2.8, 2 + rand() * 4);
     }
@@ -323,9 +301,13 @@ function hair(id, tint) {
       const x = jitter(45), lift = jitter(13), tip = jitter(12);
       const z = 22 - x * x * .0105;
       tuft([V(x - 5, 65, z - 11), V(x, 80 + lift * .25, z + 1),
-        V(x + 15, 91 + lift * .45, z + 5), V(x + 16 + tip, 105 + lift, z + 3),
-        V(x + 19 + tip, 117 + lift, z - 11), V(x + 30 + tip, 107 + lift, z - 36)],
+        V(x + 15 * dir, 91 + lift * .45, z + 5), V(x + (16 + tip) * dir, 105 + lift - flat, z + 3),
+        V(x + (19 + tip) * dir, 117 + lift - flat, z - 11), V(x + (30 + tip) * dir, 107 + lift - flat * .6, z - 36)],
         .7 + rand() * 1.65, 2 + rand() * 2);
+    }
+    for (let i = 0; low && i < 26; i++) {
+      const x = -6 + jitter(30), drop = 8 + rand() * 20, z = 24 - x * x * .009;
+      tuft([V(x + 12, 92, z - 20), V(x + 7, 99 + jitter(4), z - 4), V(x, 91, z + 7), V(x - 7, 78 - drop * .4, z + 8), V(x - 8 + jitter(7), 72 - drop, z + 6 + jitter(3))], .8 + rand() * 1.5, 2 + rand() * 3);
     }
   } else if (id == 'gion') {
     for (let i = 0; i < 93; i++) {
@@ -363,15 +345,15 @@ function hair(id, tint) {
         const t = i / 68, front = 1 - smooth(t, 0, .33), back = smooth(t, .67, 1);
         const z = 10 - 190 * t, lift = jitter(12), length = jitter(26);
         // Let the side locks fall to the jaw, the back ones to the collar.
-        const extra = 29 + back * 5 - front * 6;
+        const extra = 4 + back * 4 - front * 6;
         const point = (x, y, dz) => V(sign * x, y, z + dz);
         tuft([
           point(jitter(18) - 6, 105 - 44 * front - 58 * back, -4),
           point(32 + jitter(15), 114 + lift - 36 * front - 43 * back, jitter(13)),
           point(79 - front * 22 - back * 39 + jitter(9), 78 + lift - front * 13, jitter(13)),
           point(98 - front * 28 - back * 40 + jitter(11), 24 + lift, jitter(14) - front * 31),
-          point(111 - front * 24 - back * 55 + jitter(10), -29 + length * .5 - extra * .38, jitter(16) - front * 62),
-          point(85 - front * 6 - back * 69 + jitter(15), -90 + length + front * 27 - extra, jitter(22) - front * 48),
+          point(111 - front * 24 - back * 55 + jitter(10), -20 + length * .5 - extra * .38, jitter(16) - front * 62),
+          point(85 - front * 6 - back * 69 + jitter(15), -66 + length + front * 22 - extra, jitter(22) - front * 48),
         ], 5 + rand() * 6, 6 + rand() * 9);
       }
     }
@@ -401,8 +383,8 @@ function hair(id, tint) {
   map.minFilter = T.LinearMipmapLinearFilter;
   map.magFilter = T.LinearFilter;
   const material = id == 'vlad'
-    ? new T.MeshPhysicalMaterial({ map, vertexColors: true, roughness: .85, specularIntensity: .35, envMapIntensity: .22 })
-    : new T.MeshStandardMaterial({ map, vertexColors: true, roughness: beard ? .94 : .76, envMapIntensity: beard ? .18 : .35 });
+    ? new T.MeshPhysicalMaterial({ side: T.DoubleSide, map, vertexColors: true, roughness: .85, specularIntensity: .35, envMapIntensity: .22 })
+    : new T.MeshStandardMaterial({ side: T.DoubleSide, map, vertexColors: true, roughness: beard ? .94 : .76, envMapIntensity: beard ? .18 : .35 });
   const mesh = new T.Mesh(geo, material);
   mesh.castShadow = mesh.receiveShadow = true;
   // Skip sub-pixel flyaways at the keyboard and in wider shots.
